@@ -1,33 +1,115 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation'; 
-import useAuth from '../hooks/useAuth';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import useAuth from "../hooks/useAuth";
+import { EyeIcon, EyeOffIcon, AlertTriangle } from "lucide-react";
 
 const Login = () => {
-
-  const { user, login } = useAuth();
+  const { login } = useAuth();
   const router = useRouter();
 
-  const handleLogin = async () => {
-    const response = await login();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState({ email: "", password: "" });
 
+  const handleLogin = async () => {
+    let newErrors = { email: "", password: "" };
+
+    if (!email) newErrors.email = "Email is required";
+    if (!password) newErrors.password = "Password is required";
+
+    setErrors(newErrors);
+
+    if (newErrors.email || newErrors.password) return;
+
+    const response = await login();
     if (response.success) {
-      router.push('/home');
-    } else {
-      alert('Login failed');
+      router.push("/home");
+    } else { // TODO: Add error handling for API response
+      alert("Login failed"); 
     }
-  }
+  };
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <div className="bg-white p-8 rounded-lg shadow-lg">
-        <h1 className="text-2xl font-semibold mb-6">Login</h1>
-        <button onClick={handleLogin} className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-4">
+      <div className="bg-white p-8 rounded-lg shadow-lg w-80">
+        <h1 className="text-2xl font-semibold mb-6 text-center text-gray-700">
+          Login
+        </h1>
+
+        <div className="mb-4 relative">
+          <label className="block text-gray-700">Email</label>
+          <div className="relative">
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => {
+                if (!email) setErrors((prev) => ({ ...prev, email: "Email is required" }));
+              }}
+              onFocus={() => setErrors((prev) => ({ ...prev, email: "" }))}
+              className={`w-full p-2 border-2 rounded-lg text-gray-500 focus:outline-none focus:ring-2 ${
+                errors.email ? "border-red-300 focus:ring-red-500" : "border-gray-300 focus:ring-blue-500"
+              }`}
+              placeholder="Enter your email"
+            />
+            {errors.email && (
+              <AlertTriangle
+                className="absolute inset-y-0 right-2 my-auto text-red-500"
+                size={20}
+              />
+            )}
+          </div>
+          {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+        </div>
+
+        <div className="mb-4 relative">
+          <label className="block text-gray-700">Password</label>
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onBlur={() => {
+                if (!password) setErrors((prev) => ({ ...prev, password: "Password is required" }));
+              }}
+              onFocus={() => setErrors((prev) => ({ ...prev, password: "" }))}
+              className={`w-full p-2 border-2 rounded-lg text-gray-500 focus:outline-none focus:ring-2 ${
+                errors.password ? "border-red-300 focus:ring-red-500" : "border-gray-300 focus:ring-blue-500"
+              }`}
+              placeholder="Enter your password"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute inset-y-0 right-8 flex items-center text-gray-500 hover:text-gray-700"
+            >
+              {showPassword ? <EyeOffIcon size={20} /> : <EyeIcon size={20} />}
+            </button>
+            {errors.password && (
+              <AlertTriangle
+                className="absolute inset-y-0 right-2 my-auto text-red-500"
+                size={20}
+              />
+            )}
+          </div>
+          {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
+        </div>
+
+        <button
+          className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full"
+          onClick={handleLogin}
+        >
           Login
         </button>
-        <p className="text-center">
-          Don't have an account?{' '}
-          <a href="/register" className="text-blue-500">Register here</a>
+
+        <p className="text-center mt-4 text-gray-700">
+          Don't have an account?{" "}
+          <a href="/register" className="text-blue-500 hover:underline">
+            Register here
+          </a>
         </p>
       </div>
     </div>
@@ -35,4 +117,3 @@ const Login = () => {
 };
 
 export default Login;
-
