@@ -1,7 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
 import { auth } from "../config/firebase";
-import { IdTokenResult, onAuthStateChanged, User } from "firebase/auth";
+import {
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  User,
+} from "firebase/auth";
 
 const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -16,48 +20,36 @@ const useAuth = () => {
     return () => unsubscribe();
   }, []);
 
-  const fakeUser: User = {
-    uid: "12345",
-    email: "testuser@example.com",
-    emailVerified: false,
-    isAnonymous: false,
-    metadata: {
-      creationTime: "",
-      lastSignInTime: "",
-    },
-    providerData: [],
-    refreshToken: "",
-    tenantId: null,
-    displayName: null,
-    phoneNumber: null,
-    photoURL: null,
-    delete: function (): Promise<void> {
-      throw new Error("Function not implemented.");
-    },
-    getIdToken: function (forceRefresh?: boolean): Promise<string> {
-      throw new Error("Function not implemented.");
-    },
-    getIdTokenResult: function (
-      forceRefresh?: boolean
-    ): Promise<IdTokenResult> {
-      throw new Error("Function not implemented.");
-    },
-    reload: function (): Promise<void> {
-      throw new Error("Function not implemented.");
-    },
-    toJSON: function (): object {
-      throw new Error("Function not implemented.");
-    },
-    providerId: "",
-  };
+  const login = async (email: string, password: string) => {
+    setLoading(true);
+    try {
+      const response = await signInWithEmailAndPassword(auth, email, password);
+      setUser(response.user);
+      console.log("User signed in");
+      console.log(response.user);
+      return { success: true, message: "Successfully sign in" };
+    } catch (error: any) {
+      console.error("Error in signIn: ", error.message);
 
-  const login = async () => {
-    return { success: true, message: "User authenticated" };
+      let message = error.message;
+
+      if (message.includes("(auth/invalid-email)")) {
+        message = "Invalid email";
+      } else if (message.includes("(auth/user-not-found)")) {
+        message = "User not found";
+      } else if (message.includes("(auth/invalid-credential)")) {
+        message = "Wrong password";
+      }
+      
+      return { success: false, message: message };
+    } finally {
+      setLoading(false);
+    }
   };
 
   const register = async () => {
     return { success: true, message: "User registered" };
-  }
+  };
 
   return { user, login, register, loading };
 };
