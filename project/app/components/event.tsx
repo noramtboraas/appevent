@@ -3,7 +3,7 @@ import * as React from 'react';
 export type EventType = {
     id: string;
   title: string;
-  description: string;
+  description?: string;
   date: string;
   location: string;
   owner: string;
@@ -13,10 +13,6 @@ type EventProps = {
     event: EventType;
     onRegister: (eventId: string) => void;
     };
-
-
-
-
 
 const EventCard: React.FC<EventProps> = ({ event, onRegister }) => {
     return (
