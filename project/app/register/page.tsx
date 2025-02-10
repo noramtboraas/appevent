@@ -6,7 +6,7 @@ import useAuth from "../hooks/useAuth";
 import { EyeIcon, EyeOffIcon, AlertTriangle } from "lucide-react";
 
 const Register : React.FC = () => {
-  const { login } = useAuth();
+  const { register } = useAuth();
   const router = useRouter();
 
   const [name, setName] = useState("");
@@ -15,7 +15,7 @@ const Register : React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({ email: "", password: "", name: "" });
 
-  const handleLogin = async () => {
+  const handleRegister = async () => {
     let newErrors = { email: "", password: "" , name: ""};
 
     if (!email) newErrors.email = "Email is required";
@@ -26,7 +26,7 @@ const Register : React.FC = () => {
 
     if (newErrors.email || newErrors.password || newErrors.name) return;
 
-    const response = await login();
+    const response = await register();
     if (response.success) {
       router.push("/home");
     } else {
@@ -130,7 +130,7 @@ const Register : React.FC = () => {
 
         <button
           className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full"
-          onClick={handleLogin}
+          onClick={handleRegister}
         >
           Register
         </button>
