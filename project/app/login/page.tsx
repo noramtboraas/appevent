@@ -5,15 +5,24 @@ import { useRouter } from "next/navigation";
 import useAuth from "../hooks/useAuth";
 import { EyeIcon, EyeOffIcon, AlertTriangle } from "lucide-react";
 
+/**
+ * Login view component
+ * @returns {JSX.Element}
+ */
 const Login = () => {
   const { login } = useAuth();
   const router = useRouter();
 
+  // State variables
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({ email: "", password: "" });
 
+  /**
+   * Function to handle login 
+   * @returns {Promise<void>}
+   */
   const handleLogin = async () => {
     let newErrors = { email: "", password: "" };
 
@@ -38,7 +47,7 @@ const Login = () => {
         <h1 className="text-2xl font-semibold mb-6 text-center text-gray-700">
           Login
         </h1>
-
+        {/* Email input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Email</label>
           <div className="relative">
@@ -64,7 +73,8 @@ const Login = () => {
           </div>
           {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
         </div>
-
+        
+        {/* Password input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Password</label>
           <div className="relative">
@@ -97,14 +107,16 @@ const Login = () => {
           </div>
           {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
         </div>
-
+        
+        {/* Login button */}
         <button
           className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full"
           onClick={handleLogin}
         >
           Login
         </button>
-
+      
+        {/* Register link */}
         <p className="text-center mt-4 text-gray-700">
           Don't have an account?{" "}
           <a href="/register" className="text-blue-500 hover:underline">
