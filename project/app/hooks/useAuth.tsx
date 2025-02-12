@@ -9,6 +9,7 @@ import {
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
 
+// Custom user interface extending the default User interface
 interface CustomUser extends User {
   name?: string;
   registeredEvents?: string[];
@@ -23,7 +24,7 @@ const useAuth = () => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
         setUser(user);
-        updateUserData(user.uid);
+        getUserData(user.uid);
       } else {
         setUser(null);
       }
@@ -33,12 +34,22 @@ const useAuth = () => {
     return () => unsubscribe();
   }, []);
 
+  /**
+   * Authenticates a user and retrieves user data.
+   *
+   * @param {string} email - The user's email address.
+   * @param {string} password - The user's password.
+   * @returns {Promise<{ success: boolean; message: string }>}
+   *   A promise resolving to an object with:
+   *   - `success`: Indicates whether authentication was successful.
+   *   - `message`: Provides additional details or error messages.
+   */
   const login = async (email: string, password: string) => {
     setLoading(true);
     try {
       const response = await signInWithEmailAndPassword(auth, email, password);
       setUser(response.user);
-      updateUserData(response.user.uid);
+      getUserData(response.user.uid);
       return { success: true, message: "Successfully sign in" };
     } catch (error: any) {
       console.error("Error logging in: ", error.message);
@@ -62,7 +73,11 @@ const useAuth = () => {
     return { success: true, message: "User registered" };
   };
 
-  const updateUserData = async (userId: string) => {
+  /**
+   * Retrieves user data from database
+   * @param userId - the user id
+   */
+  const getUserData = async (userId: string) => {
     try {
       const docRef = doc(db, "users", userId);
       const docSnap = await getDoc(docRef);
