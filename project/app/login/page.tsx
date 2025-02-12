@@ -44,9 +44,11 @@ const Login = () => {
       } else if (response.message === "Wrong password") {
         newErrors.password = "Wrong password"; 
       } else {
-        alert(`Login failed: ${response.message}`);
+        alert(`Login failed`);
       }
     }
+
+    setErrors({ ...newErrors });
   };
 
   return (
