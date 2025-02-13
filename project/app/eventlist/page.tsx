@@ -4,36 +4,50 @@ import { useRouter } from "next/navigation";
 import EventList from "../components/eventlist";
 import Header from "../components/header";
 
+// Dummy event data for testing the event list component.
 const dummyEvents = [
   {
     id: "1",
     title: "Hiking Adventure",
     description: "Join us for an exciting hiking trip!",
     date: "2025-03-15",
-    location: "Norwegian Mountains",
-    owner: "John Doe",
+    location: "Bymarka",
+    owner: "Per Hansen",
   },
   {
     id: "2",
     title: "Camping Under the Stars",
     description: "Experience an unforgettable camping night.",
     date: "2025-04-20",
-    location: "Greenwood Forest",
-    owner: "Jane Smith",
+    location: "Estenstadmarka",
+    owner: "Pål Olsen",
   },
   {
     id: "3",
     title: "Kayaking Adventure",
-    description: "Explore the river with fellow adventurers.",
+    description: "Explore the river.",
     date: "2025-05-10",
-    location: "River Rapids",
-    owner: "Alice Johnson",
+    location: "Nidelva",
+    owner: "Kari Pedersen",
   },
 ];
 
+/**
+ * EventListPage Component - Displays a list of events with navigation capability.
+ *
+ * - **Handles user interactions:** Clicking on an event navigates to its details page.
+ * - **Uses:** 'EventList' component to render the list.
+ * - **Uses:** 'Header' component for consistent navigation.
+ *
+ * @returns {JSX.Element} The event list page component.
+ */
 const EventListPage = () => {
   const router = useRouter();
 
+  /**
+   * Handles event clicks by navigating to the event details page.
+   * @param {string} eventId - The ID of the clicked event.
+   */
   const handleEventClick = (eventId: string) => {
     router.push(`/eventmain/${eventId}`);
   };
