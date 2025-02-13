@@ -20,7 +20,7 @@ const Login = () => {
   const [errors, setErrors] = useState({ email: "", password: "" });
 
   /**
-   * Function to handle login 
+   * Function to handle login
    * @returns {Promise<void>}
    */
   const handleLogin = async () => {
@@ -33,12 +33,22 @@ const Login = () => {
 
     if (newErrors.email || newErrors.password) return;
 
-    const response = await login();
+    const response = await login(email, password);
     if (response.success) {
       router.push("/home");
-    } else { // TODO: Add error handling for API response
-      alert("Login failed"); 
+    } else {
+      if (response.message === "Invalid email") {
+        newErrors.email = "Invalid email";
+      } else if (response.message === "User not found") {
+        newErrors.email = "User not found"; 
+      } else if (response.message === "Wrong password") {
+        newErrors.password = "Wrong password"; 
+      } else {
+        alert(`Login failed`);
+      }
     }
+
+    setErrors({ ...newErrors });
   };
 
   return (
@@ -56,11 +66,17 @@ const Login = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               onBlur={() => {
-                if (!email) setErrors((prev) => ({ ...prev, email: "Email is required" }));
+                if (!email)
+                  setErrors((prev) => ({
+                    ...prev,
+                    email: "Email is required",
+                  }));
               }}
               onFocus={() => setErrors((prev) => ({ ...prev, email: "" }))}
               className={`w-full p-2 border-2 rounded-lg text-gray-500 focus:outline-none focus:ring-2 ${
-                errors.email ? "border-red-300 focus:ring-red-500" : "border-gray-300 focus:ring-blue-500"
+                errors.email
+                  ? "border-red-300 focus:ring-red-500"
+                  : "border-gray-300 focus:ring-blue-500"
               }`}
               placeholder="Enter your email"
             />
@@ -71,9 +87,11 @@ const Login = () => {
               />
             )}
           </div>
-          {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+          {errors.email && (
+            <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+          )}
         </div>
-        
+
         {/* Password input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Password</label>
@@ -83,11 +101,17 @@ const Login = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onBlur={() => {
-                if (!password) setErrors((prev) => ({ ...prev, password: "Password is required" }));
+                if (!password)
+                  setErrors((prev) => ({
+                    ...prev,
+                    password: "Password is required",
+                  }));
               }}
               onFocus={() => setErrors((prev) => ({ ...prev, password: "" }))}
               className={`w-full p-2 border-2 rounded-lg text-gray-500 focus:outline-none focus:ring-2 ${
-                errors.password ? "border-red-300 focus:ring-red-500" : "border-gray-300 focus:ring-blue-500"
+                errors.password
+                  ? "border-red-300 focus:ring-red-500"
+                  : "border-gray-300 focus:ring-blue-500"
               }`}
               placeholder="Enter your password"
             />
@@ -105,9 +129,11 @@ const Login = () => {
               />
             )}
           </div>
-          {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
+          {errors.password && (
+            <p className="text-red-500 text-sm mt-1">{errors.password}</p>
+          )}
         </div>
-        
+
         {/* Login button */}
         <button
           className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full"
@@ -115,7 +141,7 @@ const Login = () => {
         >
           Login
         </button>
-      
+
         {/* Register link */}
         <p className="text-center mt-4 text-gray-700">
           Don't have an account?{" "}

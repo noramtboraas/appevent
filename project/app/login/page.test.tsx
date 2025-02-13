@@ -1,17 +1,17 @@
 import React from "react";
 import { render, fireEvent, screen } from "@testing-library/react";
-import '@testing-library/jest-dom';
+import "@testing-library/jest-dom";
 import Login from "./page";
 import useAuth from "../hooks/useAuth";
 
-// Mock 'lucide-react' to avoid import errors
+// Mocking lucide-react icons
 jest.mock("lucide-react", () => ({
   EyeIcon: () => null,
   EyeOffIcon: () => null,
   AlertTriangle: () => null,
 }));
 
-// Mock next/navigation's useRouter correctly
+// Mocking next/router
 const mockPush = jest.fn();
 jest.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -19,14 +19,14 @@ jest.mock("next/navigation", () => ({
   }),
 }));
 
-// Mock authentication hook
+// Mocking the useAuth hook
 jest.mock("../hooks/useAuth", () => ({
   __esModule: true,
   default: jest.fn(),
 }));
 
+
 describe("Login Page", () => {
-  // Mock function for login, which will be used in tests
   const mockLogin = jest.fn();
 
   /**
@@ -47,41 +47,76 @@ describe("Login Page", () => {
     jest.clearAllMocks();
   });
 
-  /** 
+  /**
    * Tests if the login page renders correctly.
-   * - Should display the "Login" heading.
-   * - Should display input fields for email and password.
-   * - Should display the login button.
+   * - Arrange: Renders the login page.
+   * - Assert: Ensures that the login form is rendered with the correct elements.
    */
   test("Renders login form", () => {
+    // Arrange
     render(<Login />);
+
+    // Assert
     expect(screen.getByRole("heading", { name: /login/i })).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Enter your email")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Enter your password")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Enter your password")
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /login/i })).toBeInTheDocument();
   });
 
   /**
-   * Tests that error messages appear when login is attempted with empty fields.
-   * - Should display "Email is required" when the email field is empty.
-   * - Should display "Password is required" when the password field is empty.
+   * Tests that error messages appear when login is attempted with empty email field.
+   * - Arrange: Renders the login page.
+   * - Act: Clicks the login button without filling in email field.
+   * - Assert: Ensures that the "Email is required" error message is displayed.
    */
-  test("Shows error messages when fields are empty", async () => {
+  test("Shows error messages when email is empty", async () => {
+    // Arrange
     render(<Login />);
+
+    // Act
+    fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+      target: { value: "password" },
+    });
     fireEvent.click(screen.getByRole("button", { name: /login/i }));
+
+    // Assert
     expect(await screen.findByText("Email is required")).toBeInTheDocument();
+  });
+
+  /**
+   * Tests that error messages appear when login is attempted with empty password field.
+   * - Arrange: Renders the login page.
+   * - Act: Clicks the login button without filling in password field.
+   * - Assert: Ensures that the "Password is required" error message is displayed.
+   */
+  test("Shows error messages when password is empty", async () => {
+    // Arrange
+    render(<Login />);
+
+    // Act
+    fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
+      target: { value: "test@email.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /login/i }));
+
+    // Assert
     expect(await screen.findByText("Password is required")).toBeInTheDocument();
   });
 
   /**
-   * Tests that the login function is called when valid input is provided.
-   * - Fills in the email and password fields.
-   * - Clicks the login button.
-   * - Ensures that the 'login' function is called.
+   * Tests that the login function is called when the login button is clicked.
+   * -Arrange: Mock the login function to return a successful response and render the login page.
+   * -Act: Fill in the email and password fields and click the login button.
+   * -Assert: Ensure that the login function is called.
    */
   test("Calls login function on valid input", async () => {
+    // Arrange
     mockLogin.mockResolvedValue({ success: true });
     render(<Login />);
+
+    // Act
     fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
       target: { value: "test@example.com" },
     });
@@ -89,18 +124,23 @@ describe("Login Page", () => {
       target: { value: "password123" },
     });
     fireEvent.click(screen.getByRole("button", { name: /login/i }));
+
+    // Assert
     expect(mockLogin).toHaveBeenCalled();
   });
 
   /**
-   * Tests that the user is redirected to /home upon successful login.
-   * - Fills in the email and password fields.
-   * - Clicks the login button.
-   * - Ensures that 'router.push("/home")' is called.
+   * Tests that the user is redirected to the home page on successful login.
+   * - Arrange: Mock the login function to return a successful response and render the login page.
+   * - Act: Fill in the email and password fields and click the login button.
+   * - Assert: Ensure that the user is redirected to the home page.
    */
   test("Redirects to home on successful login", async () => {
+    // Arrange
     mockLogin.mockResolvedValue({ success: true });
     render(<Login />);
+
+    // Act
     fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
       target: { value: "test@example.com" },
     });
@@ -108,28 +148,90 @@ describe("Login Page", () => {
       target: { value: "password123" },
     });
     fireEvent.click(screen.getByRole("button", { name: /login/i }));
-    await screen.findByRole("button", { name: /login/i }); // Wait for async call
+
+    // Assert
+    await screen.findByRole("button", { name: /login/i });
     expect(mockPush).toHaveBeenCalledWith("/home");
   });
 
   /**
-   * Tests that an alert appears when login fails.
-   * - Fills in incorrect login credentials.
-   * - Clicks the login button.
-   * - Ensures that 'alert("Login failed")' is triggered.
+   * Tests that the user is shown an error message on invalid email.
+   * Arrange: Mock the login function to return a failed response.
+   * Act: Fill in the email and password fields and click the login button.
+   * Assert: Ensure that the error message is displayed.
    */
-  test("Shows alert on failed login", async () => {
-    mockLogin.mockResolvedValue({ success: false });
-    window.alert = jest.fn();
+  test("Shows 'Invalid email' message on failed login", async () => {
+    // Arrange
+    const mockLogin = jest.fn();
+    mockLogin.mockResolvedValue({ success: false, message: "Invalid email" });
+    (useAuth as jest.Mock).mockReturnValue({ login: mockLogin });
     render(<Login />);
+
+    // Act
     fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
-      target: { value: "test@example.com" },
+      target: { value: "invalid.email.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+      target: { value: "password123" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /login/i }));
+
+    // Assert
+    expect(await screen.findByText("Invalid email")).toBeInTheDocument();
+  });
+
+  /**
+   * Tests that the user is shown an error message on not registered user.
+   * Arrange: Mock the login function to return a failed response for user not found and render the login page.
+   * Act: Fill in the email and password fields and click the login button.
+   * Assert: Ensure that the error message is displayed.
+   *
+   */
+  test("Shows 'Invalid email' message on failed login", async () => {
+    // Arrange
+    const mockLogin = jest.fn();
+    mockLogin.mockResolvedValue({ success: false, message: "User not found" });
+    (useAuth as jest.Mock).mockReturnValue({ login: mockLogin });
+    render(<Login />);
+
+    // Act
+    fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
+      target: { value: "test@gmail.com" },
     });
     fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
       target: { value: "password123" },
     });
     fireEvent.click(screen.getByRole("button", { name: /login/i }));
-    await screen.findByRole("button", { name: /login/i });
-    expect(window.alert).toHaveBeenCalledWith("Login failed");
+
+    // Assert
+    expect(await screen.findByText("User not found")).toBeInTheDocument();
+  });
+
+  /**
+   * Tests that the user is shown an error message on wrong password.
+   * Arrange: Mock the login function to return a failed response for wrong password and render the login page.
+   * Act: Fill in the email and password fields and click the login button.
+   * Assert: Ensure that the error message is displayed.
+   */
+  test("Shows 'Wrong password' message on failed login", async () => {
+    // Arrange
+    const mockLogin = jest.fn();
+    mockLogin.mockResolvedValue({ success: false, message: "Wrong password" });
+    (useAuth as jest.Mock).mockReturnValue({ login: mockLogin });
+
+    render(<Login />);
+
+    // Act
+    fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
+      target: { value: "test@gmail.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+      target: { value: "password1234" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /login/i }));
+
+    // Assert
+    expect(await screen.findByText("Wrong password")).toBeInTheDocument();
   });
 });
