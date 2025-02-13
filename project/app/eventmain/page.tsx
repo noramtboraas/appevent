@@ -1,27 +1,29 @@
 "use client";
-
 import EventCard from "../components/event";
 import * as React from "react";
+import Header from "../components/header";
 
 const events = [
   {
     id: "1",
-    title: "Event 1",
-    description: "Description for event 1",
-    date: "2021-01-01",
+    title: "Jazzmass // Torsdag // Hele huset",
+    description: "🎷Jazz tar over Samfundet!🎶" +
+      "Jazzmass starter med et fullt Jazz program på Torsdagen!",
+    date: new Date("2025-03-15"),
+    type: "Party",
     location: "Trondheim",
-    owner: "John Doe",
+    owner: "Studentersamfundet",
   },
 ];
 
 const EventPage: React.FC = () => {
   return (
-    <div className="container mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-4">Eventdetaljer</h1>
-      <EventCard
-        event={events[0]}
-        onRegister={(id) => alert(`Registrert for event ${id}`)}
-      />
+    <div>
+      <Header />
+      <div className="container mx-auto p-6">
+        <h1 className="text-2xl font-bold mb-4">Eventdetaljer</h1>
+        <EventCard event={events[0]} />
+      </div>
     </div>
   );
 };
