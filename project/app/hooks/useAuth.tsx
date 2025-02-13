@@ -5,8 +5,9 @@ import {
   signInWithEmailAndPassword,
   onAuthStateChanged,
   User,
+  createUserWithEmailAndPassword,
 } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
 
 // Custom user interface extending the default User interface
@@ -69,8 +70,49 @@ const useAuth = () => {
     }
   };
 
-  const register = async () => {
-    return { success: true, message: "User registered" };
+  /**
+   * Registers a new user and creates a new user document in the database.
+   * @param email - the user's email
+   * @param password - the user's password
+   * @returns {Promise<{ success: boolean; message: string }>}
+   *  A promise resolving to an object with:
+   * - `success`: Indicates whether registration was successful.
+   * - `message`: Provides additional details or error messages.
+   */
+  const register = async (email: string, password: string, name: string) => {
+    setLoading(true);
+    try {
+      const response = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+      await setDoc(doc(db, "users", response.user.uid), {
+        name: name,
+        registeredEvents: [],
+        arrangedEvents: [],
+      });
+
+      setUser(response.user);
+      getUserData(response.user.uid);
+      return { success: true, message: "User registered" };
+    } catch (error: any) {
+      console.error("Error registering user: ", error.message);
+
+      let message = error.message;
+
+      if (message.includes("(auth/email-already-in-use)")) {
+        message = "Email already registered";
+      } else if (message.includes("(auth/weak-password)")) {
+        message = "Weak password";
+      } else if (message.includes("(auth/invalid-email)")) {
+        message = "Invalid email";
+      }
+
+      return { success: false, message: message };
+    } finally {
+      setLoading(false);
+    }
   };
 
   /**

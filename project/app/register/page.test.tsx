@@ -1,6 +1,6 @@
 import React from "react";
 import { render, fireEvent, screen } from "@testing-library/react";
-import '@testing-library/jest-dom';
+import "@testing-library/jest-dom";
 import Register from "./page";
 import useAuth from "../hooks/useAuth";
 
@@ -26,7 +26,6 @@ jest.mock("../hooks/useAuth", () => ({
 }));
 
 describe("Register Page", () => {
-  // Mock function for login, which will be used in tests
   const mockRegister = jest.fn();
 
   /**
@@ -47,68 +46,133 @@ describe("Register Page", () => {
     jest.clearAllMocks();
   });
 
-  /** 
-   * Tests if the login page renders correctly.
-   * - Should display the "Register" heading.
-   * - Should display input fields for name, email and password.
-   * - Should display the login button.
+  /**
+   * Tests if the register page renders correctly.
+   * - Arrange: Renders the register page.
+   * - Assert: Ensures that the register form is rendered with the correct elements.
    */
   test("Renders Register form", () => {
+    // Arrange
     render(<Register />);
-    expect(screen.getByRole("heading", { name: /register/i })).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Enter your full name")).toBeInTheDocument();
+
+    // Assert
+    expect(
+      screen.getByRole("heading", { name: /register/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Enter your full name")
+    ).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Enter your email")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Enter your password")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /register/i })).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Enter your password")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /register/i })
+    ).toBeInTheDocument();
   });
 
   /**
-   * Tests that error messages appear when register is attempted with empty fields.
-   * - Should display "Name is required" when the email field is empty.
-   * - Should display "Email is required" when the email field is empty.
-   * - Should display "Password is required" when the password field is empty.
+   * Tests that error messages appear when register is attempted with empty name field.
+   * - Arrange: Renders the register page.
+   * - Act: Clicks the register button without filling in the name field.
+   * - Assert: Ensures that the error message "Name is required" appears.
    */
-  test("Shows error messages when fields are empty", async () => {
+  test("Shows error message when name field is empty", async () => {
+    // Arrange
     render(<Register />);
+
+    // Act
+    fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+      target: { value: "password123" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
+      target: { value: "test@gmail.com" },
+    });
+
+    // Assert
     fireEvent.click(screen.getByRole("button", { name: /register/i }));
     expect(await screen.findByText("Name is required")).toBeInTheDocument();
+  });
+
+  /**
+   * Tests that error messages appear when register is attempted with empty email field.
+   * - Arrange: Renders the register page.
+   * - Act: Clicks the register button without filling in the email field.
+   * - Assert: Ensures that the error message "Email is required" appears.
+   */
+  test("Shows error message when email field is empty", async () => {
+    // Arrange
+    render(<Register />);
+
+    // Act
+    fireEvent.change(screen.getByPlaceholderText("Enter your full name"), {
+      target: { value: "test name" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+      target: { value: "password123" },
+    });
+
+    // Assert
+    fireEvent.click(screen.getByRole("button", { name: /register/i }));
     expect(await screen.findByText("Email is required")).toBeInTheDocument();
+  });
+
+  /**
+   * Tests that error messages appear when register is attempted with empty password field.
+   * - Arrange: Renders the register page.
+   * - Act: Clicks the register button without filling in the password field.
+   * - Assert: Ensures that the error message "Password is required" appears.
+   */
+  test("Shows error message when password field is empty", async () => {
+    // Arrange
+    render(<Register />);
+
+    // Act
+    fireEvent.click(screen.getByRole("button", { name: /register/i }));
+
+    // Assert
     expect(await screen.findByText("Password is required")).toBeInTheDocument();
   });
 
   /**
    * Tests that the register function is called when valid input is provided.
-   * - Fills in the name, email and password fields.
-   * - Clicks the login button.
-   * - Ensures that the 'login' function is called.
+   * - Arrange: Mock the register function to return a successful response and render the register page.
+   * - Act: Fill in the name, email and password fields and click the register button.
+   * - Assert: Ensure that the register function is called.
    */
   test("Calls register function on valid input", async () => {
+    // Arrange
     mockRegister.mockResolvedValue({ success: true });
     render(<Register />);
+
+    // Act
     fireEvent.change(screen.getByPlaceholderText("Enter your full name"), {
       target: { value: "full name" },
     });
-
     fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
       target: { value: "test@example.com" },
     });
     fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
       target: { value: "password123" },
     });
-
     fireEvent.click(screen.getByRole("button", { name: /register/i }));
+
+    // Assert
     expect(mockRegister).toHaveBeenCalled();
   });
 
   /**
-   * Tests that the user is redirected to /home upon successful register.
-   * - Fills in the name, email and password fields.
-   * - Clicks the register button.
-   * - Ensures that 'router.push("/home")' is called.
+   * Tests that the page redirects to home on successful register.
+   * - Arrange: Mock the register function to return a successful response and render the register page.
+   * - Act: Fill in the name, email and password fields and click the register button.
+   * - Assert: Ensure that the page redirects to home.
    */
   test("Redirects to home on successful register", async () => {
+    // Arrange
     mockRegister.mockResolvedValue({ success: true });
     render(<Register />);
+
+    // Act
     fireEvent.change(screen.getByPlaceholderText("Enter your full name"), {
       target: { value: "full name" },
     });
@@ -119,33 +183,98 @@ describe("Register Page", () => {
       target: { value: "password123" },
     });
     fireEvent.click(screen.getByRole("button", { name: /register/i }));
-    await screen.findByRole("button", { name: /register/i }); // Wait for async call
+
+    // Assert
+    await screen.findByRole("button", { name: /register/i });
     expect(mockPush).toHaveBeenCalledWith("/home");
   });
 
   /**
-   * Tests that an alert appears when register fails.
-   * - Fills in incorrect register credentials.
-   * - Clicks the register button.
-   * - Ensures that 'alert("Register failed")' is triggered.
+   * Tests that user is shown an error message on invalid email.
+   * - Arrange: Mock the register function to return a failed response and render the register page.
+   * - Act: Fill in the name, email and password fields with invalid email and click the register button.
+   * - Assert: Ensure that the user is shown an error message.
+   *
    */
-  test("Shows alert on failed Register", async () => {
-    mockRegister.mockResolvedValue({ success: false });
-    window.alert = jest.fn();
+  test("Shows 'Invalid email' message on failed login", async () => { // NOT WORKING
+    // Arrange
+    mockRegister.mockResolvedValue({ success: false, message: "Invalid email" });
+    (useAuth as jest.Mock).mockReturnValue({ register: mockRegister });
+
     render(<Register />);
 
+    // Act
     fireEvent.change(screen.getByPlaceholderText("Enter your full name"), {
       target: { value: "full name" },
     });
-
     fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
-      target: { value: "test@example.com" },
+      target: { value: "test" },
     });
     fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
       target: { value: "password123" },
     });
     fireEvent.click(screen.getByRole("button", { name: /register/i }));
-    await screen.findByRole("button", { name: /register/i });
-    expect(window.alert).toHaveBeenCalledWith("Register failed");
+
+    // Assert
+    expect(await screen.findByText("Invalid email")).toBeInTheDocument();
   });
+
+  /**
+   * Tests that user is shown an error message on invalid password.
+   * - Arrange: Mock the register function to return a failed response and render the register page.
+   * - Act: Fill in the name, email and password fields with invalid password and click the register button.
+   * - Assert: Ensure that the user is shown an error message.
+   */
+  test("Shows 'Weak password' message on failed register", async () => { // NOT WORKING
+     // Arrange
+     mockRegister.mockResolvedValue({ success: false, message: "Weak password" });
+     (useAuth as jest.Mock).mockReturnValue({ register: mockRegister });
+     render(<Register />);
+ 
+     // Act
+     fireEvent.change(screen.getByPlaceholderText("Enter your full name"), {
+       target: { value: "full name" },
+     });
+     fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
+       target: { value: "test" },
+     });
+     fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+       target: { value: "weak" }
+     });
+     fireEvent.click(screen.getByRole("button", { name: /register/i }));
+ 
+     // Assert
+     expect(await screen.findByText("Weak password")).toBeInTheDocument();
+
+  });
+
+  /**
+   * Tests that user is shown an error message on existing user.
+   * - Arrange: Mock the register function to return a failed response and render the register page.
+   * - Act: Fill in the name, email and password fields with existing user and click the register button.
+   * - Assert: Ensure that the user is shown an error message.
+   */
+  test("Shows 'Email already registered' on failed register", async () => { // NOT WORKING
+    // Arrange
+    mockRegister.mockResolvedValue({ success: false, message: "Email already registered" });
+    (useAuth as jest.Mock).mockReturnValue({ register: mockRegister });
+
+    render(<Register />);
+
+    // Act
+    fireEvent.change(screen.getByPlaceholderText("Enter your full name"), {
+      target: { value: "full name" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
+      target: { value: "existing@gmail.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+      target: { value: "password123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /register/i }));
+
+    // Assert
+    expect(await screen.findByText("Email already registered")).toBeInTheDocument(); 
+ });
+  
 });
