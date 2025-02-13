@@ -14,7 +14,7 @@ const Header = () => {
             Profile
           </Link>
           <Link href="/eventmain" className="text-lg">
-            Events 
+            Event 
           </Link>
         </div>
 
