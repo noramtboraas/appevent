@@ -34,10 +34,10 @@ const EventCard = ({ event }: EventProps) => {
       >
         {registered ? "Unregister" : "Register"}
       </button>
-      <p className="text-gray-600 text-base">Date: <span className="font-medium">{event.date.toLocaleDateString()}</span></p>
-      <p className="text-gray-600 text-base">Location: <span className="font-medium">{event.location}</span></p>
-      <p className="text-gray-600 text-base">Type: <span className="font-medium">{event.type}</span></p>
-      <p className="text-gray-600 text-base">Arranged by: <span className="font-medium">{event.owner}</span></p>
+      <p className="text-gray-600 text-base"> 📅 <span className="font-medium">{event.date.toLocaleDateString()}</span></p>
+      <p className="text-gray-600 text-base">📍 <span className="font-medium">{event.location}</span></p>
+      <p className="text-gray-600 text-base">🏷️ <span className="font-medium">{event.type}</span></p>
+      <p className="text-gray-600 text-base">👤 <span className="font-medium">{event.owner}</span></p>
       <p className="text-gray-700 text-lg">{event.description}</p>
     </div>
   );
