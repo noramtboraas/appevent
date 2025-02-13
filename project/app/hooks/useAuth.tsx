@@ -116,6 +116,21 @@ const useAuth = () => {
   };
 
   /**
+   * Logs out the current user
+   */
+  const logout = async () => {
+    setLoading(true);
+    try {
+      await auth.signOut();
+      setUser(null);
+    } catch (error: any) {
+      console.error("Error logging out: ", error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /**
    * Retrieves user data from database
    * @param userId - the user id
    */
