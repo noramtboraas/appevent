@@ -4,38 +4,40 @@ import * as React from "react";
 export type EventType = {
   id: string;
   title: string;
+  type: string;
   description?: string;
-  date: string;
+  date: Date;
   location: string;
   owner: string;
 };
 
 type EventProps = {
   event: EventType;
-  onRegister: (eventId: string) => void;
 };
 
-const EventCard: React.FC<EventProps> = ({ event, onRegister }) => {
+const EventCard = ({ event }: EventProps) => {
+  const [registered, setRegistered] = React.useState(false);
+
+  const handleRegister = () => {
+    setRegistered(!registered);
+  };
+
   return (
-    <div className="bg-white p-4 rounded-lg shadow-md">
-      <h2 className="text-xl font-semibold">{event.title}</h2>
-      <p className="text-gray-500 text-sm">{event.description}</p>
-      <p className="text-gray-500 text-sm">{event.date}</p>
-      <p className="text-gray-500 text-sm">{event.location}</p>
-      <p className="text-gray-500 text-sm">{event.owner}</p>
+    <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-lg p-8 space-y-4">
+      <h2 className="text-3xl font-bold text-gray-800">{event.title}</h2>
       <button
-        onClick={() => onRegister(event.id)}
-        className="mt-4 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+        onClick={handleRegister}
+        className={`px-6 py-3 rounded-lg text-lg ${registered ? 'bg-red-500 hover:bg-red-600' : 'bg-blue-500 hover:bg-blue-600'} text-white`}
       >
-        Register
+        {registered ? "Unregister" : "Register"}
       </button>
+      <p className="text-gray-600 text-base">Date: <span className="font-medium">{event.date.toLocaleDateString()}</span></p>
+      <p className="text-gray-600 text-base">Location: <span className="font-medium">{event.location}</span></p>
+      <p className="text-gray-600 text-base">Type: <span className="font-medium">{event.type}</span></p>
+      <p className="text-gray-600 text-base">Arranged by: <span className="font-medium">{event.owner}</span></p>
+      <p className="text-gray-700 text-lg">{event.description}</p>
     </div>
   );
-
-  interface MyButtonProps {
-    title: string;
-    registered: boolean;
-  }
-};
+}
 
 export default EventCard;
