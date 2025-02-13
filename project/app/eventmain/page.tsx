@@ -16,6 +16,9 @@ const events = [
   },
 ];
 
+
+// TODO: make it get the event that is selected in list
+// EventPage component renders the main page for displaying event details.
 const EventPage: React.FC = () => {
   return (
     <div>

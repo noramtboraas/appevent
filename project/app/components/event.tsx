@@ -1,20 +1,23 @@
 "use client";
 import * as React from "react";
 
+// represents an event with various details
 export type EventType = {
-  id: string;
+  id: string; //the id of event, will be automatically generated from database
   title: string;
   type: string;
-  description?: string;
+  description?: string; 
   date: Date;
   location: string;
-  owner: string;
+  owner: string; //who is arranging the event
 };
 
+// props for the event component
 type EventProps = {
   event: EventType;
 };
 
+//EventCard component displays detailed information about an event and allows users to register or unregister.
 const EventCard = ({ event }: EventProps) => {
   const [registered, setRegistered] = React.useState(false);
 
