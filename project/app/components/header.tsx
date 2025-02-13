@@ -13,6 +13,9 @@ const Header = () => {
           <Link href="/profile" className="text-lg">
             Profile
           </Link>
+          <Link href="/eventlist" className="text-lg">
+            Events
+          </Link>
         </div>
 
         <div className="flex space-x-4">
@@ -26,6 +29,3 @@ const Header = () => {
 };
 
 export default Header;
-
-
-
