@@ -9,7 +9,7 @@ const events = [
     title: "Jazzmass // Torsdag // Hele huset",
     description: "Jazz tar over Samfundet!🎶" +
       "Jazzmass starter med et fullt Jazz program på Torsdagen!",
-    date: new Date("2025-03-15"),
+    date: "2025-03-15",
     type: "Party",
     location: "Trondheim",
     owner: "Studentersamfundet",
