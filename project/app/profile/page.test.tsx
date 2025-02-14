@@ -41,13 +41,14 @@ describe("Profile Page", () => {
 
     const activitiesButton = screen.getByRole("button", { name: /my activities/i });
     const logoutButton = screen.getByRole("button", { name: /log out/i });
-
+    
     fireEvent.click(activitiesButton);
-    fireEvent.click(logoutButton);
-
-    // Ensure buttons are clickable (replace with actual logic checks when implemented) 
-    // TODO
+    //TODO - should be routed
     expect(activitiesButton).toBeInTheDocument();
-    expect(logoutButton).toBeInTheDocument();
+
+
+    fireEvent.click(logoutButton);
+    //checks if router sends user to login page
+    expect(mockPush).toHaveBeenCalledWith("/login");
   });
 });
