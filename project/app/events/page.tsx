@@ -1,9 +1,11 @@
 "use client";
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import EventList from "../components/eventList";
+import EventList from "../components/eventlist";
 import Header from "../components/header";
 import useEvents from "../hooks/useEvents";
+import useAuth from "../hooks/useAuth";
+import { useEffect } from "react";
 
 /**
  * EventListPage Component - Displays a list of events with navigation capability.
@@ -15,7 +17,17 @@ import useEvents from "../hooks/useEvents";
  * @returns {JSX.Element} The event list page component.
  */
 const Events = () => {
-  const { allEvents } = useEvents();
+  const { allEvents, registeredEvents, arrangedEvents } = useEvents();
+  const { user } = useAuth();
+
+
+  useEffect(() => {
+    console.log("All events:", allEvents);
+    console.log("Registered events:", registeredEvents);
+    console.log("Arranged events:", arrangedEvents);
+  }, [allEvents, registeredEvents]); // this ensures the component rerenders when state changes
+  
+
 
   const router = useRouter();
 
