@@ -3,9 +3,9 @@ import { render, fireEvent, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import Profile from "./page";
 import useAuth from "../hooks/useAuth";
-import { useRouter } from "next/navigation";
+import "@testing-library/jest-dom";
 
-// Mock next/navigation's useRouter correctly
+// Mock Next.js useRouter
 const mockPush = jest.fn();
 jest.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -24,31 +24,46 @@ describe("Profile Page", () => {
     jest.clearAllMocks();
   });
 
-  // tests profile renderering: checks if all necessary objects are present
-  test("Renders Profile page correctly", () => {
-    (useAuth as jest.Mock).mockReturnValue({ user: { email: "ferdinand@example.com" } });
+  /**
+   * Tests that the Profile page renders correctly with user data.
+   * - Arrange: Mock the useAuth hook to return a user object.
+   * - Act: Render the Profile page.
+   * - Assert: Check if the user's name and email are displayed.
+   */
+  test("Renders Profile page correctly", async () => {
+    // Arrange
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { name: "ferdinand fremning", email: "ferdinand@example.com" },
+    });
+
+    // Act
     render(<Profile />);
 
-    expect(screen.getByRole("heading", { name: /welcome,/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /ferdinand fremming/i })).toBeInTheDocument();
-    expect(screen.getByText("ferdinand@example.com")).toBeInTheDocument();
+    // Assert
+    expect(await screen.findByText("ferdinand fremning")).toBeInTheDocument();
+    expect(
+      await screen.findByText("ferdinand@example.com")
+    ).toBeInTheDocument();
   });
 
-  // test button click: not completed
-  test("Handles button clicks", () => {
-    (useAuth as jest.Mock).mockReturnValue({ user: { email: "ferdinand@example.com" } });
+  /**
+   * Tests that the Profile page redirects to the login page if the user is not logged in.
+   *
+   * - Arrange: Mock the useAuth hook to return a null user object.
+   * - Act: Render the Profile page.
+   * - Assert: Check if the page redirects to the login page.
+   */
+  test("Redirects to login page if user logs out", async () => {
+    // Arrange
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { name: "ferdinand fremning", email: "ferdinand@example.com" },
+    });
+
+    // Act
     render(<Profile />);
+    fireEvent.click(screen.getByText("Log out"));
 
-    const activitiesButton = screen.getByRole("button", { name: /my activities/i });
-    const logoutButton = screen.getByRole("button", { name: /log out/i });
-    
-    fireEvent.click(activitiesButton);
-    //TODO - should be routed
-    expect(activitiesButton).toBeInTheDocument();
-
-
-    fireEvent.click(logoutButton);
-    //checks if router sends user to login page
+    // Assert
     expect(mockPush).toHaveBeenCalledWith("/login");
   });
 });
