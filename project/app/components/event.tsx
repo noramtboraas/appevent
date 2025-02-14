@@ -7,7 +7,7 @@ export type EventType = {
   title: string;
   type: string;
   description?: string; 
-  date: Date;
+  date: string;
   location: string;
   owner: string; //who is arranging the event
 };
@@ -34,7 +34,7 @@ const EventCard = ({ event }: EventProps) => {
       >
         {registered ? "Unregister" : "Register"}
       </button>
-      <p className="text-gray-600 text-base"> 📅 <span className="font-medium">{event.date.toLocaleDateString()}</span></p>
+      <p className="text-gray-600 text-base"> 📅 <span className="font-medium">{event.date}</span></p>
       <p className="text-gray-600 text-base">📍 <span className="font-medium">{event.location}</span></p>
       <p className="text-gray-600 text-base">🏷️ <span className="font-medium">{event.type}</span></p>
       <p className="text-gray-600 text-base">👤 <span className="font-medium">{event.owner}</span></p>

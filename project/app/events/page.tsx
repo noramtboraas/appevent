@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import EventList from "../components/eventList";
+import EventList from "../components/eventlist";
 import Header from "../components/header";
 import useEvents from "../hooks/useEvents";
 
