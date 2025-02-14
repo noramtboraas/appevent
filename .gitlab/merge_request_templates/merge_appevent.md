@@ -1,4 +1,4 @@
-### Closes: {Issue ID}
+### Closes: Issue ID
 
 ## Solution description:
 (Describe how you solved the issue)

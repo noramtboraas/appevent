@@ -1,44 +1,46 @@
-import * as React from 'react';
+"use client";
+import * as React from "react";
 
+// represents an event with various details
 export type EventType = {
-    id: string;
+  id: string; //the id of event, will be automatically generated from database
   title: string;
-  description: string;
-  date: string;
+  type: string;
+  description?: string; 
+  date: Date;
   location: string;
-  owner: string;
-}
+  owner: string; //who is arranging the event
+};
 
+// props for the event component
 type EventProps = {
-    event: EventType;
-    onRegister: (eventId: string) => void;
-    };
+  event: EventType;
+};
 
+//EventCard component displays detailed information about an event and allows users to register or unregister.
+const EventCard = ({ event }: EventProps) => {
+  const [registered, setRegistered] = React.useState(false);
 
+  const handleRegister = () => {
+    setRegistered(!registered);
+  };
 
-
-
-const EventCard: React.FC<EventProps> = ({ event, onRegister }) => {
-    return (
-        <div className="bg-white p-4 rounded-lg shadow-md">
-            <h2 className="text-xl font-semibold">{event.title}</h2>
-            <p className="text-gray-500 text-sm">{event.description}</p>
-            <p className="text-gray-500 text-sm">{event.date}</p>
-            <p className="text-gray-500 text-sm">{event.location}</p>
-            <p className="text-gray-500 text-sm">{event.owner}</p>
-            <button
-                onClick={() => onRegister(event.id)}
-                 className="mt-4 bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">
-                Register
-            </button>
-        </div>
-    )
-
-interface MyButtonProps {
-    title: string;
-    registered: boolean;
-}
-
+  return (
+    <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-lg p-8 space-y-4">
+      <h2 className="text-3xl font-bold text-gray-800">{event.title}</h2>
+      <button
+        onClick={handleRegister}
+        className={`px-6 py-3 rounded-lg text-lg ${registered ? 'bg-red-500 hover:bg-red-600' : 'bg-blue-500 hover:bg-blue-600'} text-white`}
+      >
+        {registered ? "Unregister" : "Register"}
+      </button>
+      <p className="text-gray-600 text-base"> 📅 <span className="font-medium">{event.date.toLocaleDateString()}</span></p>
+      <p className="text-gray-600 text-base">📍 <span className="font-medium">{event.location}</span></p>
+      <p className="text-gray-600 text-base">🏷️ <span className="font-medium">{event.type}</span></p>
+      <p className="text-gray-600 text-base">👤 <span className="font-medium">{event.owner}</span></p>
+      <p className="text-gray-700 text-lg">{event.description}</p>
+    </div>
+  );
 }
 
 export default EventCard;
