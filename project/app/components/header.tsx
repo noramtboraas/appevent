@@ -13,7 +13,7 @@ const Header = () => {
           <Link href="/profile" className="text-lg">
             Profile
           </Link>
-          <Link href="/eventlist" className="text-lg">
+          <Link href="/events" className="text-lg">
             Events
           </Link>
         </div>
