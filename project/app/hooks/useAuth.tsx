@@ -13,6 +13,7 @@ import { db } from "../config/firebase";
 // Custom user interface extending the default User interface
 interface CustomUser extends User {
   name?: string;
+  email: string | null;
   registeredEvents?: string[];
   arrangedEvents?: string[];
 }
@@ -89,6 +90,7 @@ const useAuth = () => {
       );
       await setDoc(doc(db, "users", response.user.uid), {
         name: name,
+        email: email,
         registeredEvents: [],
         arrangedEvents: [],
       });
@@ -146,6 +148,7 @@ const useAuth = () => {
             ? {
                 ...prevUser,
                 name: data.name || "",
+                email: data.email || "",
                 registeredEvents: data.registeredEvents || [],
                 arrangedEvents: data.arrangedEvents || [],
               }
