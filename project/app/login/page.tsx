@@ -35,7 +35,7 @@ const Login = () => {
 
     const response = await login(email, password);
     if (response.success) {
-      router.push("/home");
+      router.push("/events");
     } else {
       if (response.message === "Invalid email") {
         newErrors.email = "Invalid email";

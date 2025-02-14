@@ -151,7 +151,7 @@ describe("Login Page", () => {
 
     // Assert
     await screen.findByRole("button", { name: /login/i });
-    expect(mockPush).toHaveBeenCalledWith("/home");
+    expect(mockPush).toHaveBeenCalledWith("/events");
   });
 
   /**

@@ -4,25 +4,31 @@ import Link from 'next/link';
 
 const Header = () => {
   return (
-    <header className="bg-gray-800 text-white p-4 w-full fixed top-0 left-0 z-10">
-      <nav className="flex justify-between">
-        <div className="flex space-x-4">
-          <Link href="/home" className="text-lg">
-            Home
-          </Link>
-          <Link href="/profile" className="text-lg">
-            Profile
-          </Link>
-          <Link href="/events" className="text-lg">
-            Events
-          </Link>
+    <header className="bg-blue-600 text-white w-full fixed top-0 left-0 z-10 h-16">
+      <nav className="flex justify-start items-center h-full"> 
+        <Link 
+          href="/events" 
+          className="h-full flex items-center px-6 transition-colors duration-200 hover:bg-white hover:text-blue-600"
+        >
+          Home
+        </Link>
+        <div className="flex space-x-100 h-full flex-grow">
+          {["My events", "Attending events", "Profile"].map((text, index) => (
+            <Link 
+              key={index} 
+              href={`/${text.toLowerCase().replace(" ", "_")}`} 
+              className="h-full flex items-center px-6 transition-colors duration-200 hover:bg-white hover:text-blue-600"
+            >
+              {text}
+            </Link>
+          ))}
         </div>
-
-        <div className="flex space-x-4">
-          <Link href="/login" className="text-lg">
-            Logout
-          </Link>
-        </div>
+        <Link 
+          href="/login" 
+          className="h-full flex items-center px-6 transition-colors duration-200 hover:bg-white hover:text-blue-600"
+        >
+          Logout
+        </Link>
       </nav>
     </header>
   );
