@@ -1,6 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
-import { collection, onSnapshot, doc, getDoc, DocumentReference } from "firebase/firestore";
+import {
+  collection,
+  onSnapshot,
+  doc,
+  getDoc,
+  DocumentReference,
+  updateDoc,
+  arrayRemove,
+  arrayUnion,
+} from "firebase/firestore";
 import { db } from "../config/firebase";
 import { formatFirestoreTimestamp } from "../utilities/timeUtilities";
 import useAuth from "./useAuth";
@@ -24,6 +33,7 @@ const useEvents = () => {
   const [allEvents, setAllEvents] = useState<Event[]>([]);
   const [registeredEvents, setRegisteredEvents] = useState<Event[]>([]);
   const [arrangedEvents, setArrangedEvents] = useState<Event[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const { user } = useAuth();
 
@@ -86,123 +96,252 @@ const useEvents = () => {
    * Fetches all events that the current user has registered for and updates the state.
    */
   useEffect(() => {
-    if (!user || !user.uid) return; 
-  
+    if (!user || !user.uid) return;
+
     const unsubscribe = onSnapshot(
       doc(db, "users", user.uid),
       async (userDoc) => {
         const userData = userDoc.data();
-        const registeredEventIds = userData?.registeredEvents || []; 
-  
+        const registeredEventIds = userData?.registeredEvents || [];
+
         const events = await Promise.all(
-          registeredEventIds.map(async (eventRef: DocumentReference<any, any>) => {
-            const eventDoc = await getDoc(eventRef);
-            if (eventDoc.exists()) {
-              const eventData = eventDoc.data();
-              const {
-                title = "Unknown",
-                type = "Unknown",
-                description = "No description",
-                location = "Unknown",
-                owner = "Unknown",
-                date = null,
-              } = eventData;
-  
-              const { date: eventDate, time: eventTime } = date
-                ? formatFirestoreTimestamp(date)
-                : { date: "Unknown", time: "Unknown" };
-  
-              const ownerRef = doc(db, "users", owner);
-              const ownerSnap = await getDoc(ownerRef);
-              const ownerName = ownerSnap.exists() ? ownerSnap.data().name : "Unknown";
-              const ownerEmail = ownerSnap.exists() ? ownerSnap.data().email : "Unknown";
-  
-              return {
-                id: eventDoc.id,
-                title,
-                type,
-                description,
-                location,
-                owner,
-                date: eventDate,
-                time: eventTime,
-                ownerName,
-                ownerEmail,
-              };
+          registeredEventIds.map(
+            async (eventRef: DocumentReference<any, any>) => {
+              const eventDoc = await getDoc(eventRef);
+              if (eventDoc.exists()) {
+                const eventData = eventDoc.data();
+                const {
+                  title = "Unknown",
+                  type = "Unknown",
+                  description = "No description",
+                  location = "Unknown",
+                  owner = "Unknown",
+                  date = null,
+                } = eventData;
+
+                const { date: eventDate, time: eventTime } = date
+                  ? formatFirestoreTimestamp(date)
+                  : { date: "Unknown", time: "Unknown" };
+
+                const ownerRef = doc(db, "users", owner);
+                const ownerSnap = await getDoc(ownerRef);
+                const ownerName = ownerSnap.exists()
+                  ? ownerSnap.data().name
+                  : "Unknown";
+                const ownerEmail = ownerSnap.exists()
+                  ? ownerSnap.data().email
+                  : "Unknown";
+
+                return {
+                  id: eventDoc.id,
+                  title,
+                  type,
+                  description,
+                  location,
+                  owner,
+                  date: eventDate,
+                  time: eventTime,
+                  ownerName,
+                  ownerEmail,
+                };
+              }
+              return null;
             }
-            return null; 
-          })
+          )
         );
-  
+
         const filteredEvents = events.filter((event) => event !== null);
-        setRegisteredEvents(filteredEvents); 
+        setRegisteredEvents(filteredEvents);
       }
     );
-  
-    return () => unsubscribe(); 
-  }, [user, db]); 
+
+    return () => unsubscribe();
+  }, [user, db]);
 
   /**
    * Fetches all events that the current user has created and updates the state.
    */
   useEffect(() => {
-    if (!user || !user.uid) return; 
-  
+    if (!user || !user.uid) return;
+
     const unsubscribe = onSnapshot(
       doc(db, "users", user.uid),
       async (userDoc) => {
         const userData = userDoc.data();
-        const arrangedEventsIds = userData?.arrangedEvents || []; 
-  
+        const arrangedEventsIds = userData?.arrangedEvents || [];
+
         const events = await Promise.all(
-          arrangedEventsIds.map(async (eventRef: DocumentReference<any, any>) => {
-            const eventDoc = await getDoc(eventRef);
-            if (eventDoc.exists()) {
-              const eventData = eventDoc.data();
-              const {
-                title = "Unknown",
-                type = "Unknown",
-                description = "No description",
-                location = "Unknown",
-                owner = "Unknown",
-                date = null,
-              } = eventData;
-  
-              const { date: eventDate, time: eventTime } = date
-                ? formatFirestoreTimestamp(date)
-                : { date: "Unknown", time: "Unknown" };
-  
-              const ownerRef = doc(db, "users", owner);
-              const ownerSnap = await getDoc(ownerRef);
-              const ownerName = ownerSnap.exists() ? ownerSnap.data().name : "Unknown";
-              const ownerEmail = ownerSnap.exists() ? ownerSnap.data().email : "Unknown";
-  
-              return {
-                id: eventDoc.id,
-                title,
-                type,
-                description,
-                location,
-                owner,
-                date: eventDate,
-                time: eventTime,
-                ownerName,
-                ownerEmail,
-              };
+          arrangedEventsIds.map(
+            async (eventRef: DocumentReference<any, any>) => {
+              const eventDoc = await getDoc(eventRef);
+              if (eventDoc.exists()) {
+                const eventData = eventDoc.data();
+                const {
+                  title = "Unknown",
+                  type = "Unknown",
+                  description = "No description",
+                  location = "Unknown",
+                  owner = "Unknown",
+                  date = null,
+                } = eventData;
+
+                const { date: eventDate, time: eventTime } = date
+                  ? formatFirestoreTimestamp(date)
+                  : { date: "Unknown", time: "Unknown" };
+
+                const ownerRef = doc(db, "users", owner);
+                const ownerSnap = await getDoc(ownerRef);
+                const ownerName = ownerSnap.exists()
+                  ? ownerSnap.data().name
+                  : "Unknown";
+                const ownerEmail = ownerSnap.exists()
+                  ? ownerSnap.data().email
+                  : "Unknown";
+
+                return {
+                  id: eventDoc.id,
+                  title,
+                  type,
+                  description,
+                  location,
+                  owner,
+                  date: eventDate,
+                  time: eventTime,
+                  ownerName,
+                  ownerEmail,
+                };
+              }
+              return null;
             }
-            return null; 
-          })
+          )
         );
-  
+
         const filteredEvents = events.filter((event) => event !== null);
-        setArrangedEvents(filteredEvents); 
+        setArrangedEvents(filteredEvents);
       }
     );
-  
-    return () => unsubscribe(); 
-  }, [user, db]); 
 
-  return { allEvents, registeredEvents, arrangedEvents };
+    return () => unsubscribe();
+  }, [user, db]);
+
+  /**
+   * Method to register for an event.
+   * @param eventId  The ID of the event to register for.
+   * @returns      An object with a success flag and a message.
+   */
+  const register = async (eventId: string) => {
+    setLoading(true);
+    if (!user || !user.uid) {
+      return { success: false, message: "User is not logged in" };
+    }
+
+    try {
+      const eventDocRef = doc(db, "events", eventId);
+      const eventDocSnap = await getDoc(eventDocRef);
+
+      const userDocRef = doc(db, "users", user.uid);
+      const userDocSnap = await getDoc(userDocRef);
+
+      if (!eventDocSnap.exists()) {
+        return { success: false, message: "Event does not exist" };
+      }
+
+      if (!userDocSnap.exists()) {
+        return { success: false, message: "User does not exist" };
+      }
+
+      const userData = userDocSnap.data();
+      const registeredEventIds = userData?.registeredEvents || [];
+      const isRegistered = registeredEventIds.some(
+        (eventRef: { id: string }) => eventRef.id === eventId
+      );
+
+      if (isRegistered) {
+        return {
+          success: false,
+          message: "User is already registered for this event",
+        };
+      }
+
+      await updateDoc(userDocRef, {
+        registeredEvents: arrayUnion(eventDocRef),
+      });
+
+      await updateDoc(eventDocRef, {
+        participants: arrayUnion(userDocRef),
+      });
+
+      return { success: true, message: "Successfully registered" };
+    } catch (error: any) {
+      return { success: false, message: error.message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /**
+   * Method to unregister from an event.
+   * @param eventId The ID of the event to unregister from.
+   * @returns    An object with a success flag and a message.
+   */
+  const unregister = async (eventId: string) => {
+    setLoading(true);
+    if (!user || !user.uid) {
+      return { success: false, message: "User is not logged in" };
+    }
+
+    try {
+      const eventDocRef = doc(db, "events", eventId);
+      const eventDocSnap = await getDoc(eventDocRef);
+
+      const userDocRef = doc(db, "users", user.uid);
+      const userDocSnap = await getDoc(userDocRef);
+
+      if (!eventDocSnap.exists()) {
+        return { success: false, message: "Event does not exist" };
+      }
+
+      if (!userDocSnap.exists()) {
+        return { success: false, message: "User does not exist" };
+      }
+
+      const userData = userDocSnap.data();
+      const registeredEventIds = userData?.registeredEvents || [];
+      const isRegistered = registeredEventIds.some(
+        (eventRef: { id: string }) => eventRef.id === eventId
+      );
+
+      if (!isRegistered) {
+        return {
+          success: false,
+          message: "User is not registered for this event",
+        };
+      }
+
+      await updateDoc(userDocRef, {
+        registeredEvents: arrayRemove(eventDocRef),
+      });
+
+      await updateDoc(eventDocRef, {
+        participants: arrayRemove(userDocRef),
+      });
+
+      return { success: true, message: "Successfully unregistered" };
+    } catch (error: any) {
+      return { success: false, message: error.message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return {
+    allEvents,
+    registeredEvents,
+    arrangedEvents,
+    loading,
+    register,
+    unregister,
+  };
 };
 
 export default useEvents;
