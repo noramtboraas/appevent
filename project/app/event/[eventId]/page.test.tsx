@@ -3,11 +3,11 @@ import "@testing-library/jest-dom";
 import EventPage from "./page";
 import React from "react";
 
-jest.mock("../components/event", () => ({ event }: { event: { title: string } }) => (
+jest.mock("../../components/event", () => ({ event }: { event: { title: string } }) => (
     <div data-testid="event-card">{event.title}</div>
   ));
   
-jest.mock("../components/header", () => () => <div data-testid="header">Mock Header</div>);
+jest.mock("../../components/header", () => () => <div data-testid="header">Mock Header</div>);
 
 describe("EventPage", () => {
   test("renders Header component", () => {
