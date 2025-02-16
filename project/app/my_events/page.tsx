@@ -3,6 +3,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import EventList from "../components/eventlist";
 import Header from "../components/header";
+import Heading from  "../components/eventListHeader";
 import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import { useEffect } from "react";
@@ -41,8 +42,8 @@ const MyEvents = () => {
 
   return (
     <div className="min-h-screen pt-16 bg-white">
-      <h1 className="text-3xl font-semibold text-center text-gray-800">My events</h1>
       <Header />
+      <Heading text="My events" />
       <EventList events={arrangedEvents} onEventClick={handleEventClick} />
     </div>
   );

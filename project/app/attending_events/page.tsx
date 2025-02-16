@@ -6,6 +6,8 @@ import Header from "../components/header";
 import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import { useEffect } from "react";
+import Heading from  "../components/eventListHeader";
+
 
 /**
  * EventListPage Component - Displays a list of events with navigation capability.
@@ -41,7 +43,7 @@ const AttendingEvents = () => {
 
   return (
     <div className="min-h-screen pt-16 bg-white">
-      <h1 className="text-3xl font-semibold text-center text-gray-800">Attending events</h1>
+      <Heading text="Attending events" />
       <Header />
       <EventList events={registeredEvents} onEventClick={handleEventClick} />
     </div>
