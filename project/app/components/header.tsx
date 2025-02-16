@@ -16,9 +16,6 @@ const Header = () => {
           <Link href="/events" className="text-lg">
             Events
           </Link>
-          <Link href="/eventmain" className="text-lg">
-            Event 
-          </Link>
         </div>
 
         <div className="flex space-x-4">
