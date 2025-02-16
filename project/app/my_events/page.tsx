@@ -36,7 +36,7 @@ const MyEvents = () => {
    * @param {string} eventId - The ID of the clicked event.
    */
   const handleEventClick = (eventId: string) => {
-    router.push(`/event/${eventId}`);
+    router.push(`./events/event/${eventId}`);
   };
 
   return (

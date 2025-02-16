@@ -16,7 +16,7 @@ import { useEffect } from "react";
  *
  * @returns {JSX.Element} The event list page component.
  */
-const MyEvents = () => {
+const AttendingEvents = () => {
   const { allEvents, registeredEvents, arrangedEvents } = useEvents();
   const { user } = useAuth();
 
@@ -36,7 +36,7 @@ const MyEvents = () => {
    * @param {string} eventId - The ID of the clicked event.
    */
   const handleEventClick = (eventId: string) => {
-    router.push(`/event/${eventId}`);
+    router.push(`./events/event/${eventId}`);
   };
 
   return (
@@ -48,4 +48,4 @@ const MyEvents = () => {
   );
 };
 
-export default MyEvents;
+export default AttendingEvents;
