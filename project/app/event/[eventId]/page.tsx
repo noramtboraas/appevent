@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation"; // Bruk useParams for dynamiske ruter
+import { useParams } from "next/navigation"; // useParams for dynamic routes
 import { doc, getDoc } from "firebase/firestore";
-import { db } from "../../config/firebase"; // Sørg for at stien er riktig
+import { db } from "../../config/firebase"; 
 import Header from "../../components/header";
 import EventCard from "../../components/event";
 
+// Defining event structure
 interface Event {
   id: string;
   title: string;
@@ -19,13 +20,25 @@ interface Event {
   ownerEmail: string;
 }
 
+/**
+ * EventPage component fetches and displays event details based on the eventId from the URL.
+ *
+ * @component
+ * @returns {JSX.Element} The rendered component.
+ *
+ * @remarks
+ * This component uses React hooks such as `useState` and `useEffect` to manage state and side effects.
+ * It fetches event data from a Firestore database and displays it using the `EventCard` component.
+ * If the event data includes an owner, it also fetches and displays the owner's information.
+ */
 const EventPage: React.FC = () => {
-  const { eventId } = useParams(); // Hent eventId fra den dynamiske URL-en
+  const { eventId } = useParams(); // Fetch eventId from dynamic URL
   const [event, setEvent] = useState<Event | null>(null);
 
   useEffect(() => {
     if (!eventId) return;
 
+    // Fetches event data from Firestore and puts it in state
     const fetchEvent = async () => {
       const eventRef = doc(db, "events", eventId as string);
       const eventSnap = await getDoc(eventRef);
@@ -45,7 +58,7 @@ const EventPage: React.FC = () => {
           ownerEmail: "Unknown",
         });
 
-        // Hent eierens informasjon
+        // Fetch owner informatin if available
         if (eventData.owner) {
           const ownerRef = doc(db, "users", eventData.owner);
           const ownerSnap = await getDoc(ownerRef);
