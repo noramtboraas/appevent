@@ -9,6 +9,7 @@ import {
   updateDoc,
   arrayRemove,
   arrayUnion,
+  addDoc,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
 import { formatFirestoreTimestamp } from "../utilities/timeUtilities";
@@ -334,6 +335,58 @@ const useEvents = () => {
     }
   };
 
+  /**
+   * Method to create an event.
+   * @param date the date of the event
+   * @param description the description of the event
+   * @param location the location of the event
+   * @param owner the owner of the event
+   * @param title the title of the event
+   * @param type the type of the event
+   * @returns An object with a success flag and a message.
+   */
+  const createEvent = async (
+    date: Date,
+    description: string,
+    location: string,
+    title: string,
+    type: string
+  ) => {
+    setLoading(true);
+    if (!user || !user.uid) {
+      return { success: false, message: "User is not logged in" };
+    }
+
+    try {
+      const userDocRef = doc(db, "users", user.uid);
+      const userDocSnap = await getDoc(userDocRef);
+
+      if (!userDocSnap.exists()) {
+        return { success: false, message: "User does not exist" };
+      }
+
+      const eventDocRef = await addDoc(collection(db, "events"), {
+        title,
+        type,
+        description,
+        date,
+        participants: [],
+        location,
+        owner: user.uid,
+      });
+
+      await updateDoc(userDocRef, {
+        arrangedEvents: arrayUnion(eventDocRef),
+      });
+
+      return { success: true, message: "Successfully created event" };
+    } catch (error: any) {
+      return { success: false, message: error.message };
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
     allEvents,
     registeredEvents,
@@ -341,6 +394,7 @@ const useEvents = () => {
     loading,
     register,
     unregister,
+    createEvent,
   };
 };
 
