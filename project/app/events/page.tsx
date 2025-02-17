@@ -6,7 +6,7 @@ import Header from "../components/header";
 import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import { useEffect } from "react";
-import Heading from  "../components/eventListHeader";
+import Heading from  "../components/eventlistHeader";
 
 
 /**
