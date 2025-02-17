@@ -28,16 +28,6 @@ const Profile = () => {
         <p className="text-lg text-gray-500 mt-2">{user?.email || "no email"}</p>
 
         <div className="mt-8 space-y-4 flex flex-col items-center">
-         
-
-          <button
-            className="bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 w-1/2"
-            onClick={() => {
-              // My activities logic here
-            }}
-          >
-            My activities
-          </button>
 
           <button
             className="bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 w-1/2"

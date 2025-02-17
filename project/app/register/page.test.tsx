@@ -162,12 +162,12 @@ describe("Register Page", () => {
   });
 
   /**
-   * Tests that the page redirects to home on successful register.
+   * Tests that the page redirects to events on successful register.
    * - Arrange: Mock the register function to return a successful response and render the register page.
    * - Act: Fill in the name, email and password fields and click the register button.
-   * - Assert: Ensure that the page redirects to home.
+   * - Assert: Ensure that the page redirects to events.
    */
-  test("Redirects to home on successful register", async () => {
+  test("Redirects to events on successful register", async () => {
     // Arrange
     mockRegister.mockResolvedValue({ success: true });
     render(<Register />);
@@ -186,7 +186,7 @@ describe("Register Page", () => {
 
     // Assert
     await screen.findByRole("button", { name: /register/i });
-    expect(mockPush).toHaveBeenCalledWith("/home");
+    expect(mockPush).toHaveBeenCalledWith("/events");
   });
 
   /**

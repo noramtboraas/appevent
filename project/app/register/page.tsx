@@ -37,7 +37,7 @@ const Register = () => {
 
     const response = await register(email, password, name);
     if (response.success) {
-      router.push("/home");
+      router.push("/events");
     } else {
       if (response.message === "Invalid email") {
         newErrors.email = "Invalid email";
