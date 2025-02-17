@@ -2,53 +2,57 @@
 import * as React from "react";
 import { MdPerson, MdCalendarToday, MdCategory } from "react-icons/md";
 
-/**
- * Props for the EventList component.
- * @typedef {Object} EventListProps
- * @property {Array<{ id: string; title: string; date: string; owner: string }>} events - List of event objects to display.
- * @property {(eventId: string) => void} onEventClick - Function to handle event clicks.
- */
 type EventListProps = {
-  events: { id: string; title: string; date: string; time: string; owner: string, ownerName: string, ownerEmail: string, type: string }[];
+  events: {
+    id: string;
+    title: string;
+    date: string;
+    time: string;
+    owner: string;
+    ownerName: string;
+    ownerEmail: string;
+    type: string;
+  }[];
   onEventClick: (eventId: string) => void;
 };
 
-/**
- * EventList Component - Displays a list of events with clickable items.
- *
- * @param {EventListProps} props - The props object.
- * @returns {JSX.Element} The rendered list of events.
- */
 const EventList: React.FC<EventListProps> = ({ events, onEventClick }) => {
   return (
-    <ul className="w-1/2 mx-auto space-y-6">
-  {events.map((event) => (
-    <li 
-      key={event.id} 
-      onClick={() => onEventClick(event.id)} 
-      className="pl-4 py-3 bg-white shadow-md rounded-lg border border-gray-300 cursor-pointer hover:bg-gray-100 transition duration-200"
-    >
-      {/* Event Title */}
-      <h2 className="text-xl font-semibold text-gray-600">{event.title}</h2>
+    <div className="max-w-3xl mx-auto px-4">
+      <ul className="space-y-4">
+        {events.map((event) => (
+          <li
+            key={event.id}
+            onClick={() => onEventClick(event.id)}
+            className="p-5 bg-white shadow-md rounded-xl border border-gray-200 cursor-pointer 
+                       hover:bg-gray-100 transition-all duration-200 transform hover:scale-105"
+          >
+            {/* Event Title */}
+            <h2 className="text-2xl font-semibold text-gray-600">
+              {event.title}
+            </h2>
 
+            {/* Event Owner */}
+            <p className="text-teal-700 text-base flex items-center mt-2 font-bold">
+              <MdPerson className="mr-2 text-teal-500 text-lg" />{" "}
+              {event.ownerName}
+            </p>
 
-      {/* Event Owner */}
-      <p className="text-gray-600 text-sm flex items-center">
-        <MdPerson className="mr-2 text-lg" /> {event.ownerName}
-      </p>
+            {/* Event Type */}
+            <p className="text-purple-700 text-base flex items-center mt-1 font-bold">
+              <MdCategory className="mr-2 text-purple-500 text-lg" />{" "}
+              {event.type}
+            </p>
 
-      {/* Event Type */}
-      <p className="text-gray-600 text-sm flex items-center mt-1">
-        <MdCategory className="mr-2 text-lg" /> {event.type}
-      </p>
-
-      {/* Event Date */}
-      <p className="text-gray-600 text-sm flex items-center mt-1">
-        <MdCalendarToday className="mr-2 text-lg" /> {event.date} {event.time}
-      </p>
-    </li>
-  ))}
-</ul>
+            {/* Event Date & Time */}
+            <p className="text-amber-600 text-base flex items-center mt-1 font-bold">
+              <MdCalendarToday className="mr-2 text-amber-500 text-lg" />{" "}
+              {event.date} at {event.time}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 };
 
