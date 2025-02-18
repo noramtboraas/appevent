@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Header from "../components/header";
-import { useRouter } from "next/navigation";
+import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import { AlertTriangle } from "lucide-react";
+import { convertFirestoreTimestamp } from "../utilities/timeUtilities";
 
 interface FormErrors {
   title: string;
@@ -12,41 +13,37 @@ interface FormErrors {
   type: string;
   customType: string;
   date: string;
+  time: string;
   location: string;
   customLocation: string;
 }
 
 const CreateEvent: React.FC = () => {
   const { user } = useAuth();
-  const router = useRouter();
+  const { createEvent } = useEvents();
 
-  // Form fields
+  // State variables
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [type, setType] = useState("");
   const [customType, setCustomType] = useState("");
   const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
   const [location, setLocation] = useState("");
   const [customLocation, setCustomLocation] = useState("");
-
-  
-  /**
-   * Field specific errors so that the user knows what type of fields are missing when they want to create an event
-   */
+  const [success, setSuccess] = useState("");
   const [errors, setErrors] = useState<FormErrors>({
     title: "",
     description: "",
     type: "",
     customType: "",
     date: "",
+    time: "",
     location: "",
     customLocation: "",
   });
 
-  // Success message
-  const [success, setSuccess] = useState("");
-
-  // Event type & location options for our pre-defined labels. These can easily be updated. The other option is important to keep
+  // Predefined options for event type and location
   const eventTypeOptions = [
     "Conference",
     "Workshop",
@@ -66,9 +63,10 @@ const CreateEvent: React.FC = () => {
   ];
 
   /**
-   * Validate all fields at once; if no errors, simulate event creation.
+   * Function to handle creating an event
+   * @returns {Promise<void>}
    */
-  const handleCreate = () => {
+  const handleCreateEvent = async () => {
     const newErrors: FormErrors = {
       title: "",
       description: "",
@@ -77,31 +75,32 @@ const CreateEvent: React.FC = () => {
       date: "",
       location: "",
       customLocation: "",
+      time: "",
     };
 
-    // Validate Title
     if (!title.trim()) {
       newErrors.title = "Title is required";
     }
 
-    // Validate Description
     if (!description.trim()) {
       newErrors.description = "Description is required";
     }
 
-    // Validate Type
     if (!type) {
       newErrors.type = "Event type is required";
     } else if (type === "Other" && !customType.trim()) {
       newErrors.customType = "Custom event type is required";
     }
 
-    // Validate Date
     if (!date) {
       newErrors.date = "Date is required";
     }
 
-    // Validate Location
+    if (!time) {
+      newErrors.time = "Time is required";
+    }
+
+
     if (!location) {
       newErrors.location = "Location is required";
     } else if (location === "Other" && !customLocation.trim()) {
@@ -110,41 +109,55 @@ const CreateEvent: React.FC = () => {
 
     setErrors(newErrors);
 
-    // If there's at least one error message, stop here
     if (Object.values(newErrors).some((errMsg) => errMsg)) return;
 
-    // No errors: build the event object
+    const timestamp = convertFirestoreTimestamp(date, time);
+
+    if (timestamp < new Date()) {
+      newErrors.date = "Date and time must be in the future";
+      newErrors.time = "Date and time must be in the future";
+    }
+
+    setErrors(newErrors);
+
+    if (Object.values(newErrors).some((errMsg) => errMsg)) return;
+
     const finalType = type === "Other" ? customType : type;
     const finalLocation = location === "Other" ? customLocation : location;
-    const newEvent = {
-      title,
+
+    const response = await createEvent(
+      timestamp,
       description,
-      type: finalType,
-      date: new Date(date),
-      location: finalLocation,
-      owner: user ? user.email : "Unknown",
-    };
+      finalLocation,
+      title,
+      finalType
+    );
 
-    console.log("Event Created:", newEvent);
+    console.log("Response: ", response);
 
-    // Display success message, reset the form
-    setSuccess("Event created successfully!");
-    setTitle("");
-    setDescription("");
-    setType("");
-    setCustomType("");
-    setDate("");
-    setLocation("");
-    setCustomLocation("");
-    setErrors({
-      title: "",
-      description: "",
-      type: "",
-      customType: "",
-      date: "",
-      location: "",
-      customLocation: "",
-    });
+    if (response.success) {
+      setSuccess("Event created successfully!");
+      setTitle("");
+      setDescription("");
+      setType("");
+      setCustomType("");
+      setDate("");
+      setTime("");
+      setLocation("");
+      setCustomLocation("");
+      setErrors({
+        title: "",
+        description: "",
+        type: "",
+        customType: "",
+        date: "",
+        location: "",
+        customLocation: "",
+        time: "",
+      });
+    } else {
+      console.log("Response: ", response.message);
+    }
   };
 
   return (
@@ -155,7 +168,7 @@ const CreateEvent: React.FC = () => {
           Create Event
         </h1>
 
-        {/* TITLE */}
+        {/* Title input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Title</label>
           <div className="relative">
@@ -165,7 +178,10 @@ const CreateEvent: React.FC = () => {
               onChange={(e) => setTitle(e.target.value)}
               onBlur={() => {
                 if (!title.trim()) {
-                  setErrors((prev) => ({ ...prev, title: "Title is required" }));
+                  setErrors((prev) => ({
+                    ...prev,
+                    title: "Title is required",
+                  }));
                 }
               }}
               onFocus={() => setErrors((prev) => ({ ...prev, title: "" }))}
@@ -188,7 +204,7 @@ const CreateEvent: React.FC = () => {
           )}
         </div>
 
-        {/* DESCRIPTION */}
+        {/* Description input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Description</label>
           <div className="relative">
@@ -203,7 +219,9 @@ const CreateEvent: React.FC = () => {
                   }));
                 }
               }}
-              onFocus={() => setErrors((prev) => ({ ...prev, description: "" }))}
+              onFocus={() =>
+                setErrors((prev) => ({ ...prev, description: "" }))
+              }
               placeholder="Enter event description"
               rows={4}
               className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
@@ -224,7 +242,7 @@ const CreateEvent: React.FC = () => {
           )}
         </div>
 
-        {/* EVENT TYPE */}
+        {/* Type input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Event Type</label>
           <div className="relative">
@@ -269,10 +287,12 @@ const CreateEvent: React.FC = () => {
               />
             )}
           </div>
-          {errors.type && <p className="text-red-500 text-sm mt-1">{errors.type}</p>}
+          {errors.type && (
+            <p className="text-red-500 text-sm mt-1">{errors.type}</p>
+          )}
         </div>
 
-        {/* CUSTOM EVENT TYPE (if "Other") */}
+        {/* Custom type */}
         {type === "Other" && (
           <div className="mb-4 relative">
             <label className="block text-gray-700">Custom Event Type</label>
@@ -289,7 +309,9 @@ const CreateEvent: React.FC = () => {
                     }));
                   }
                 }}
-                onFocus={() => setErrors((prev) => ({ ...prev, customType: "" }))}
+                onFocus={() =>
+                  setErrors((prev) => ({ ...prev, customType: "" }))
+                }
                 placeholder="Enter your custom event type"
                 className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
                   errors.customType
@@ -310,7 +332,7 @@ const CreateEvent: React.FC = () => {
           </div>
         )}
 
-        {/* DATE */}
+        {/* Date input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Date</label>
           <div className="relative">
@@ -336,11 +358,46 @@ const CreateEvent: React.FC = () => {
                 size={20}
               />
             )}
+            {errors.date && (
+              <p className="text-red-500 text-sm mt-1">{errors.date}</p>
+            )}
           </div>
-          {errors.date && <p className="text-red-500 text-sm mt-1">{errors.date}</p>}
+          
         </div>
 
-        {/* LOCATION */}
+        {/* Time input */}
+        <div className="mb-4 relative">
+          <label className="block text-gray-700">Time</label>
+          <div className="relative">
+            <input
+              type="time"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              onBlur={() => {
+                if (!time) {
+                  setErrors((prev) => ({ ...prev, time: "Time is required" }));
+                }
+              }}
+              onFocus={() => setErrors((prev) => ({ ...prev, time: "" }))}
+              className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
+                errors.date
+                  ? "border-red-300 focus:ring-red-500"
+                  : "border-gray-300 focus:ring-blue-500"
+              }`}
+            />
+            {errors.time && (
+              <AlertTriangle
+                className="absolute inset-y-0 right-9 my-auto text-red-500"
+                size={20}
+              />
+            )}
+          </div>
+          {errors.time && (
+            <p className="text-red-500 text-sm mt-1">{errors.time}</p>
+          )}
+        </div>
+
+        {/* Location input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Location</label>
           <div className="relative">
@@ -388,7 +445,7 @@ const CreateEvent: React.FC = () => {
           )}
         </div>
 
-        {/* CUSTOM LOCATION (if "Other") */}
+        {/* Custom location */}
         {location === "Other" && (
           <div className="mb-4 relative">
             <label className="block text-gray-700">Custom Location</label>
@@ -405,7 +462,9 @@ const CreateEvent: React.FC = () => {
                     }));
                   }
                 }}
-                onFocus={() => setErrors((prev) => ({ ...prev, customLocation: "" }))}
+                onFocus={() =>
+                  setErrors((prev) => ({ ...prev, customLocation: "" }))
+                }
                 placeholder="Enter your custom location"
                 className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
                   errors.customLocation
@@ -421,20 +480,22 @@ const CreateEvent: React.FC = () => {
               )}
             </div>
             {errors.customLocation && (
-              <p className="text-red-500 text-sm mt-1">{errors.customLocation}</p>
+              <p className="text-red-500 text-sm mt-1">
+                {errors.customLocation}
+              </p>
             )}
           </div>
         )}
 
-        {/* SUCCESS MESSAGE */}
+        {/* Success message */}
         {success && (
           <p className="text-green-500 text-sm font-semibold mb-4">{success}</p>
         )}
 
-        {/* SUBMIT BUTTON */}
+        {/* Create event button */}
         <button
           type="button"
-          onClick={handleCreate}
+          onClick={handleCreateEvent}
           className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-600 w-full"
         >
           Register Event
