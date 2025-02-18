@@ -27,6 +27,7 @@ interface Event {
   owner: string;
   ownerName: string;
   ownerEmail: string;
+  participants: string[];
 }
 
 const useEvents = () => {
@@ -35,6 +36,7 @@ const useEvents = () => {
   const [registeredEvents, setRegisteredEvents] = useState<Event[]>([]);
   const [arrangedEvents, setArrangedEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const [event, setEvent] = useState<Event | null>(null);
 
   const { user } = useAuth();
 
@@ -82,6 +84,7 @@ const useEvents = () => {
               time,
               ownerName,
               ownerEmail,
+              participants: eventData.participants || [],
             };
           })
         );
@@ -144,6 +147,7 @@ const useEvents = () => {
                   time: eventTime,
                   ownerName,
                   ownerEmail,
+                  participants: eventData.participants || [],
                 };
               }
               return null;
@@ -173,7 +177,9 @@ const useEvents = () => {
 
         const events = await Promise.all(
           arrangedEventsIds.map(
+            
             async (eventRef: DocumentReference<any, any>) => {
+              console.log("Event ref", eventRef);
               const eventDoc = await getDoc(eventRef);
               if (eventDoc.exists()) {
                 const eventData = eventDoc.data();
@@ -210,6 +216,7 @@ const useEvents = () => {
                   time: eventTime,
                   ownerName,
                   ownerEmail,
+                  participants: eventData.participants || [],
                 };
               }
               return null;
@@ -218,6 +225,7 @@ const useEvents = () => {
         );
 
         const filteredEvents = events.filter((event) => event !== null);
+        console.log("My events", filteredEvents);
         setArrangedEvents(filteredEvents);
       }
     );
@@ -387,14 +395,73 @@ const useEvents = () => {
     }
   };
 
+  /**
+   * Method to fetch an event by its ID.
+   * @param eventId The ID of the event to fetch.
+   * @returns     An object with the event data.
+   */
+  const fetchEvent = async (eventId: string) => {
+    setLoading(true);
+    try {
+      if (!eventId) return { success: false, message: "No event ID provided" };
+
+      const eventRef = doc(db, "events", eventId);
+      const eventSnap = await getDoc(eventRef);
+
+      if (!eventSnap.exists()) {
+        return { success: false, message: "Event not found" };
+      }
+
+      const eventData = eventSnap.data();
+
+      const { date, time } = eventData.date
+        ? formatFirestoreTimestamp(eventData.date)
+        : { date: "Unknown", time: "Unknown" };
+
+      setEvent({
+        id: eventSnap.id,
+        title: eventData.title,
+        type: eventData.type,
+        description: eventData.description,
+        location: eventData.location,
+        owner: eventData.owner,
+        date,
+        time,
+        ownerName: "Unknown",
+        ownerEmail: "Unknown",
+        participants: eventData.participants,
+      });
+
+      if (eventData.owner) {
+        const ownerRef = doc(db, "users", eventData.owner);
+        const ownerSnap = await getDoc(ownerRef);
+        if (ownerSnap.exists()) {
+          setEvent((prevEvent) => ({
+            ...prevEvent!,
+            ownerName: ownerSnap.data().name,
+            ownerEmail: ownerSnap.data().email,
+          }));
+        }
+      }
+
+      return { success: true, message: "Event fetched successfully" };
+    } catch (error) {
+      return { success: false, message: "Failed to fetch event" };
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
     allEvents,
     registeredEvents,
     arrangedEvents,
     loading,
+    event,
     register,
     unregister,
     createEvent,
+    fetchEvent,
   };
 };
 
