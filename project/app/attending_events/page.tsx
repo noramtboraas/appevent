@@ -46,7 +46,7 @@ const AttendingEvents = () => {
         </div>
       ) : (
         <div>
-          <Heading text="My events" />
+          <Heading text="Attending events" />
           <EventList events={registeredEvents} onEventClick={handleEventClick} />
         </div>
       )}
