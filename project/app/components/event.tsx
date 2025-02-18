@@ -6,6 +6,7 @@ import {
   MdAccessTime,
   MdLocationPin,
   MdCategory,
+  MdMail,
 } from "react-icons/md";
 import useAuth from "../hooks/useAuth";
 import useEvents from "../hooks/useEvents";
@@ -20,6 +21,7 @@ export type EventType = {
   location: string;
   owner: string;
   ownerName: string;
+  ownerEmail: string;
   participants: Array<string>;
 };
 
@@ -51,7 +53,7 @@ const EventCard = ({ event }: EventProps) => {
     setIsOwner(user.uid === event.owner);
   }, [event, user]);
 
-  console.log()
+  console.log();
   /**
    * Function to handle registration for an event
    */
@@ -108,6 +110,12 @@ const EventCard = ({ event }: EventProps) => {
       <p className="text-gray-600 text-base flex items-center">
         <MdPerson className="mr-2 text-lg" />
         <span className="font-medium">{event.ownerName}</span>
+      </p>
+
+      {/* Event owner email */}
+      <p className="text-gray-600 text-base flex items-center">
+        <MdMail className="mr-2 text-lg" />
+        <span className="font-medium">{event.ownerEmail}</span>
       </p>
 
       {/* Event description */}

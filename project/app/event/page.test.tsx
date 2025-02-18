@@ -26,6 +26,7 @@ describe("EventCard", () => {
     location: "Room 101",
     owner: "1",
     ownerName: "John Doe",
+    ownerEmail: "john@gmail.com",
     participants: [],
   };
 
@@ -72,6 +73,7 @@ describe("EventCard", () => {
     expect(screen.getByText("10:00 AM")).toBeInTheDocument();
     expect(screen.getByText("Room 101")).toBeInTheDocument();
     expect(screen.getByText("John Doe")).toBeInTheDocument();
+    expect(screen.getByText("john@gmail.com")).toBeInTheDocument();
   });
 
   /**
