@@ -251,3 +251,5 @@ describe("CreateEvent Component", () => {
     expect(await screen.findByText("Event created successfully!")).toBeInTheDocument();
   });
 });
+
+// Comment to mark this as latest version
