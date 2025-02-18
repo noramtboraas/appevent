@@ -1,39 +1,55 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
+import Link from "next/link";
+import { FaHome, FaClipboardList, FaCalendarAlt, FaPlusCircle, FaUserAlt } from "react-icons/fa"; 
 
 const Header = () => {
   return (
     <header className="bg-blue-600 text-white w-full fixed top-0 left-0 z-10 h-16">
-      <nav className="flex justify-start items-center h-full"> 
-        <Link 
-          href="/events" 
-          className="h-full flex items-center px-6 transition-colors duration-200 hover:bg-white hover:text-blue-600"
+      <nav className="flex justify-start items-center h-full w-full">
+        {/* Home */}
+        <Link
+          href="/events"
+          className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
         >
+          <FaHome size={20} />
           Home
         </Link>
-        <div className="flex space-x-100 h-full flex-grow">
-          {["My events", "Attending events", "Profile"].map((text, index) => (
-            <Link 
-              key={index} 
-              href={`/${text.toLowerCase().replace(" ", "_")}`} 
-              className="h-full flex items-center px-6 transition-colors duration-200 hover:bg-white hover:text-blue-600"
-            >
-              {text}
-            </Link>
-          ))}
-        </div>
-        <Link 
-          href="/createEvent" 
-          className="h-full flex items-center px-6 transition-colors duration-200 hover:bg-white hover:text-blue-600"
+
+        {/* My Events */}
+        <Link
+          href="/my_events"
+          className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
         >
+          <FaClipboardList size={20} />
+          My Events
+        </Link>
+
+        {/* Attending Events */}
+        <Link
+          href="/attending_events"
+          className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
+        >
+          <FaCalendarAlt size={20} /> 
+          Attending Events
+        </Link>
+
+        {/* Create Event */}
+        <Link
+          href="/create_event"
+          className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
+        >
+          <FaPlusCircle size={20} />
           Create Event
         </Link>
-        <Link 
-          href="/login" 
-          className="h-full flex items-center px-6 transition-colors duration-200 hover:bg-white hover:text-blue-600"
+
+        {/* Profile (pushed to the right) */}
+        <Link
+          href="/profile"
+          className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600 ml-auto"
         >
-          Logout
+          <FaUserAlt size={20} />
+          Profile
         </Link>
       </nav>
     </header>
@@ -41,3 +57,5 @@ const Header = () => {
 };
 
 export default Header;
+
+

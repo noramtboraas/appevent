@@ -6,8 +6,8 @@ import Header from "../components/header";
 import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import { useEffect } from "react";
-import Heading from  "../components/eventListHeader";
-
+import Heading from "../components/eventlistHeader";
+import { FaSpinner } from "react-icons/fa";
 
 /**
  * EventListPage Component - Displays a list of events with navigation capability.
@@ -19,33 +19,37 @@ import Heading from  "../components/eventListHeader";
  * @returns {JSX.Element} The event list page component.
  */
 const AttendingEvents = () => {
-  const { allEvents, registeredEvents, arrangedEvents } = useEvents();
-  const { user } = useAuth();
-
+  const { registeredEvents, eventLoading } = useEvents();
+  const { user, userLoading } = useAuth();
+  const router = useRouter();
 
   useEffect(() => {
-    console.log("All events:", allEvents);
-    console.log("Registered events:", registeredEvents);
-    console.log("Arranged events:", arrangedEvents);
-  }, [allEvents, registeredEvents]); // this ensures the component rerenders when state changes
-  
-
-
-  const router = useRouter();
+    if (!userLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, userLoading, router]);
 
   /**
    * Handles event clicks by navigating to the event details page.
    * @param {string} eventId - The ID of the clicked event.
    */
   const handleEventClick = (eventId: string) => {
-    router.push(`./events/event/${eventId}`);
+    router.push(`./event/${eventId}`);
   };
 
   return (
-    <div className="min-h-screen pt-16 bg-white">
-      <Heading text="Attending events" />
+    <div className="min-h-screen pt-16 bg-gray-100">
       <Header />
-      <EventList events={registeredEvents} onEventClick={handleEventClick} />
+      {eventLoading ? (
+        <div className="flex justify-center items-center h-screen absolute inset-0 z-10">
+          <FaSpinner className="animate-spin text-4xl text-blue-600" />
+        </div>
+      ) : (
+        <div>
+          <Heading text="My events" />
+          <EventList events={registeredEvents} onEventClick={handleEventClick} />
+        </div>
+      )}
     </div>
   );
 };

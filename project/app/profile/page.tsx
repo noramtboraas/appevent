@@ -1,39 +1,40 @@
 "use client";
-
 import Header from "../components/header";
 import { useRouter } from "next/navigation";
 import useAuth from "../hooks/useAuth";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 const Profile = () => {
-  const { user } = useAuth();
+  const { user, userLoading, logout } = useAuth();
   const router = useRouter();
 
-  // Redirect if no user
   useEffect(() => {
-    if (!user) {
-      //router.push("/login");
-      //TODO
+    if (!userLoading && !user) {
+      router.push("/login");
     }
-  }, [user, router]);
+  }, [user, userLoading, router]);
+
+  const handleLogout = async () => {
+    logout();
+  };
 
   return (
-    <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 p-8 " >
+    <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 p-8">
       <Header />
-      <div className="w-full max-w-3xl p-10 bg-white shadow-2xl rounded-3xl text-center hover:scale-105 transition-transform duration-300">
-        <h1 className="text-4xl font-semibold text-blue-600">Welcome,</h1> 
-        <h2 className="text-3xl font-bold text-black-600 mt-4">
+      <div className="w-full max-w-3xl p-10 bg-white shadow-xl rounded-3xl text-center">
+        <h1 className="text-5xl font-extrabold text-blue-600">Welcome</h1>
+        <h2 className="text-3xl font-semibold text-gray-700 mt-6">
           {user?.name || "no name"}
         </h2>
-        <p className="text-lg text-gray-500 mt-2">{user?.email || "no email"}</p>
+        <p className="text-lg text-gray-600 mt-2">
+          {user?.email || "no email"}
+        </p>
 
-        <div className="mt-8 space-y-4 flex flex-col items-center">
-
+        <div className="mt-10 space-y-6 flex flex-col items-center">
           <button
-            className="bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 w-1/2"
+            className="bg-blue-500 hover:bg-blue-700 text-white p-4 rounded-lg w-64"
             onClick={() => {
-              // Logout logic here
-              router.push("/login")
+              handleLogout();
             }}
           >
             Log out

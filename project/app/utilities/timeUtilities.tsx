@@ -1,5 +1,4 @@
 "use client";
-import { Timestamp } from "firebase/firestore";
 
 /**
  * Method to format a Firestore Timestamp object to a date and time string
@@ -28,11 +27,10 @@ export function convertFirestoreTimestamp(
   date: string,
   time: string
 ): Date {
-    const [year, month, day] = date.split("-");
-    const [hour, minute] = time.split(":");
+    const [year, month, day] = date.split("-"); // "YYYY-MM-DD"
+    const [hour, minute] = time.split(":"); // "HH:mm"
   
     const combinedDateTimeString = `${year}-${month}-${day}T${hour}:${minute}:00`;
   
     return new Date(combinedDateTimeString);
-  
 }

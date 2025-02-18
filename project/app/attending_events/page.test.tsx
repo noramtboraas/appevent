@@ -10,7 +10,7 @@ jest.mock("next/navigation", () => ({
   })),
 }));
 
-//Mock event data (only arranged events to match the component's logic)
+// Mock event data (only arranged events to match the component's logic)
 const mockArrangedEvents = [
   {
     id: "1",
@@ -94,6 +94,6 @@ describe("Attending events Page", () => {
 
     // Ensure navigation is triggered with the correct event ID
     expect(mockPush).toHaveBeenCalledTimes(1);
-    expect(mockPush).toHaveBeenCalledWith("./events/event/1");
+    expect(mockPush).toHaveBeenCalledWith("./event/1");
   });
 });

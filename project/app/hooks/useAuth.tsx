@@ -20,7 +20,7 @@ interface CustomUser extends User {
 
 const useAuth = () => {
   const [user, setUser] = useState<CustomUser | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [userLoading, setUserLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -30,7 +30,7 @@ const useAuth = () => {
       } else {
         setUser(null);
       }
-      setLoading(false);
+      setUserLoading(false);
     });
 
     return () => unsubscribe();
@@ -47,7 +47,7 @@ const useAuth = () => {
    *   - `message`: Provides additional details or error messages.
    */
   const login = async (email: string, password: string) => {
-    setLoading(true);
+    setUserLoading(true);
     try {
       const response = await signInWithEmailAndPassword(auth, email, password);
       setUser(response.user);
@@ -67,7 +67,7 @@ const useAuth = () => {
 
       return { success: false, message: message };
     } finally {
-      setLoading(false);
+      setUserLoading(false);
     }
   };
 
@@ -81,7 +81,7 @@ const useAuth = () => {
    * - `message`: Provides additional details or error messages.
    */
   const register = async (email: string, password: string, name: string) => {
-    setLoading(true);
+    setUserLoading(true);
     try {
       const response = await createUserWithEmailAndPassword(
         auth,
@@ -113,7 +113,7 @@ const useAuth = () => {
 
       return { success: false, message: message };
     } finally {
-      setLoading(false);
+      setUserLoading(false);
     }
   };
 
@@ -121,14 +121,14 @@ const useAuth = () => {
    * Logs out the current user
    */
   const logout = async () => {
-    setLoading(true);
+    setUserLoading(true);
     try {
       await auth.signOut();
       setUser(null);
     } catch (error: any) {
       console.error("Error logging out: ", error.message);
     } finally {
-      setLoading(false);
+      setUserLoading(false);
     }
   };
 
@@ -160,7 +160,7 @@ const useAuth = () => {
     }
   };
 
-  return { user, login, register, loading };
+  return { user, login, register, logout, userLoading };
 };
 
 export default useAuth;
