@@ -24,6 +24,12 @@ const Header = () => {
           ))}
         </div>
         <Link 
+          href="/createEvent" 
+          className="h-full flex items-center px-6 transition-colors duration-200 hover:bg-white hover:text-blue-600"
+        >
+          Create Event
+        </Link>
+        <Link 
           href="/login" 
           className="h-full flex items-center px-6 transition-colors duration-200 hover:bg-white hover:text-blue-600"
         >
@@ -35,7 +41,3 @@ const Header = () => {
 };
 
 export default Header;
-
-
-
-
