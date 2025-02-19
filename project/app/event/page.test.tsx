@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import EventCard, { EventType } from "../components/event";
+import EventCard, { EventType } from "../components/eventCard";
 import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import "@testing-library/jest-dom";

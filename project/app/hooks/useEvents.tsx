@@ -35,7 +35,7 @@ const useEvents = () => {
   const [allEvents, setAllEvents] = useState<Event[]>([]);
   const [registeredEvents, setRegisteredEvents] = useState<Event[]>([]);
   const [arrangedEvents, setArrangedEvents] = useState<Event[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [eventLoading, setEventLoading] = useState(true);
   const [event, setEvent] = useState<Event | null>(null);
 
   const { user } = useAuth();
@@ -47,6 +47,7 @@ const useEvents = () => {
     const unsubscribe = onSnapshot(
       collection(db, "events"),
       async (snapshot) => {
+        setEventLoading(true);
         const events = await Promise.all(
           snapshot.docs.map(async (document) => {
             const eventData = document.data();
@@ -89,7 +90,9 @@ const useEvents = () => {
           })
         );
 
-        setAllEvents(events);
+        const filteredEvents = events.filter((event) => event !== null);
+        setAllEvents(filteredEvents);
+        setEventLoading(false);
       }
     );
 
@@ -105,6 +108,7 @@ const useEvents = () => {
     const unsubscribe = onSnapshot(
       doc(db, "users", user.uid),
       async (userDoc) => {
+        setEventLoading(true);
         const userData = userDoc.data();
         const registeredEventIds = userData?.registeredEvents || [];
 
@@ -157,6 +161,7 @@ const useEvents = () => {
 
         const filteredEvents = events.filter((event) => event !== null);
         setRegisteredEvents(filteredEvents);
+        setEventLoading(false);
       }
     );
 
@@ -172,6 +177,7 @@ const useEvents = () => {
     const unsubscribe = onSnapshot(
       doc(db, "users", user.uid),
       async (userDoc) => {
+        setEventLoading(true);
         const userData = userDoc.data();
         const arrangedEventsIds = userData?.arrangedEvents || [];
 
@@ -179,7 +185,6 @@ const useEvents = () => {
           arrangedEventsIds.map(
             
             async (eventRef: DocumentReference<any, any>) => {
-              console.log("Event ref", eventRef);
               const eventDoc = await getDoc(eventRef);
               if (eventDoc.exists()) {
                 const eventData = eventDoc.data();
@@ -225,8 +230,8 @@ const useEvents = () => {
         );
 
         const filteredEvents = events.filter((event) => event !== null);
-        console.log("My events", filteredEvents);
         setArrangedEvents(filteredEvents);
+        setEventLoading(false);
       }
     );
 
@@ -239,7 +244,7 @@ const useEvents = () => {
    * @returns      An object with a success flag and a message.
    */
   const register = async (eventId: string) => {
-    setLoading(true);
+    setEventLoading(true);
     if (!user || !user.uid) {
       return { success: false, message: "User is not logged in" };
     }
@@ -284,7 +289,7 @@ const useEvents = () => {
     } catch (error: any) {
       return { success: false, message: error.message };
     } finally {
-      setLoading(false);
+      setEventLoading(false);
     }
   };
 
@@ -294,7 +299,7 @@ const useEvents = () => {
    * @returns    An object with a success flag and a message.
    */
   const unregister = async (eventId: string) => {
-    setLoading(true);
+    setEventLoading(true);
     if (!user || !user.uid) {
       return { success: false, message: "User is not logged in" };
     }
@@ -339,7 +344,7 @@ const useEvents = () => {
     } catch (error: any) {
       return { success: false, message: error.message };
     } finally {
-      setLoading(false);
+      setEventLoading(false);
     }
   };
 
@@ -360,7 +365,7 @@ const useEvents = () => {
     title: string,
     type: string
   ) => {
-    setLoading(true);
+    setEventLoading(true);
     if (!user || !user.uid) {
       return { success: false, message: "User is not logged in" };
     }
@@ -391,7 +396,7 @@ const useEvents = () => {
     } catch (error: any) {
       return { success: false, message: error.message };
     } finally {
-      setLoading(false);
+      setEventLoading(false);
     }
   };
 
@@ -401,7 +406,7 @@ const useEvents = () => {
    * @returns     An object with the event data.
    */
   const fetchEvent = async (eventId: string) => {
-    setLoading(true);
+    setEventLoading(true);
     try {
       if (!eventId) return { success: false, message: "No event ID provided" };
 
@@ -448,7 +453,7 @@ const useEvents = () => {
     } catch (error) {
       return { success: false, message: "Failed to fetch event" };
     } finally {
-      setLoading(false);
+      setEventLoading(false);
     }
   };
 
@@ -456,7 +461,7 @@ const useEvents = () => {
     allEvents,
     registeredEvents,
     arrangedEvents,
-    loading,
+    eventLoading,
     event,
     register,
     unregister,

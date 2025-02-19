@@ -1,11 +1,11 @@
 "use client";
-
-import { useState } from "react";
+import { useState, useEffect} from "react";
 import Header from "../components/header";
 import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import { AlertTriangle } from "lucide-react";
 import { convertFirestoreTimestamp } from "../utilities/timeUtilities";
+import { useRouter } from "next/navigation";
 
 interface FormErrors {
   title: string;
@@ -19,8 +19,15 @@ interface FormErrors {
 }
 
 const CreateEvent: React.FC = () => {
-  const { user } = useAuth();
+  const { user, userLoading } = useAuth();
+  const router = useRouter();
   const { createEvent } = useEvents();
+
+  useEffect(() => {
+      if (!userLoading && !user) {
+        router.push("/login");
+      }
+    }, [user, userLoading, router]);
 
   // State variables
   const [title, setTitle] = useState("");
@@ -133,8 +140,6 @@ const CreateEvent: React.FC = () => {
       finalType
     );
 
-    console.log("Response: ", response);
-
     if (response.success) {
       setSuccess("Event created successfully!");
       setTitle("");
@@ -156,14 +161,15 @@ const CreateEvent: React.FC = () => {
         time: "",
       });
     } else {
-      console.log("Response: ", response.message);
+      alert("Failed to create event");
     }
   };
 
   return (
     <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 p-8">
       <Header />
-      <div className="w-full max-w-3xl p-8 bg-white shadow-2xl rounded-3xl transition-transform duration-300">
+      <div className="w-full max-w-3xl p-8 bg-white shadow-2xl rounded-3xl transition-transform duration-300 mt-11">
+
         <h1 className="text-4xl font-semibold text-blue-600 mb-6 text-center">
           Create Event
         </h1>
@@ -496,7 +502,7 @@ const CreateEvent: React.FC = () => {
         <button
           type="button"
           onClick={handleCreateEvent}
-          className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-600 w-full"
+          className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full"
         >
           Register Event
         </button>

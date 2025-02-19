@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import useAuth from "../hooks/useAuth";
@@ -56,7 +55,7 @@ const Register = () => {
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
       <div className="bg-white p-8 rounded-lg shadow-lg w-80">
-        <h1 className="text-2xl font-semibold mb-6 text-center text-gray-700">
+        <h1 className="text-2xl font-semibold mb-6 text-center text-blue-600">
           Register
         </h1>
 

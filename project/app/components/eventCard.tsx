@@ -46,9 +46,7 @@ const EventCard = ({ event }: EventProps) => {
   // Check if user is registered or owner of the event
   React.useEffect(() => {
     if (!user || !event.participants) return;
-    console.log("Participants", event.participants);
     const participantIds = event.participants.map((ref: any) => ref.id);
-    console.log("Participant IDs", participantIds);
     setIsRegistered(participantIds.includes(user.uid));
     setIsOwner(user.uid === event.owner);
   }, [event, user]);
@@ -62,7 +60,7 @@ const EventCard = ({ event }: EventProps) => {
     if (response.success) {
       setIsRegistered(true);
     } else {
-      console.log("Failed to register", response.message);
+      alert("Failed to register");
     }
   };
 
@@ -74,52 +72,52 @@ const EventCard = ({ event }: EventProps) => {
     if (response.success) {
       setIsRegistered(false);
     } else {
-      console.log("Failed to unregister", response.message);
+      alert("Failed to unregister");
     }
   };
 
   return (
     <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-lg p-8 space-y-4">
-      <h2 className="text-3xl font-bold text-gray-800">{event.title}</h2>
+      <h2 className="text-3xl font-bold text-blue-600">{event.title}</h2>
 
       {/* Event date */}
-      <p className="text-gray-600 text-base flex items-center">
+      <p className="text-gray-600 text-xl flex items-center">
         <MdCalendarToday className="mr-2 text-lg" />
         <span className="font-medium">{event.date}</span>
       </p>
 
       {/* Event time */}
-      <p className="text-gray-600 text-base flex items-center">
+      <p className="text-gray-600 text-xl flex items-center">
         <MdAccessTime className="mr-2 text-lg" />
         <span className="font-medium">{event.time}</span>
       </p>
 
       {/* Event location */}
-      <p className="text-gray-600 text-base flex items-center">
-        <MdLocationPin className="mr-2 text-lg" />
+      <p className="text-gray-600 text-xl flex items-center">
+        <MdLocationPin className="mr-2 text-xl" />
         <span className="font-medium">{event.location}</span>
       </p>
 
       {/* Event type */}
-      <p className="text-gray-600 text-base flex items-center">
-        <MdCategory className="mr-2 text-lg" />
+      <p className="text-gray-600 text-xl flex items-center">
+        <MdCategory className="mr-2 text-xl" />
         <span className="font-medium">{event.type}</span>
       </p>
 
       {/* Event owner */}
-      <p className="text-gray-600 text-base flex items-center">
-        <MdPerson className="mr-2 text-lg" />
+      <p className="text-gray-600 text-xl flex items-center">
+        <MdPerson className="mr-2 text-xl" />
         <span className="font-medium">{event.ownerName}</span>
       </p>
 
       {/* Event owner email */}
-      <p className="text-gray-600 text-base flex items-center">
-        <MdMail className="mr-2 text-lg" />
+      <p className="text-gray-600 text-xl flex items-center">
+        <MdMail className="mr-2 text-xl" />
         <span className="font-medium">{event.ownerEmail}</span>
       </p>
 
       {/* Event description */}
-      <p className="text-gray-700 text-lg">{event.description}</p>
+      <p className="text-gray-700 text-xl">{event.description}</p>
 
       {/* Register/Unregister button */}
       {!isOwner && (
@@ -127,8 +125,8 @@ const EventCard = ({ event }: EventProps) => {
           onClick={isRegistered ? handleUnregister : handleRegister}
           className={`px-6 py-3 rounded-lg text-lg ${
             isRegistered
-              ? "bg-red-500 hover:bg-red-600"
-              : "bg-blue-500 hover:bg-blue-600"
+              ? "bg-red-500 hover:bg-red-700"
+              : "bg-blue-500 hover:bg-blue-700"
           } text-white`}
         >
           {isRegistered ? "Unregister" : "Register"}
