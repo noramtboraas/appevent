@@ -447,6 +447,11 @@ const useEvents = () => {
     }
   };
 
+  /**
+   * Method to delete an event by its ID.
+   * @param eventId The ID of the event to delete.
+   * @returns    An object with a success flag and a message.
+   */
   const deleteEvent = async (eventId: string) => {
     setEventLoading(true);
     try {
