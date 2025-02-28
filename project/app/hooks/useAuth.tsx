@@ -6,7 +6,7 @@ import {
   onAuthStateChanged,
   createUserWithEmailAndPassword,
 } from "firebase/auth";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
 import { CustomUser } from "../types/customUser";
 
@@ -31,6 +31,14 @@ const useAuth = () => {
 
     return () => unsubscribe();
   }, []);
+
+  const setAdmin = async (userId: string, isAdmin: boolean) => {
+    if (!user?.isSuperAdmin) {
+      throw new Error("Only the superadmin can assign admins.");
+    }
+    const userRef = doc(db, "users", userId);
+    await updateDoc(userRef, {isAdmin});
+  }
 
   /**
    * Authenticates a user and retrieves user data.

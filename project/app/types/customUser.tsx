@@ -5,6 +5,6 @@ export interface CustomUser extends User {
   email: string | null;
   registeredEvents?: string[];
   arrangedEvents?: string[];
-  isAdmin: boolean;
-  isSuperAdmin: boolean;
+  isAdmin?: boolean;
+  isSuperAdmin?: boolean;
 }
