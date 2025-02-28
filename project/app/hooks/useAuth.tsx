@@ -34,19 +34,28 @@ const useAuth = () => {
 
   /**
    * Sets the admin status of a user.
-   * 
+   *
    * @param {string} userId - The ID of the user to update.
    * @param {boolean} isAdmin - The admin status to set for the user.
    * @throws {Error} If the current user is not a superadmin.
    * @returns {Promise<void>} A promise that resolves when the admin status is updated.
    */
   const setAdmin = async (userId: string, isAdmin: boolean) => {
-    if (!user?.isSuperAdmin) {
-      throw new Error("Only the superadmin can assign admins.");
+    setUserLoading(true);
+    try {
+      if (!user?.isSuperAdmin) {
+        return { success: false, message: "You are not a superadmin" };
+      }
+      const userRef = doc(db, "users", userId);
+      await updateDoc(userRef, { isAdmin: isAdmin });
+
+      return { success: true, message: "User admin status updated" };
+    } catch (error: any) {
+      return { success: false, message: error.message };
+    } finally {
+      setUserLoading(false);
     }
-    const userRef = doc(db, "users", userId);
-    await updateDoc(userRef, {isAdmin});
-  }
+  };
 
   /**
    * Authenticates a user and retrieves user data.
@@ -176,7 +185,7 @@ const useAuth = () => {
     }
   };
 
-  return { user, login, register, logout, userLoading };
+  return { user, login, register, logout, setAdmin, userLoading };
 };
 
 export default useAuth;
