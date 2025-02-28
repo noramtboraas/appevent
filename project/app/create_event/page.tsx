@@ -7,6 +7,7 @@ import { AlertTriangle } from "lucide-react";
 import { convertFirestoreTimestamp } from "../utilities/timeUtilities";
 import { useRouter } from "next/navigation";
 import { FormErrors } from "../types/formErrors";
+import InviteUserList from "../components/inviteUserList";
 
 /**
  * CreateEvent component - Allows users to create an event.
@@ -34,6 +35,7 @@ const CreateEvent: React.FC = () => {
   const [customLocation, setCustomLocation] = useState("");
   const [success, setSuccess] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
+  const [showPopup, setShowPopup] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({
     title: "",
     description: "",
@@ -336,7 +338,7 @@ const CreateEvent: React.FC = () => {
       <div className="mb-4">
           <label className="flex items-center text-gray-700">
             <input
-              type="checkbox" 
+              type="checkbox"
               style={{ transform: "scale(1.3)", margin: "10px" }}
               checked={isPrivate}
               onChange={(e) => setIsPrivate(e.target.checked)}
@@ -344,7 +346,22 @@ const CreateEvent: React.FC = () => {
             />
             Private Event
           </label>
-        </div>
+        
+      </div>
+
+      {isPrivate && (
+          <button 
+            type="button" 
+            className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-4"
+            onClick={() => setShowPopup(true)}
+          >
+            Invite friends
+          </button>
+        )}
+
+        
+
+
         
         {/* Date input */}
         <div className="mb-4 relative">
@@ -515,6 +532,14 @@ const CreateEvent: React.FC = () => {
           Register Event
         </button>
       </div>
+
+      {showPopup && (
+          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+      {user && (
+        <InviteUserList users={[user]} onClose={() => setShowPopup(false)} />
+      )}
+            </div>
+        )}
     </div>
   );
 };
