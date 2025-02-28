@@ -11,6 +11,7 @@ import {
 import useAuth from "../hooks/useAuth";
 import useEvents from "../hooks/useEvents";
 import { Event } from "../types/event";
+import { useRouter } from "next/navigation";
 
 type EventProps = {
   event: Event;
@@ -25,6 +26,7 @@ const EventCard = ({ event }: EventProps) => {
   // Register and unregister event functions
   const { register, unregister } = useEvents();
   const { user } = useAuth();
+   const router = useRouter();
 
   // State variables
   const [isRegistered, setIsRegistered] = React.useState(false);
@@ -59,6 +61,19 @@ const EventCard = ({ event }: EventProps) => {
       setIsRegistered(false);
     } else {
       alert("Failed to unregister");
+    }
+  };
+
+  /**
+   * Function to handle deleting an event
+   */
+  const handleDeleteEvent = async () => {
+    const response = { success: true, message: "Event deleted" };
+    console.log(response);
+    if (response.success) {
+      router.push("/my_events");
+    } else {
+      alert("Failed to delete event");
     }
   };
 
@@ -106,7 +121,7 @@ const EventCard = ({ event }: EventProps) => {
       <p className="text-gray-700 text-xl">{event.description}</p>
 
       {/* Register/Unregister button */}
-      {!isOwner && (
+      {!isOwner ? (
         <button
           onClick={isRegistered ? handleUnregister : handleRegister}
           className={`px-6 py-3 rounded-lg text-lg ${
@@ -116,6 +131,13 @@ const EventCard = ({ event }: EventProps) => {
           } text-white`}
         >
           {isRegistered ? "Unregister" : "Register"}
+        </button>
+      ) : (
+        <button
+          onClick={handleDeleteEvent}
+          className="px-6 py-3 rounded-lg text-lg bg-red-500 hover:bg-red-700"
+        >
+          Delete
         </button>
       )}
     </div>
