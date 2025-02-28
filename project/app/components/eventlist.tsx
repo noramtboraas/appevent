@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { MdPerson, MdCalendarToday, MdCategory } from "react-icons/md";
+import { Event } from "../types/event";
 
 /**
  * Props for the EventList component.
@@ -9,16 +10,7 @@ import { MdPerson, MdCalendarToday, MdCategory } from "react-icons/md";
  * @property {(eventId: string) => void} onEventClick - Function to handle event clicks.
  */
 type EventListProps = {
-  events: {
-    id: string;
-    title: string;
-    date: string;
-    time: string;
-    owner: string;
-    ownerName: string;
-    ownerEmail: string;
-    type: string;
-  }[];
+  events: Event[];
   onEventClick: (eventId: string) => void;
 };
 

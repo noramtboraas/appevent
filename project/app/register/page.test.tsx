@@ -1,5 +1,5 @@
 import React from "react";
-import { render, fireEvent, screen } from "@testing-library/react";
+import { render, fireEvent, screen, cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import Register from "./page";
 import useAuth from "../hooks/useAuth";
@@ -31,7 +31,6 @@ describe("Register Page", () => {
   /**
    * Runs before each test:
    * - Mocks the 'useAuth' hook to return the mock login function.
-   * - Ensures that every test starts with a fresh mock implementation.
    */
   beforeEach(() => {
     (useAuth as jest.Mock).mockReturnValue({ register: mockRegister });
@@ -40,10 +39,11 @@ describe("Register Page", () => {
   /**
    * Runs after each test:
    * - Clears all mock calls to avoid test contamination.
-   * - Ensures that each test runs independently without leftovers from previous tests.
+   * - Cleans up the rendered component.
    */
   afterEach(() => {
     jest.clearAllMocks();
+    cleanup();
   });
 
   /**
@@ -196,28 +196,32 @@ describe("Register Page", () => {
    * - Assert: Ensure that the user is shown an error message.
    *
    */
-  test("Shows 'Invalid email' message on failed login", async () => { // NOT WORKING
+  test("Shows 'Invalid email' message on failed register", async () => {
     // Arrange
-    mockRegister.mockResolvedValue({ success: false, message: "Invalid email" });
+    mockRegister.mockResolvedValue({
+      success: false,
+      message: "Invalid email",
+    });
     (useAuth as jest.Mock).mockReturnValue({ register: mockRegister });
-
+  
     render(<Register />);
-
+  
     // Act
     fireEvent.change(screen.getByPlaceholderText("Enter your full name"), {
       target: { value: "full name" },
     });
     fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
-      target: { value: "test" },
+      target: { value: "test" }, 
     });
     fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
       target: { value: "password123" },
     });
     fireEvent.click(screen.getByRole("button", { name: /register/i }));
-
+  
     // Assert
     expect(await screen.findByText("Invalid email")).toBeInTheDocument();
   });
+  
 
   /**
    * Tests that user is shown an error message on invalid password.
@@ -225,28 +229,32 @@ describe("Register Page", () => {
    * - Act: Fill in the name, email and password fields with invalid password and click the register button.
    * - Assert: Ensure that the user is shown an error message.
    */
-  test("Shows 'Weak password' message on failed register", async () => { // NOT WORKING
-     // Arrange
-     mockRegister.mockResolvedValue({ success: false, message: "Weak password" });
-     (useAuth as jest.Mock).mockReturnValue({ register: mockRegister });
-     render(<Register />);
- 
-     // Act
-     fireEvent.change(screen.getByPlaceholderText("Enter your full name"), {
-       target: { value: "full name" },
-     });
-     fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
-       target: { value: "test" },
-     });
-     fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
-       target: { value: "weak" }
-     });
-     fireEvent.click(screen.getByRole("button", { name: /register/i }));
- 
-     // Assert
-     expect(await screen.findByText("Weak password")).toBeInTheDocument();
+  test("Shows 'Weak password' message on failed register", async () => {
+    // Arrange
+    mockRegister.mockResolvedValue({
+      success: false,
+      message: "Weak password",
+    });
+    (useAuth as jest.Mock).mockReturnValue({ register: mockRegister });
+  
+    render(<Register />);
+  
+    // Act
+    fireEvent.change(screen.getByPlaceholderText("Enter your full name"), {
+      target: { value: "full name" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your email"), {
+      target: { value: "test@example.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+      target: { value: "weak" }, 
+    });
+    fireEvent.click(screen.getByRole("button", { name: /register/i }));
 
+    // Assert
+    expect(await screen.findByText("Weak password")).toBeInTheDocument();
   });
+  
 
   /**
    * Tests that user is shown an error message on existing user.
@@ -254,9 +262,13 @@ describe("Register Page", () => {
    * - Act: Fill in the name, email and password fields with existing user and click the register button.
    * - Assert: Ensure that the user is shown an error message.
    */
-  test("Shows 'Email already registered' on failed register", async () => { // NOT WORKING
+  test("Shows 'Email already registered' on failed register", async () => {
+    // NOT WORKING
     // Arrange
-    mockRegister.mockResolvedValue({ success: false, message: "Email already registered" });
+    mockRegister.mockResolvedValue({
+      success: false,
+      message: "Email already registered",
+    });
     (useAuth as jest.Mock).mockReturnValue({ register: mockRegister });
 
     render(<Register />);
@@ -274,7 +286,8 @@ describe("Register Page", () => {
     fireEvent.click(screen.getByRole("button", { name: /register/i }));
 
     // Assert
-    expect(await screen.findByText("Email already registered")).toBeInTheDocument(); 
- });
-  
+    expect(
+      await screen.findByText("Email already registered")
+    ).toBeInTheDocument();
+  });
 });

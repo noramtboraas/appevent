@@ -10,23 +10,10 @@ import {
 } from "react-icons/md";
 import useAuth from "../hooks/useAuth";
 import useEvents from "../hooks/useEvents";
-
-export type EventType = {
-  id: string;
-  title: string;
-  type: string;
-  description?: string;
-  date: string;
-  time: string;
-  location: string;
-  owner: string;
-  ownerName: string;
-  ownerEmail: string;
-  participants: Array<string>;
-};
+import { Event } from "../types/event";
 
 type EventProps = {
-  event: EventType;
+  event: Event;
 };
 
 /**
@@ -51,7 +38,6 @@ const EventCard = ({ event }: EventProps) => {
     setIsOwner(user.uid === event.owner);
   }, [event, user]);
 
-  console.log();
   /**
    * Function to handle registration for an event
    */

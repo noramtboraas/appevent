@@ -6,18 +6,12 @@ import useAuth from "../hooks/useAuth";
 import { AlertTriangle } from "lucide-react";
 import { convertFirestoreTimestamp } from "../utilities/timeUtilities";
 import { useRouter } from "next/navigation";
+import { FormErrors } from "../types/formErrors";
 
-interface FormErrors {
-  title: string;
-  description: string;
-  type: string;
-  customType: string;
-  date: string;
-  time: string;
-  location: string;
-  customLocation: string;
-}
-
+/**
+ * CreateEvent component - Allows users to create an event.
+ * @returns {JSX.Element} The rendered CreateEvent component.
+ */
 const CreateEvent: React.FC = () => {
   const { user, userLoading } = useAuth();
   const router = useRouter();

@@ -38,7 +38,7 @@ const mockArrangedEvents = [
 jest.mock("../hooks/useEvents", () => ({
   __esModule: true,
   default: jest.fn(() => ({
-    arrangedEvents: mockArrangedEvents, // Only arranged events are being tested here
+    arrangedEvents: mockArrangedEvents,
   })),
 }));
 
@@ -51,48 +51,52 @@ jest.mock("../hooks/useAuth", () => ({
 }));
 
 describe("MyEvents Page", () => {
-  const mockPush = jest.fn(); // Mock function for page navigation
+  const mockPush = jest.fn();
 
+  /**
+   * Before each test, we:
+   * - Mock the useAuth hook to return the user object
+   */
   beforeEach(() => {
     (useRouter as jest.Mock).mockReturnValue({ push: mockPush });
   });
 
+  /**
+   * Runs after each test:
+   * - Clear any mock calls
+   * - Clean up the rendered component
+   */
   afterEach(() => {
     jest.clearAllMocks();
     cleanup();
   });
 
   /**
-   * Test: Ensures that the MyEvents page correctly renders arranged events.
-   * Steps:
-   * 1. Render the MyEvents page
-   * 2. Check if both test events appear in the document
+   * Test: Renders a list of arranged events.
+   * Act: Render the MyEvents page.
+   * Assert: Expect both test events to be displayed.
    */
   test("Renders a list of arranged events", async () => {
-    // Render the component
+    // Act
     render(<MyEvents />);
 
-    // Expect both test events to be displayed
+    // Assert
     expect(await screen.findByText("Tech Conference 2025")).toBeInTheDocument();
     expect(await screen.findByText("Music Festival")).toBeInTheDocument();
   });
 
   /**
-   * Test: Clicking on an event should navigate to the event details page.
-   * Steps:
-   * 1. Render the MyEvents page
-   * 2. Simulate clicking on the first event
-   * 3. Ensure the router's push function is called with the correct event URL
+   * Test: Navigates to event page when an event is clicked.
+   * Act: Render the MyEvents page and click the first event.
+   * Assert: Expect navigation to be triggered with the correct event ID.
    */
   test("Navigates to event page when an event is clicked", () => {
-    // Render the component
+    // Act
     render(<MyEvents />);
-
-    // Simulate a click on the first event
     const firstEvent = screen.getByText("Tech Conference 2025");
     fireEvent.click(firstEvent);
 
-    // Ensure navigation is triggered with the correct event ID
+    // Assert
     expect(mockPush).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith("./event/1");
   });

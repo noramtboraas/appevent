@@ -48,7 +48,6 @@ describe("Events Page", () => {
   /**
    * Runs before each test:
    * - Mocks the Next.js useRouter hook.
-   * - Ensures that every test starts with a fresh mock implementation.
    */
   beforeEach(() => {
     (useRouter as jest.Mock).mockReturnValue({ push: mockPush });
@@ -57,10 +56,11 @@ describe("Events Page", () => {
   /**
    * Runs after each test:
    * - Clears all mock calls to avoid test contamination.
-   * - Ensures that each test runs independently without leftovers from previous tests.
+   * - Cleans up the rendered component.
    */
   afterEach(() => {
     jest.clearAllMocks();
+    cleanup();
   });
 
   /**

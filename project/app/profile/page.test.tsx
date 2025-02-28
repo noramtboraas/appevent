@@ -1,5 +1,12 @@
 import React from "react";
-import { render, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  render,
+  fireEvent,
+  screen,
+  waitFor,
+  cleanup,
+  act,  // Import act from testing-library/react
+} from "@testing-library/react";
 import "@testing-library/jest-dom";
 import Profile from "./page";
 import useAuth from "../hooks/useAuth";
@@ -21,50 +28,71 @@ jest.mock("../hooks/useAuth", () => ({
 describe("Profile Page", () => {
   const mockLogout = jest.fn();
 
+  /**
+   * Before each test, we:
+   * - Mock the useAuth hook to return the user object
+   */
   beforeEach(() => {
-    // Ensure each test uses the mock logout
     (useAuth as jest.Mock).mockReturnValue({
       user: { name: "ferdinand fremning", email: "ferdinand@example.com" },
       logout: mockLogout,
     });
   });
 
+  /**
+   * After each test, we:
+   * - Clear any previous mock calls
+   * - Clean up the rendered component
+   */
   afterEach(() => {
-    jest.clearAllMocks(); // Reset mocks after each test to avoid cross-test contamination
+    jest.clearAllMocks();
+    cleanup();
   });
 
+  /**
+   * Test: Renders Profile page correctly
+   * Arrange: Mock user data with a name and email
+   * Act: Render the Profile component
+   * Assert: Check that the user's name and email are rendered
+   */
   test("Renders Profile page correctly", async () => {
-    // Arrange: Mock user data
+    // Arrange
     (useAuth as jest.Mock).mockReturnValue({
       user: { name: "ferdinand fremning", email: "ferdinand@example.com" },
       loading: false, // Ensure loading is false so the user is visible
       logout: mockLogout,
     });
 
-    // Act: Render the Profile component
+    // Act
     render(<Profile />);
 
-    // Assert: Check that the user's name and email are rendered
+    // Assert
     expect(screen.getByText("ferdinand fremning")).toBeInTheDocument();
     expect(screen.getByText("ferdinand@example.com")).toBeInTheDocument();
   });
 
+  /**
+   * Test: Redirects to login page if user is not logged in
+   * Arrange: Mock no user (logged out state)
+   * Act: Render the Profile page
+   * Assert: Ensure redirection happens to the login page and that the logout function has been called
+   */
   test("Redirects to login page if user logs out", async () => {
-    // Arrange: Mock no user (logged out state)
+    // Arrange
     (useAuth as jest.Mock).mockReturnValue({
       user: null,
       loading: false,
       logout: mockLogout,
     });
 
-    // Act: Render the Profile page and click on the "Log out" button
+    // Act
     render(<Profile />);
-    fireEvent.click(screen.getByText("Log out"));
+    await act(async () => {
+      fireEvent.click(screen.getByText("Log out"));
+    });
 
-    // Assert: Check if logout function was called
+    // Assert
     expect(mockLogout).toHaveBeenCalled();
-
-    // Assert: Ensure redirection happens
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/login"));
   });
 });
