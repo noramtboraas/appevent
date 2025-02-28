@@ -33,6 +33,7 @@ const CreateEvent: React.FC = () => {
   const [location, setLocation] = useState("");
   const [customLocation, setCustomLocation] = useState("");
   const [success, setSuccess] = useState("");
+  const [isPrivate, setIsPrivate] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({
     title: "",
     description: "",
@@ -332,6 +333,19 @@ const CreateEvent: React.FC = () => {
           </div>
         )}
 
+      <div className="mb-4">
+          <label className="flex items-center text-gray-700">
+            <input
+              type="checkbox" 
+              style={{ transform: "scale(1.3)", margin: "10px" }}
+              checked={isPrivate}
+              onChange={(e) => setIsPrivate(e.target.checked)}
+              className="mr-2"
+            />
+            Private Event
+          </label>
+        </div>
+        
         {/* Date input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Date</label>
