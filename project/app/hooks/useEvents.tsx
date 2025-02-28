@@ -8,6 +8,7 @@ import {
   DocumentReference,
   updateDoc,
   arrayRemove,
+  deleteDoc,
   arrayUnion,
   addDoc,
 } from "firebase/firestore";
@@ -446,6 +447,26 @@ const useEvents = () => {
     }
   };
 
+  const deleteEvent = async (eventId: string) => {
+    setEventLoading(true);
+    try {
+      if (!eventId) return { success: false, message: "No event ID provided" };
+
+      const eventRef = doc(db, "events", eventId);
+      const eventSnap = await getDoc(eventRef);
+      if (!eventSnap.exists()) {
+        return { success: false, message: "Event not found" };
+      }
+      await deleteDoc(eventRef);
+
+      return { success: true, message: "Event deleted successfully" };
+    } catch (error) {
+      return { success: false, message: "Failed to delete event" };
+    } finally {
+      setEventLoading(false);
+    }
+  };
+
   return {
     allEvents,
     registeredEvents,
@@ -456,6 +477,7 @@ const useEvents = () => {
     unregister,
     createEvent,
     fetchEvent,
+    deleteEvent,
   };
 };
 
