@@ -11,7 +11,7 @@ import {
 import useAuth from "../hooks/useAuth";
 import useEvents from "../hooks/useEvents";
 import { Event } from "../types/event";
-import { useRouter } from "next/navigation";
+import {useRouter} from "next/navigation";
 
 type EventProps = {
   event: Event;
@@ -24,9 +24,9 @@ type EventProps = {
  */
 const EventCard = ({ event }: EventProps) => {
   // Register and unregister event functions
-  const { register, unregister } = useEvents();
+  const { register, unregister, deleteEvent } = useEvents();
   const { user } = useAuth();
-   const router = useRouter();
+  const router = useRouter();
 
   // State variables
   const [isRegistered, setIsRegistered] = React.useState(false);
@@ -68,8 +68,7 @@ const EventCard = ({ event }: EventProps) => {
    * Function to handle deleting an event
    */
   const handleDeleteEvent = async () => {
-    const response = { success: true, message: "Event deleted" };
-    console.log(response);
+    const response = await deleteEvent(event.id);
     if (response.success) {
       router.push("/my_events");
     } else {
