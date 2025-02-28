@@ -8,8 +8,10 @@ import {
 import EventCard from "../components/eventCard";
 import { Event } from "../types/event";
 import useEvents from "../hooks/useEvents";
+import { useRouter } from "next/navigation";
 import useAuth from "../hooks/useAuth";
 import "@testing-library/jest-dom";
+import exp from "constants";
 
 // Mocking the useAuth hook
 jest.mock("../hooks/useAuth", () => ({
@@ -21,6 +23,13 @@ jest.mock("../hooks/useAuth", () => ({
 jest.mock("../hooks/useEvents", () => ({
   __esModule: true,
   default: jest.fn(),
+}));
+
+// Mocking Next.js useRouter:
+jest.mock("next/navigation", () => ({
+  useRouter: jest.fn(() => ({
+    push: jest.fn(),
+  })),
 }));
 
 const mockEvent: Event = {
@@ -37,10 +46,12 @@ const mockEvent: Event = {
 };
 
 describe("EventCard", () => {
-  // Mock the register and unregister functions
+  // Mock the register and unregister functions, and the user data
   const mockRegister = jest.fn();
   const mockUnregister = jest.fn();
+  const mockDelete = jest.fn();
   const mockUser = jest.fn();
+  const mockPush = jest.fn();
 
   /**
    * Runs before each test:
@@ -51,8 +62,10 @@ describe("EventCard", () => {
     (useEvents as jest.Mock).mockReturnValue({
       register: mockRegister,
       unregister: mockUnregister,
+      deleteEvent: mockDelete,
     });
     (useAuth as jest.Mock).mockReturnValue({ user: mockUser });
+    (useRouter as jest.Mock).mockReturnValue({ push: mockPush });
   });
 
   /**
@@ -242,5 +255,67 @@ describe("EventCard", () => {
 
     // Assert
     expect(screen.getByText("Register")).toBeInTheDocument();
+  });
+
+  /**
+   * Tests if the delete button is visible when the user is the owner of the event.
+   *
+   * - Arrange: Mocks the event data with the user as the owner and the user data.
+   * - Act: Renders the event card.
+   * - Assert: Ensures that the delete button is visible.
+   */
+  test("delete button is visible when user is the owner", async () => {
+    // Arrange
+    const mockEventWithOwner = {
+      ...mockEvent,
+      owner: "mockUserId",
+      participants: [] as any,
+    };
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { uid: "mockUserId" },
+    });
+
+    // Act
+    render(<EventCard event={mockEventWithOwner} />);
+
+    // Assert
+    expect(screen.getByText("Delete")).toBeInTheDocument();
+  });
+
+  /**
+   * Test if user is able to delete an event and navigated to events page.
+   * - Arrange: Mocks the event data with the user as the owner and the user data.
+   * - Act: Renders the event card and clicks the delete button.
+   * - Assert: Ensures that the delete function is called and the user is navigated to the events page.
+   */
+  test("delete event navigates to events page", async () => {
+    // Arrange
+    const mockEventWithOwner = {
+      ...mockEvent,
+      owner: "mockUserId",
+      participants: [] as any,
+    };
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { uid: "mockUserId" },
+    });
+    const mockDelete = jest
+      .fn()
+      .mockResolvedValue({ success: true, message: "Deleted successfully" });
+
+    (useEvents as jest.Mock).mockReturnValue({
+      deleteEvent: mockDelete,
+    });
+
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { uid: "mockUserId" },
+    });
+
+    // Act
+    render(<EventCard event={mockEventWithOwner} />);
+    fireEvent.click(screen.getByText("Delete"));
+
+    // Assert
+    expect(mockDelete).toHaveBeenCalledWith(mockEvent.id);
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/my_events"));
   });
 });
