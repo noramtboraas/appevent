@@ -32,6 +32,14 @@ const useAuth = () => {
     return () => unsubscribe();
   }, []);
 
+  /**
+   * Sets the admin status of a user.
+   * 
+   * @param {string} userId - The ID of the user to update.
+   * @param {boolean} isAdmin - The admin status to set for the user.
+   * @throws {Error} If the current user is not a superadmin.
+   * @returns {Promise<void>} A promise that resolves when the admin status is updated.
+   */
   const setAdmin = async (userId: string, isAdmin: boolean) => {
     if (!user?.isSuperAdmin) {
       throw new Error("Only the superadmin can assign admins.");
