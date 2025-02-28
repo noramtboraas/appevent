@@ -1,5 +1,5 @@
 import React from "react";
-import { render, fireEvent, screen } from "@testing-library/react";
+import { render, fireEvent, screen, cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import CreateEvent from "./page";
 import useAuth from "../hooks/useAuth";
@@ -37,23 +37,22 @@ describe("CreateEvent Component", () => {
   /**
    * Before each test, we:
    * - Mock the useAuth hook to return the user object
-   * - Clear any previous mock calls
    */
   beforeEach(() => {
     (useAuth as jest.Mock).mockReturnValue({
       mockUser,
     });
     (useEvents as jest.Mock).mockReturnValue({ createEvent: mockCreateEvent });
-    jest.clearAllMocks();
   });
 
   /**
    * Runs after each test:
    * - Clears all mock calls to avoid test contamination.
-   * - Ensures that each test runs independently without leftovers from previous tests.
+   * - Cleans up the rendered component.
    */
   afterEach(() => {
     jest.clearAllMocks();
+    cleanup();
   });
 
   /**

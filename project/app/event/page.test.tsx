@@ -1,5 +1,12 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import EventCard, { EventType } from "../components/eventCard";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  cleanup,
+} from "@testing-library/react";
+import EventCard from "../components/eventCard";
+import { Event } from "../types/event";
 import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import "@testing-library/jest-dom";
@@ -16,20 +23,20 @@ jest.mock("../hooks/useEvents", () => ({
   default: jest.fn(),
 }));
 
-describe("EventCard", () => {
-  const mockEvent: EventType = {
-    id: "1",
-    title: "Sample Event",
-    type: "Workshop",
-    date: "2025-02-20",
-    time: "10:00 AM",
-    location: "Room 101",
-    owner: "1",
-    ownerName: "John Doe",
-    ownerEmail: "john@gmail.com",
-    participants: [],
-  };
+const mockEvent: Event = {
+  id: "1",
+  title: "Sample Event",
+  type: "Workshop",
+  date: "2025-02-20",
+  time: "10:00 AM",
+  location: "Room 101",
+  owner: "1",
+  ownerName: "John Doe",
+  ownerEmail: "john@gmail.com",
+  participants: [],
+};
 
+describe("EventCard", () => {
   // Mock the register and unregister functions
   const mockRegister = jest.fn();
   const mockUnregister = jest.fn();
@@ -51,10 +58,11 @@ describe("EventCard", () => {
   /**
    * Runs after each test:
    * - Clears all mock calls to avoid test contamination.
-   * - Ensures that each test runs independently without leftovers from previous tests.
+   * - Cleans up the rendered component.
    */
   afterEach(() => {
     jest.clearAllMocks();
+    cleanup();
   });
 
   /**

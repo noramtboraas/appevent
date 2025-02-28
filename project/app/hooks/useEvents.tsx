@@ -14,22 +14,12 @@ import {
 import { db } from "../config/firebase";
 import { formatFirestoreTimestamp } from "../utilities/timeUtilities";
 import useAuth from "./useAuth";
+import { Event } from "../types/event";
 
-// Custom event interface
-interface Event {
-  id: string;
-  title: string;
-  type: string;
-  description: string;
-  date: string;
-  time: string;
-  location: string;
-  owner: string;
-  ownerName: string;
-  ownerEmail: string;
-  participants: string[];
-}
-
+/**
+ * Custom hook to manage events.
+ * @returns An object with all the event management methods and state variables.
+ */
 const useEvents = () => {
   // State variables
   const [allEvents, setAllEvents] = useState<Event[]>([]);
@@ -183,7 +173,6 @@ const useEvents = () => {
 
         const events = await Promise.all(
           arrangedEventsIds.map(
-            
             async (eventRef: DocumentReference<any, any>) => {
               const eventDoc = await getDoc(eventRef);
               if (eventDoc.exists()) {

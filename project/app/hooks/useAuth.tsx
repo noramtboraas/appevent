@@ -4,20 +4,16 @@ import { auth } from "../config/firebase";
 import {
   signInWithEmailAndPassword,
   onAuthStateChanged,
-  User,
   createUserWithEmailAndPassword,
 } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
+import { CustomUser } from "../types/CustomUser";
 
-// Custom user interface extending the default User interface
-interface CustomUser extends User {
-  name?: string;
-  email: string | null;
-  registeredEvents?: string[];
-  arrangedEvents?: string[];
-}
-
+/**
+ * Custom hook to manage user authentication.
+ * @returns An object with all the necessary authentication methods and user data.
+ */
 const useAuth = () => {
   const [user, setUser] = useState<CustomUser | null>(null);
   const [userLoading, setUserLoading] = useState<boolean>(true);
