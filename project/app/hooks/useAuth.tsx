@@ -8,7 +8,7 @@ import {
 } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
-import { CustomUser } from "../types/CustomUser";
+import { CustomUser } from "../types/customUser";
 
 /**
  * Custom hook to manage user authentication.
@@ -89,6 +89,8 @@ const useAuth = () => {
         email: email,
         registeredEvents: [],
         arrangedEvents: [],
+        isAdmin: false,
+        isSuperAdmin: false,
       });
 
       setUser(response.user);
@@ -147,6 +149,8 @@ const useAuth = () => {
                 email: data.email || "",
                 registeredEvents: data.registeredEvents || [],
                 arrangedEvents: data.arrangedEvents || [],
+                isAdmin: data.isAdmin || false,
+                isSuperAdmin: data.isSuperAdmin || false,
               }
             : (data as CustomUser)
         );
