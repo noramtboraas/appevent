@@ -536,7 +536,7 @@ const CreateEvent: React.FC = () => {
       {showPopup && (
           <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
       {user && (
-        <InviteUserList users={[user]} onClose={() => setShowPopup(false)} />
+        <InviteUserList users={[]} onClose={() => setShowPopup(false)} />
       )}
             </div>
         )}

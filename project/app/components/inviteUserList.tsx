@@ -29,13 +29,6 @@ const handleInvite = async () => {
 
 const InviteUserList: React.FC<UserListProps> = ({ users, onClose }) => {
 
-    const [invitedUsers, setInvitedUsers] = useState<Record<string, boolean>>({});
-    const toggleInvite = (userId: string) => {
-        setInvitedUsers((prev) => ({
-        ...prev,
-        [userId]: !prev[userId],
-        }));
-    };
   return (
     <div className="w-1/2 mx-auto p-4 bg-white shadow-md rounded-lg relative">
       <button 
