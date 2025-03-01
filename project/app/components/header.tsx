@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FaHome, FaClipboardList, FaCalendarAlt, FaPlusCircle, FaUserAlt } from "react-icons/fa"; 
+import { RiAdminFill } from "react-icons/ri";
 
 const Header = () => {
   return (
@@ -43,22 +44,24 @@ const Header = () => {
           Create Event
         </Link>
 
-        {/* Profile (pushed to the right) */}
-        <Link
-          href="/superadmin"
-          className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600 ml-auto"
-        >
-          <FaUserAlt size={20} />
-          Admin
-        </Link>
-        {/* Profile (pushed to the right) */}
-        <Link
-          href="/profile"
-          className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600 ml-auto"
-        >
-          <FaUserAlt size={20} />
-          Profile
-        </Link>
+                {/* Admin og Profile i en egen div som skyves til høyre */}
+        <div className="ml-auto flex h-full">
+          <Link
+            href="/superadmin"
+            className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
+          >
+            <RiAdminFill size={20} />
+            Admin
+          </Link>
+
+          <Link
+            href="/profile"
+            className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
+          >
+            <FaUserAlt size={20} />
+            Profile
+          </Link>
+        </div>
       </nav>
     </header>
   );
