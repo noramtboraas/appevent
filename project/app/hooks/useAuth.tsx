@@ -6,9 +6,9 @@ import {
   onAuthStateChanged,
   createUserWithEmailAndPassword,
 } from "firebase/auth";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
-import { CustomUser } from "../types/CustomUser";
+import { CustomUser } from "../types/customUser";
 
 /**
  * Custom hook to manage user authentication.
@@ -31,6 +31,31 @@ const useAuth = () => {
 
     return () => unsubscribe();
   }, []);
+
+  /**
+   * Sets the admin status of a user.
+   *
+   * @param {string} userId - The ID of the user to update.
+   * @param {boolean} isAdmin - The admin status to set for the user.
+   * @throws {Error} If the current user is not a superadmin.
+   * @returns {Promise<void>} A promise that resolves when the admin status is updated.
+   */
+  const setAdmin = async (userId: string, isAdmin: boolean) => {
+    setUserLoading(true);
+    try {
+      if (!user?.isSuperAdmin) {
+        return { success: false, message: "You are not a superadmin" };
+      }
+      const userRef = doc(db, "users", userId);
+      await updateDoc(userRef, { isAdmin: isAdmin });
+
+      return { success: true, message: "User admin status updated" };
+    } catch (error: any) {
+      return { success: false, message: error.message };
+    } finally {
+      setUserLoading(false);
+    }
+  };
 
   /**
    * Authenticates a user and retrieves user data.
@@ -89,6 +114,8 @@ const useAuth = () => {
         email: email,
         registeredEvents: [],
         arrangedEvents: [],
+        isAdmin: false,
+        isSuperAdmin: false,
       });
 
       setUser(response.user);
@@ -147,6 +174,8 @@ const useAuth = () => {
                 email: data.email || "",
                 registeredEvents: data.registeredEvents || [],
                 arrangedEvents: data.arrangedEvents || [],
+                isAdmin: data.isAdmin || false,
+                isSuperAdmin: data.isSuperAdmin || false,
               }
             : (data as CustomUser)
         );
@@ -156,7 +185,7 @@ const useAuth = () => {
     }
   };
 
-  return { user, login, register, logout, userLoading };
+  return { user, login, register, logout, setAdmin, userLoading };
 };
 
 export default useAuth;
