@@ -3,8 +3,24 @@
 import Link from "next/link";
 import { FaHome, FaClipboardList, FaCalendarAlt, FaPlusCircle, FaUserAlt } from "react-icons/fa"; 
 import { RiAdminFill } from "react-icons/ri";
+import useAuth from "../hooks/useAuth";
+import { useState, useEffect } from "react";
+
+
 
 const Header = () => {
+
+  const { user } = useAuth(); // Anta at useAuth() gir brukerens data
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+
+  useEffect(() => {
+    if (user && user.isSuperAdmin) {
+      setIsSuperAdmin(user.isSuperAdmin); // Sett til true hvis brukeren er superadmin
+    } else {
+      setIsSuperAdmin(false); // Ellers sett det til false
+    }
+  }, [user]);
+  
   return (
     <header className="bg-blue-600 text-white w-full fixed top-0 left-0 z-10 h-16">
       <nav className="flex justify-start items-center h-full w-full">
@@ -44,8 +60,9 @@ const Header = () => {
           Create Event
         </Link>
 
-                {/* Admin og Profile i en egen div som skyves til høyre */}
+          {/* Admin and Profile in a separate div that is moved to the right */}
         <div className="ml-auto flex h-full">
+          {isSuperAdmin && ( //checks if user is superadmin, if superadmin makes tab visible
           <Link
             href="/superadmin"
             className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
@@ -53,7 +70,7 @@ const Header = () => {
             <RiAdminFill size={20} />
             Admin
           </Link>
-
+          )}
           <Link
             href="/profile"
             className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
@@ -68,5 +85,4 @@ const Header = () => {
 };
 
 export default Header;
-
 
