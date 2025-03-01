@@ -2,57 +2,78 @@
 import * as React from "react";
 import { MdPerson, MdCalendarToday, MdCategory } from "react-icons/md";
 import { Event } from "../types/event";
+import { filterEventsByLocation, countEventsByLocation, locations } from "../utilities/filterUtilities";
 
-/**
- * Props for the EventList component.
- * @typedef {Object} EventListProps
- * @property {Array<{ id: string; title: string; date: string; owner: string }>} events - List of event objects to display.
- * @property {(eventId: string) => void} onEventClick - Function to handle event clicks.
- */
 type EventListProps = {
   events: Event[];
   onEventClick: (eventId: string) => void;
 };
 
-/**
- * EventList Component - Displays a list of events with clickable items.
- *
- * @param {EventListProps} props - The props object.
- * @returns {JSX.Element} The rendered list of events.
- */
 const EventList: React.FC<EventListProps> = ({ events, onEventClick }) => {
+  const [selectedLocations, setSelectedLocations] = React.useState<Set<string>>(new Set());
+  const [filteredEvents, setFilteredEvents] = React.useState<Event[]>(events);
+
+  const eventCounts = countEventsByLocation(events);
+
+  // Filter events by location
+  React.useEffect(() => {
+    setFilteredEvents(filterEventsByLocation(events, selectedLocations));
+  }, [events, selectedLocations]);
+
+  const handleLocationFilter = (location: string) => {
+    setSelectedLocations((prevLocations) => {
+      const updatedLocations = new Set(prevLocations);
+      if (updatedLocations.has(location)) {
+        updatedLocations.delete(location);
+      } else {
+        updatedLocations.add(location);
+      }
+      return new Set(updatedLocations);
+    });
+  };
+
   return (
-    <ul className="w-1/2 mx-auto space-y-6">
-      {events.map((event) => (
-        <li
-          key={event.id}
-          onClick={() => onEventClick(event.id)}
-          className="p-5 bg-white shadow-2xl rounded-xl cursor-pointer hover:bg-gray-50 transition duration-200 transform hover:scale-105"
-        >
-          {/* Event Title */}
-          <h2 className="text-2xl font-semibold text-blue-600">
-            {event.title}
-          </h2>
+    <div className="flex justify-center gap-6">
+      {/* Sidebar with location filters (on the left) */}
+      <div className="w-1/6 p-6 bg-white shadow-2xl rounded-xl">
+        <h3 className="text-xl font-semibold text-blue-600 mb-4">Location</h3>
+        <div className="space-y-2">
+          {locations.map((location, index) => (
+            <label key={index} className="flex items-center text-gray-700 text-lg">
+              <input
+                type="checkbox"
+                className="mr-2 accent-blue-500 transform scale-125"
+                checked={selectedLocations.has(location)}
+                onChange={() => handleLocationFilter(location)}
+              />
+              {location} ({eventCounts[location] || 0}) {/* Show event count */}
+            </label>
+          ))}
+        </div>
+      </div>
 
-          {/* Event Owner */}
-          <p className="text-gray-600 text-xl flex items-center mt-2">
-            <MdPerson className="mr-2 text-gray-600 text-lg" />{" "}
-            {event.ownerName}
-          </p>
-
-          {/* Event Type */}
-          <p className="text-gray-600 text-xl flex items-center mt-1">
-            <MdCategory className="mr-2 text-gray-600 text-lg" /> {event.type}
-          </p>
-
-          {/* Event Date & Time */}
-          <p className="text-gray-600 text-xl flex items-center mt-1">
-            <MdCalendarToday className="mr-2 text-gray-600 text-lg" />{" "}
-            {event.date} {event.time}
-          </p>
-        </li>
-      ))}
-    </ul>
+      {/* Main event list (on the right) */}
+      <ul className="w-1/2 space-y-6">
+        {filteredEvents.map((event) => (
+          <li
+            key={event.id}
+            onClick={() => onEventClick(event.id)}
+            className="p-5 bg-white shadow-2xl rounded-xl cursor-pointer hover:bg-gray-50 transition-colors"
+          >
+            <h2 className="text-2xl font-semibold text-blue-600">{event.title}</h2>
+            <p className="text-gray-600 text-xl flex items-center mt-2">
+              <MdPerson className="mr-2 text-gray-600 text-lg" /> {event.ownerName}
+            </p>
+            <p className="text-gray-600 text-xl flex items-center mt-1">
+              <MdCategory className="mr-2 text-gray-600 text-lg" /> {event.type}
+            </p>
+            <p className="text-gray-600 text-xl flex items-center mt-1">
+              <MdCalendarToday className="mr-2 text-gray-600 text-lg" /> {event.date} {event.time}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 };
 
