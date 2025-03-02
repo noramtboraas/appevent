@@ -21,6 +21,7 @@ const mockEvents = [
     ownerName: "Alice Johnson",
     ownerEmail: "alice@example.com",
     type: "Conference",
+    location: "Trondheim",
   },
   {
     id: "2",
@@ -31,6 +32,7 @@ const mockEvents = [
     ownerName: "Bob Smith",
     ownerEmail: "bob@example.com",
     type: "Festival",
+    location: "Oslo",
   },
 ];
 
@@ -82,6 +84,44 @@ describe("Events Page", () => {
     expect(await screen.findByText("Bob Smith")).toBeInTheDocument();
     expect(await screen.findByText("Festival")).toBeInTheDocument();
     expect(await screen.findByText("2025-08-22 14:00")).toBeInTheDocument();
+  });
+
+  /**
+   * Tests if the events page renders the correct number of events per location.
+   * Arrange: Renders the events page.
+   * Assert: Ensures that the event counts are rendered correctly.
+   */
+  test("Renders a list of checkboxes with correct data", async () => {
+    // Act
+    render(<Events />);
+
+    // Assert
+    expect(await screen.findByText("Trondheim (1)")).toBeInTheDocument();
+    expect(await screen.findByText("Oslo (1)")).toBeInTheDocument();
+    expect(await screen.findByText("Bergen (0)")).toBeInTheDocument();
+    expect(await screen.findByText("Stavanger (0)")).toBeInTheDocument();
+    expect(await screen.findByText("Fredrikstad (0)")).toBeInTheDocument();
+    expect(await screen.findByText("Tromsø (0)")).toBeInTheDocument();
+    expect(await screen.findByText("Other (0)")).toBeInTheDocument();
+  });
+
+  /**
+   * Tests if the events page filters events by location.
+   * - Arrange: Renders the events page.
+   * - Act: Clicks on the Oslo checkbox.
+   * - Assert: Ensures that the Music Festival event is displayed and the Tech Conference 2025 event is not displayed.
+   */
+  test("Filters events by location", async () => {
+    // Arrange
+    render(<Events />);
+
+    // Act
+    const osloCheckbox = screen.getByRole("checkbox", { name: /Oslo \(1\)/i });
+    fireEvent.click(osloCheckbox);
+
+    // Assert
+    expect(await screen.findByText("Music Festival")).toBeInTheDocument();
+    expect(screen.queryByText("Tech Conference 2025")).not.toBeInTheDocument();
   });
 
   /**
