@@ -1,17 +1,6 @@
+"use-client";
 import React from "react";
-import { CustomUser } from "../types/customUser";
-
-/**
- * BasicList Component
- * 
- * Renders a list of items with a button for each item.
- * 
- * Props:
- * - items: Array of items to display.
- * - onClickFunction: Function called with item when button is clicked.
- * - renderItem: Function to render each item.
- * - buttonText: Optional button text.
- */
+import { MdDelete, MdPerson } from "react-icons/md";
 
 interface BasicListProps<T> {
   items: T[];
@@ -20,24 +9,41 @@ interface BasicListProps<T> {
   buttonText?: string;
 }
 
-const BasicList = <T,>({ items, onClickFunction, renderItem, buttonText }: BasicListProps<T>) =>  {
+/**
+ *
+ * BasicList component displays a list of items with a delete button.
+ *
+ * @component BasicList
+ * @param param0 - The properties for the BasicList component.
+ * @returns The rendered BasicList component.
+ */
+const BasicList = <T,>({
+  items,
+  onClickFunction,
+  renderItem,
+}: BasicListProps<T>) => {
   return (
     <div className="w-full">
-      <h2 className="text-xl font-semibold mb-2">Current admins</h2>
       {items.length > 0 ? (
         <ul className="space-y-2">
           {items.map((item, index) => (
             <li
               key={index}
-              className="flex 
-              justify-between items-center bg-gray-100 p-2 rounded-md"
+              className="flex justify-between items-center bg-gray-100 p-2 rounded-md"
             >
-               <span>{renderItem(item)}</span>
+              {/* Left side: Icon and item */}
+              <div className="flex items-center">
+                <MdPerson className="mr-2 text-gray-600 text-lg" />
+                <span className="block text-gray-700">{renderItem(item)}</span>
+              </div>
+
+              {/* Right side: Button */}
               <button
                 onClick={() => onClickFunction(item)}
-                className="bg-red-500 text-white px-3 py-1 rounded-md"
+                className="p-3 rounded-full bg-red-500 hover:bg-red-700 text-white ml-2"
+                data-testid="delete-user"
               >
-                {buttonText}
+                <MdDelete className="text-xl" />
               </button>
             </li>
           ))}
