@@ -11,7 +11,8 @@ import {
 import useAuth from "../hooks/useAuth";
 import useEvents from "../hooks/useEvents";
 import { Event } from "../types/event";
-import {useRouter} from "next/navigation";
+import { useRouter } from "next/navigation";
+import { MdDelete, MdEdit } from "react-icons/md";
 
 type EventProps = {
   event: Event;
@@ -76,6 +77,13 @@ const EventCard = ({ event }: EventProps) => {
     }
   };
 
+  /**
+   * Function to handle editing an event
+   */
+  const handleEditEvent = () => {
+    // TODO
+  };
+
   return (
     <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-lg p-8 space-y-4">
       <h2 className="text-3xl font-bold text-blue-600">{event.title}</h2>
@@ -119,26 +127,53 @@ const EventCard = ({ event }: EventProps) => {
       {/* Event description */}
       <p className="text-gray-700 text-xl">{event.description}</p>
 
-      {/* Register/Unregister button */}
-      {!isOwner ? (
-        <button
-          onClick={isRegistered ? handleUnregister : handleRegister}
-          className={`px-6 py-3 rounded-lg text-lg ${
-            isRegistered
-              ? "bg-red-500 hover:bg-red-700"
-              : "bg-blue-500 hover:bg-blue-700"
-          } text-white`}
-        >
-          {isRegistered ? "Unregister" : "Register"}
-        </button>
-      ) : (
-        <button
-          onClick={handleDeleteEvent}
-          className="px-6 py-3 rounded-lg text-lg bg-red-500 hover:bg-red-700"
-        >
-          Delete
-        </button>
-      )}
+      {/* Register/Unregister and Delete/Edit buttons */}
+      <div className="flex items-center justify-between">
+        {/* If user exists and is not the owner, show Register/Unregister button */}
+        {user && !isOwner && (
+          <button
+            onClick={isRegistered ? handleUnregister : handleRegister}
+            className={`px-6 py-3 rounded-lg text-lg ${
+              isRegistered
+                ? "bg-red-500 hover:bg-red-700"
+                : "bg-blue-500 hover:bg-blue-700"
+            } text-white`}
+          >
+            {isRegistered ? "Unregister" : "Register"}
+          </button>
+        )}
+
+        {/* If user is an admin and not the owner, show Delete button */}
+        {user && user.isAdmin && !isOwner && (
+          <button
+            onClick={handleDeleteEvent}
+            className="p-3 rounded-full bg-red-500 hover:bg-red-700 text-white ml-2"
+            data-testid="delete-event"
+          >
+            <MdDelete className="text-2xl" />
+          </button>
+        )}
+
+        {/* If user is the owner, show Edit and Delete buttons */}
+        {user && isOwner && (
+          <div className="flex gap-2 ml-auto">
+            <button
+              onClick={handleDeleteEvent}
+              className="p-3 rounded-full bg-red-500 hover:bg-red-700 text-white"
+              data-testid="delete-event"
+            >
+              <MdDelete className="text-2xl" />
+            </button>
+            <button
+              className="p-3 rounded-full bg-blue-500 hover:bg-blue-700 text-white"
+              onClick={handleEditEvent}
+              data-testid="edit-event"
+            >
+              <MdEdit className="text-2xl" />
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

@@ -6,7 +6,14 @@ import {
   onAuthStateChanged,
   createUserWithEmailAndPassword,
 } from "firebase/auth";
-import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  onSnapshot,
+  collection,
+} from "firebase/firestore";
 import { db } from "../config/firebase";
 import { CustomUser } from "../types/customUser";
 
@@ -17,6 +24,7 @@ import { CustomUser } from "../types/customUser";
 const useAuth = () => {
   const [user, setUser] = useState<CustomUser | null>(null);
   const [userLoading, setUserLoading] = useState<boolean>(true);
+  const [users, setUsers] = useState<CustomUser[]>([]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -185,7 +193,32 @@ const useAuth = () => {
     }
   };
 
-  return { user, login, register, logout, setAdmin, userLoading };
+  /**
+   * Retrieves all users from the database and updates the users state
+   */
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, "users"), (snapshot) => {
+      const usersList: CustomUser[] = snapshot.docs.map((doc) => {
+        const data = doc.data();
+
+        return {
+          uid: doc.id,
+          name: data.name ?? "Unknown",
+          email: data.email ?? null,
+          registeredEvents: data.registeredEvents ?? [],
+          arrangedEvents: data.arrangedEvents ?? [],
+          isAdmin: data.isAdmin ?? false,
+          isSuperAdmin: data.isSuperAdmin ?? false,
+        } as unknown as CustomUser;
+      });
+
+      setUsers(usersList);
+    });
+
+    return () => unsubscribe();
+  }, [db]);
+
+  return { user, login, register, logout, setAdmin, userLoading, users, setUsers };
 };
 
 export default useAuth;

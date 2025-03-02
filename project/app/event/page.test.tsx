@@ -11,7 +11,6 @@ import useEvents from "../hooks/useEvents";
 import { useRouter } from "next/navigation";
 import useAuth from "../hooks/useAuth";
 import "@testing-library/jest-dom";
-import exp from "constants";
 
 // Mocking the useAuth hook
 jest.mock("../hooks/useAuth", () => ({
@@ -205,12 +204,12 @@ describe("EventCard", () => {
   });
 
   /**
-   * Tests if the button is not visible when the user is the owner of the event.
+   * Tests if the register and unregister buttons is not visible when the user is the owner of the event.
    * - Arrange: Mocks the event data with the user as the owner and the user data.
    * - Act: Renders the event card.
    * - Assert: Ensures that the button is not visible.
    */
-  test("button is not visible when user is the owner", async () => {
+  test("buttons is not visible when user is the owner", async () => {
     // Arrange
     const mockEventWithOwner = {
       ...mockEvent,
@@ -234,12 +233,12 @@ describe("EventCard", () => {
   });
 
   /**
-   * Tests if the button is visible when the user is not the owner of the event.
+   * Tests if the register button is visible when the user is not the owner of the event.
    * - Arrange: Mocks the event data with a different owner and the user data.
    * - Act: Renders the event card.
    * - Assert: Ensures that the button is visible.
    */
-  test("button is visible when user is not the owner", async () => {
+  test("register button is visible when user is not the owner", async () => {
     // Arrange
     const mockEventWithoutOwner = {
       ...mockEvent,
@@ -258,13 +257,13 @@ describe("EventCard", () => {
   });
 
   /**
-   * Tests if the delete button is visible when the user is the owner of the event.
+   * Tests if the delete and edit buttons are not visible when the user is not the owner of the event.
    *
    * - Arrange: Mocks the event data with the user as the owner and the user data.
    * - Act: Renders the event card.
    * - Assert: Ensures that the delete button is visible.
    */
-  test("delete button is visible when user is the owner", async () => {
+  test("delete and edit buttons is visible when user is the owner", async () => {
     // Arrange
     const mockEventWithOwner = {
       ...mockEvent,
@@ -279,7 +278,8 @@ describe("EventCard", () => {
     render(<EventCard event={mockEventWithOwner} />);
 
     // Assert
-    expect(screen.getByText("Delete")).toBeInTheDocument();
+    expect(screen.getByTestId("delete-event")).toBeInTheDocument();
+    expect(screen.queryByTestId("edit-event")).toBeInTheDocument();
   });
 
   /**
@@ -312,10 +312,34 @@ describe("EventCard", () => {
 
     // Act
     render(<EventCard event={mockEventWithOwner} />);
-    fireEvent.click(screen.getByText("Delete"));
+    fireEvent.click(screen.getByTestId("delete-event"));
 
     // Assert
     expect(mockDelete).toHaveBeenCalledWith(mockEvent.id);
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/my_events"));
   });
+
+  /**
+   * Test if delete button is visible if user is an admin.
+   * - Arrange: Mocks the event data with the user as an admin and the user data.
+   * - Act: Renders the event card.
+   * - Assert: Ensures that the delete button is visible.
+   */
+  test("delete button is visible if user is an admin", async () => {
+    // Arrange
+    const mockEventWithOwner = {
+      ...mockEvent,
+      owner: "otherUserId",
+      participants: [] as any,
+    };
+    (useAuth as jest.Mock).mockReturnValue({
+      user: { uid: "mockUserId", isAdmin: true },
+    });
+
+    // Act
+    render(<EventCard event={mockEventWithOwner} />);
+
+    // Assert
+    expect(screen.getByTestId("delete-event")).toBeInTheDocument();
+  })
 });
