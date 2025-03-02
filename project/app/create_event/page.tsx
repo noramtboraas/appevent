@@ -8,6 +8,9 @@ import { convertFirestoreTimestamp } from "../utilities/timeUtilities";
 import { useRouter } from "next/navigation";
 import { FormErrors } from "../types/formErrors";
 import InviteUserList from "../components/inviteUserList";
+import { db } from "../config/firebase"; 
+import { collection, getDocs } from "firebase/firestore";
+import { CustomUser } from "../types/customUser";
 
 /**
  * CreateEvent component - Allows users to create an event.
@@ -36,6 +39,7 @@ const CreateEvent: React.FC = () => {
   const [success, setSuccess] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
+  const [users, setUsers] = useState<CustomUser[]>([]);
   const [errors, setErrors] = useState<FormErrors>({
     title: "",
     description: "",
@@ -65,6 +69,28 @@ const CreateEvent: React.FC = () => {
     "Tromsø",
     "Other",
   ];
+
+  /**
+   * Fetches users from the database.
+   */
+  const fetchUsers = async () => {
+    try {
+      const usersCollection = collection(db, "users");
+      const snapshot = await getDocs(usersCollection);
+      
+      const userList: CustomUser[] = snapshot.docs.map((doc) => {
+        const data = doc.data();
+        return {
+          uid: doc.id,
+          name: data.name ?? "Unknown",
+        } as CustomUser;
+      });
+
+      setUsers(userList);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+    }
+  };
 
   /**
    * Function to handle creating an event
@@ -335,33 +361,33 @@ const CreateEvent: React.FC = () => {
           </div>
         )}
 
-      <div className="mb-4">
-          <label className="flex items-center text-gray-700">
-            <input
-              type="checkbox"
-              style={{ transform: "scale(1.3)", margin: "10px" }}
-              checked={isPrivate}
-              onChange={(e) => setIsPrivate(e.target.checked)}
-              className="mr-2"
-            />
-            Private Event
-          </label>
-        
-      </div>
+        {/* Private event checkbox */}
+        <div className="mb-4">
+            <label className="flex items-center text-gray-700">
+              <input
+                type="checkbox"
+                style={{ transform: "scale(1.3)", margin: "10px" }}
+                checked={isPrivate}
+                onChange={(e) => setIsPrivate(e.target.checked)}
+                className="mr-2"
+              />
+              Private Event
+            </label>
+        </div>
 
-      {isPrivate && (
+        {/* Invite friends button */}
+        {isPrivate && (
           <button 
             type="button" 
             className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-4"
-            onClick={() => setShowPopup(true)}
+            onClick={() => {
+              fetchUsers();
+              setShowPopup(true);
+            }}
           >
             Invite friends
           </button>
         )}
-
-        
-
-
         
         {/* Date input */}
         <div className="mb-4 relative">
@@ -533,12 +559,11 @@ const CreateEvent: React.FC = () => {
         </button>
       </div>
 
+      {/* Invite user popup */}
       {showPopup && (
           <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-      {user && (
-        <InviteUserList users={[]} onClose={() => setShowPopup(false)} />
-      )}
-            </div>
+            <InviteUserList users={users} onClose={() => setShowPopup(false)} />
+          </div>
         )}
     </div>
   );
