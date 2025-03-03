@@ -73,7 +73,7 @@ describe("Attending events Page", () => {
 
   /**
    * Test: Renders a list of arranged events.
-   * - Act: Render the MyEvents page.
+   * - Act: Render the CreatedEvents page.
    * - Assert: Expect both test events to be displayed.
    */
   test("Renders a list of arranged events", async () => {
@@ -87,7 +87,7 @@ describe("Attending events Page", () => {
 
   /**
    * Test: Navigates to event page when an event is clicked.
-   * - Act: Render the MyEvents page and click on the first event.
+   * - Act: Render the CreatedEvents page and click on the first event.
    * - Assert: Expect navigation to be triggered with the correct event ID.
    */
   test("Navigates to event page when an event is clicked", () => {
