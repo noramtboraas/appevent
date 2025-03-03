@@ -7,4 +7,5 @@ export interface FormErrors {
   time: string;
   location: string;
   customLocation: string;
+  invitedUsers: string;
 }
