@@ -6,19 +6,20 @@ import { db } from "../../config/firebase";
 import { Event } from "../../types/event";
 import Header from "../../components/header";
 import useEvents from "../../hooks/useEvents";
-import useAuth from "../../hooks/useAuth";
 import { AlertTriangle } from "lucide-react";
-import { convertFirestoreTimestamp} from "../../utilities/timeUtilities";
+import { convertFirestoreTimestamp, formatFirestoreTimestamp} from "../../utilities/timeUtilities";
 import { FormErrors } from "../../types/formErrors";
 import { CustomUser } from "../../types/customUser";
 import InviteUserList from "../../components/inviteUserList";
 import { collection, getDocs } from "firebase/firestore";
 
-const EditEventPage = () => {
+
+const EditEventPage: React.FC = () => {
   const router = useRouter();
   const { eventid } = useParams();
   const [eventData, setEventData] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
+  const { editEvent } = useEvents();
 
   useEffect(() => {
     if (!eventid) return;
@@ -28,7 +29,15 @@ const EditEventPage = () => {
         const eventRef = doc(db, "events", eventid as string);
         const eventSnap = await getDoc(eventRef);
         if (eventSnap.exists()) {
-          setEventData(eventSnap.data() as Event);
+          const eventData =eventSnap.data() as Event;
+          const formatted = formatFirestoreTimestamp(eventData.date);
+
+          setEventData({
+            ...eventData,
+            date: formatted.date,
+            time: formatted.time,
+          })
+
         } else {
           alert("Event not found!");
           router.push("/my_events");
@@ -38,6 +47,7 @@ const EditEventPage = () => {
       } finally {
         setLoading(false);
       }
+      
     };
     
 
@@ -53,8 +63,6 @@ const EditEventPage = () => {
   const [location, setLocation] = useState("");
   const [customLocation, setCustomLocation] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
-
-
   const [showPopup, setShowPopup] = useState(false);
   const [users, setUsers] = useState<CustomUser[]>([]);
   const [errors, setErrors] = useState<FormErrors>({
@@ -107,20 +115,88 @@ const EditEventPage = () => {
     };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setEventData((prev) => prev && { ...prev, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+  
+    setEventData((prev) => prev && { ...prev, [name]: value });
+  
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
   };
+  
 
   const handleUpdate = async () => {
     if (!eventData) return;
-  
-    const timestamp = convertFirestoreTimestamp(date, time);
-  
-    if (timestamp < new Date()) {
-      errors.date = "Date and time must be in the future";
-      errors.time = "Date and time must be in the future";
+
+    const newErrors: FormErrors = {
+      title: "",
+      description: "",
+      type: "",
+      customType: "",
+      date: "",
+      location: "",
+      customLocation: "",
+      time: "",
+    };
+
+    if (!title.trim()) {
+      newErrors.title = "Title is required";
     }
 
-    try {
+    if (!description.trim()) {
+      newErrors.description = "Description is required";
+    }
+
+    if (!type) {
+      newErrors.type = "Event type is required";
+    } else if (type === "Other" && !customType.trim()) {
+      newErrors.customType = "Custom event type is required";
+    }
+
+    if (!date) {
+      newErrors.date = "Date is required";
+    }
+
+    if (!time) {
+      newErrors.time = "Time is required";
+    }
+
+
+    if (!location) {
+      newErrors.location = "Location is required";
+    } else if (location === "Other" && !customLocation.trim()) {
+      newErrors.customLocation = "Custom location is required";
+    }
+
+    if (Object.values(newErrors).some((errMsg) => errMsg)) return;
+  
+    const timestamp = convertFirestoreTimestamp(date, time);
+    if (timestamp < new Date()) {
+      setErrors((prev) => ({
+        ...prev,
+        date: "Date and time must be in the future",
+        time: "Date and time must be in the future",
+      }));
+      return;
+    }
+
+    const finalType = type === "Other" ? customType : type;
+    const finalLocation = location === "Other" ? customLocation : location;
+
+    const response = await editEvent(
+      timestamp,
+      description,
+      finalLocation,
+      title,
+      finalType
+    );
+
+    if (!response.success) {
+      throw new Error("Failed to update event.");
+    }
+    
+    if (response.success) {
       const eventRef = doc(db, "events", eventid as string);
       await updateDoc(eventRef, { 
         ...eventData, 
@@ -128,10 +204,9 @@ const EditEventPage = () => {
         time: timestamp,  
       });
       alert("Event updated successfully!");
-      router.push("/my_events");
-    } catch (error) {
-      console.error("Error updating event:", error);
-      alert("Failed to update event");
+      router.push(`./event/${eventid}`);
+    } else {
+      alert("Failed to create event");
     }
   };
 

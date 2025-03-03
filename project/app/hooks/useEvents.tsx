@@ -474,21 +474,39 @@ const useEvents = () => {
 
 
   // Method to edit an event by its ID.
-  const editEvent = async (eventId: string, updatedEventData: Partial<Event>) => {
+  const editEvent = async (
+      date: Date,
+      description: string,
+      location: string,
+      title: string,
+      type: string
+    ) => {
+   
     setEventLoading(true);
+    if (!user || !user.uid) {
+      return { success: false, message: "User is not logged in" };
+    }
     try {
-      if (!eventId || !updatedEventData) {
-        return { success: false, message: "Invalid event data provided" };
+      const userDocRef = doc(db, "users", user.uid);
+      const userDocSnap = await getDoc(userDocRef);
+
+      if (!userDocSnap.exists()) {
+        return { success: false, message: "User does not exist" };
       }
-  
-      const eventRef = doc(db, "events", eventId);
-      const eventSnap = await getDoc(eventRef);
-  
-      if (!eventSnap.exists()) {
-        return { success: false, message: "Event not found" };
-      }
-  
-      await updateDoc(eventRef, updatedEventData);
+
+      const eventDocRef = await addDoc(collection(db, "events"), {
+        title,
+        type,
+        description,
+        date,
+        participants: [],
+        location,
+        owner: user.uid,
+      });
+
+      await updateDoc(userDocRef, {
+        arrangedEvents: arrayUnion(eventDocRef),
+      });
   
       return { success: true, message: "Event updated successfully" };
     } catch (error) {
