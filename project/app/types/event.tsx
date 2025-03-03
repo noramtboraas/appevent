@@ -10,4 +10,6 @@ export interface Event {
   ownerName: string;
   ownerEmail: string;
   participants: Array<string>;
+  isExclusive?: boolean;
+  invitedUsers?: Array<string>;
 }
