@@ -16,7 +16,6 @@ import { db } from "../config/firebase";
 import { formatFirestoreTimestamp } from "../utilities/timeUtilities";
 import useAuth from "./useAuth";
 import { Event } from "../types/event";
-
 /**
  * Custom hook to manage events.
  * @returns An object with all the event management methods and state variables.
@@ -28,9 +27,7 @@ const useEvents = () => {
   const [arrangedEvents, setArrangedEvents] = useState<Event[]>([]);
   const [eventLoading, setEventLoading] = useState(true);
   const [event, setEvent] = useState<Event | null>(null);
-
   const { user } = useAuth();
-
   /**
    * Fetches all events from the Firestore database and updates the state.
    */
@@ -91,20 +88,17 @@ const useEvents = () => {
   
     return () => unsubscribe();
   }, []);
-
   /**
    * Fetches all events that the current user has registered for and updates the state.
    */
   useEffect(() => {
     if (!user || !user.uid) return;
-
     const unsubscribe = onSnapshot(
       doc(db, "users", user.uid),
       async (userDoc) => {
         setEventLoading(true);
         const userData = userDoc.data();
         const registeredEventIds = userData?.registeredEvents || [];
-
         const events = await Promise.all(
           registeredEventIds.map(
             async (eventRef: DocumentReference<any, any>) => {
@@ -121,11 +115,9 @@ const useEvents = () => {
                   isExclusive = false,
                   invitedUsers = [],
                 } = eventData;
-
                 const { date: eventDate, time: eventTime } = date
                   ? formatFirestoreTimestamp(date)
                   : { date: "Unknown", time: "Unknown" };
-
                 const ownerRef = doc(db, "users", owner);
                 const ownerSnap = await getDoc(ownerRef);
                 const ownerName = ownerSnap.exists()
@@ -134,7 +126,6 @@ const useEvents = () => {
                 const ownerEmail = ownerSnap.exists()
                   ? ownerSnap.data().email
                   : "Unknown";
-
                 return {
                   id: eventDoc.id,
                   title,
@@ -155,29 +146,24 @@ const useEvents = () => {
             }
           )
         );
-
         const filteredEvents = events.filter((event) => event !== null);
         setRegisteredEvents(filteredEvents);
         setEventLoading(false);
       }
     );
-
     return () => unsubscribe();
   }, [user, db]);
-
   /**
    * Fetches all events that the current user has created and updates the state.
    */
   useEffect(() => {
     if (!user || !user.uid) return;
-
     const unsubscribe = onSnapshot(
       doc(db, "users", user.uid),
       async (userDoc) => {
         setEventLoading(true);
         const userData = userDoc.data();
         const arrangedEventsIds = userData?.arrangedEvents || [];
-
         const events = await Promise.all(
           arrangedEventsIds.map(
             async (eventRef: DocumentReference<any, any>) => {
@@ -194,11 +180,9 @@ const useEvents = () => {
                   isExclusive = false,
                   invitedUsers = [],
                 } = eventData;
-
                 const { date: eventDate, time: eventTime } = date
                   ? formatFirestoreTimestamp(date)
                   : { date: "Unknown", time: "Unknown" };
-
                 const ownerRef = doc(db, "users", owner);
                 const ownerSnap = await getDoc(ownerRef);
                 const ownerName = ownerSnap.exists()
@@ -207,7 +191,6 @@ const useEvents = () => {
                 const ownerEmail = ownerSnap.exists()
                   ? ownerSnap.data().email
                   : "Unknown";
-
                 return {
                   id: eventDoc.id,
                   title,
@@ -228,16 +211,13 @@ const useEvents = () => {
             }
           )
         );
-
         const filteredEvents = events.filter((event) => event !== null);
         setArrangedEvents(filteredEvents);
         setEventLoading(false);
       }
     );
-
     return () => unsubscribe();
   }, [user, db]);
-
   /**
    * Method to register for an event.
    * @param eventId  The ID of the event to register for.
@@ -248,30 +228,23 @@ const useEvents = () => {
     if (!user || !user.uid) {
       return { success: false, message: "User is not logged in" };
     }
-
     try {
       const eventDocRef = doc(db, "events", eventId);
       const eventDocSnap = await getDoc(eventDocRef);
-
       const userDocRef = doc(db, "users", user.uid);
       const userDocSnap = await getDoc(userDocRef);
-
       if (!eventDocSnap.exists()) {
         return { success: false, message: "Event does not exist" };
       }
-
       if (!userDocSnap.exists()) {
         return { success: false, message: "User does not exist" };
       }
-
       const userData = userDocSnap.data();
       const registeredEventIds = userData?.registeredEvents || [];
       const isRegistered = registeredEventIds.some(
         (eventRef: { id: string }) => eventRef.id === eventId
       );
-
      
-
       if (isRegistered) {
         return {
           success: false,
@@ -290,15 +263,12 @@ const useEvents = () => {
       }
 
 
-
       await updateDoc(userDocRef, {
         registeredEvents: arrayUnion(eventDocRef),
       });
-
       await updateDoc(eventDocRef, {
         participants: arrayUnion(userDocRef),
       });
-
       return { success: true, message: "Successfully registered" };
     } catch (error: any) {
       return { success: false, message: error.message };
@@ -306,7 +276,6 @@ const useEvents = () => {
       setEventLoading(false);
     }
   };
-
   /**
    * Method to unregister from an event.
    * @param eventId The ID of the event to unregister from.
@@ -317,43 +286,34 @@ const useEvents = () => {
     if (!user || !user.uid) {
       return { success: false, message: "User is not logged in" };
     }
-
     try {
       const eventDocRef = doc(db, "events", eventId);
       const eventDocSnap = await getDoc(eventDocRef);
-
       const userDocRef = doc(db, "users", user.uid);
       const userDocSnap = await getDoc(userDocRef);
-
       if (!eventDocSnap.exists()) {
         return { success: false, message: "Event does not exist" };
       }
-
       if (!userDocSnap.exists()) {
         return { success: false, message: "User does not exist" };
       }
-
       const userData = userDocSnap.data();
       const registeredEventIds = userData?.registeredEvents || [];
       const isRegistered = registeredEventIds.some(
         (eventRef: { id: string }) => eventRef.id === eventId
       );
-
       if (!isRegistered) {
         return {
           success: false,
           message: "User is not registered for this event",
         };
       }
-
       await updateDoc(userDocRef, {
         registeredEvents: arrayRemove(eventDocRef),
       });
-
       await updateDoc(eventDocRef, {
         participants: arrayRemove(userDocRef),
       });
-
       return { success: true, message: "Successfully unregistered" };
     } catch (error: any) {
       return { success: false, message: error.message };
@@ -361,7 +321,6 @@ const useEvents = () => {
       setEventLoading(false);
     }
   };
-
 
   /**
    * Method to create an event.
@@ -409,18 +368,28 @@ const useEvents = () => {
         invitedUsers,
       });
   
+      const eventId = eventDocRef.id;
       await updateDoc(userDocRef, {
         arrangedEvents: arrayUnion(eventDocRef),
       });
+      if (isExclusive) {
+        await Promise.all(
+          invitedUsers.map(async (invitedUserId) => {
+            const invitedUserRef = doc(db, "users", invitedUserId);
+            await updateDoc(invitedUserRef, {
+              invitedEvents: arrayUnion(doc(db, "events", eventId)),
+            });
+          })
+        );
+      }
   
-      return { success: true, message: "Successfully created event" };
+      return { success: true, id: eventId, message: "Successfully created event" };
     } catch (error: any) {
       return { success: false, message: error.message };
     } finally {
       setEventLoading(false);
     }
   };
-
   /** 
  * Method for updating (editing) an event in Firestore.
  * Ensures the user is authenticated and is the owner of the event before updating.
@@ -434,31 +403,25 @@ const updateEvent = async (
   updatedData: Partial<Event> // Only the fields that should be updated
 ) => {
   setEventLoading(true);
-
   // Ensure the user is logged in before proceeding
   if (!user || !user.uid) {
     return { success: false, message: "User is not logged in" };
   }
-
   try {
     const eventRef = doc(db, "events", eventId);
     const eventSnap = await getDoc(eventRef);
-
     // Check if the event exists in Firestore
     if (!eventSnap.exists()) {
       return { success: false, message: "Event does not exist" };
     }
-
     const eventData = eventSnap.data();
     
     // Verify that the logged-in user is the owner of the event
     if (eventData.owner !== user.uid) {
       return { success: false, message: "You are not the owner of this event" };
     }
-
     // Update the event with the provided data
     await updateDoc(eventRef, updatedData);
-
     return { success: true, message: "Event updated successfully" };
   } catch (error: any) {
     // Return an error message if something goes wrong
@@ -468,9 +431,6 @@ const updateEvent = async (
     setEventLoading(false);
   }
 };
-
-  
-
   /**
    * Method to fetch an event by its ID.
    * @param eventId The ID of the event to fetch.
@@ -529,7 +489,6 @@ const updateEvent = async (
       setEventLoading(false);
     }
   };
-
   /**
    * Method to delete an event by its ID.
    * @param eventId The ID of the event to delete.
@@ -539,14 +498,12 @@ const updateEvent = async (
     setEventLoading(true);
     try {
       if (!eventId) return { success: false, message: "No event ID provided" };
-
       const eventRef = doc(db, "events", eventId);
       const eventSnap = await getDoc(eventRef);
       if (!eventSnap.exists()) {
         return { success: false, message: "Event not found" };
       }
       await deleteDoc(eventRef);
-
       return { success: true, message: "Event deleted successfully" };
     } catch (error) {
       return { success: false, message: "Failed to delete event" };
@@ -554,7 +511,6 @@ const updateEvent = async (
       setEventLoading(false);
     }
   };
-
   return {
     allEvents,
     registeredEvents,
@@ -569,5 +525,4 @@ const updateEvent = async (
     updateEvent,
   };
 };
-
 export default useEvents;
