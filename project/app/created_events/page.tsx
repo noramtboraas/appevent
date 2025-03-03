@@ -18,7 +18,7 @@ import { FaSpinner } from "react-icons/fa";
  *
  * @returns {JSX.Element} The event list page component.
  */
-const MyEvents = () => {
+const CreatedEvents = () => {
   const { arrangedEvents, eventLoading } = useEvents();
   const { user, userLoading } = useAuth();
   const router = useRouter();
@@ -46,7 +46,7 @@ const MyEvents = () => {
         </div>
       ) : (
         <div>
-          <Heading text="My events" />
+          <Heading text="My created events" />
           <EventList events={arrangedEvents} onEventClick={handleEventClick} />
         </div>
       )}
@@ -54,4 +54,4 @@ const MyEvents = () => {
   );
 };
 
-export default MyEvents;
+export default CreatedEvents;
