@@ -67,13 +67,14 @@ const EditEventPage: React.FC = () => {
   const [users, setUsers] = useState<CustomUser[]>([]);
   const [errors, setErrors] = useState<FormErrors>({
     title: "",
-    description: "",
-    type: "",
-    customType: "",
-    date: "",
-    time: "",
-    location: "",
-    customLocation: "",
+      description: "",
+      type: "",
+      customType: "",
+      date: "",
+      location: "",
+      customLocation: "",
+      time: "",
+      invitedUsers: "",
   });
 
   // Predefined options for event type and location
@@ -138,6 +139,7 @@ const EditEventPage: React.FC = () => {
       location: "",
       customLocation: "",
       time: "",
+      invitedUsers: "",
     };
 
     if (!title.trim()) {

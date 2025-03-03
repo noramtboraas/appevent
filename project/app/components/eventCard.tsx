@@ -27,7 +27,7 @@ type EventProps = {
  */
 const EventCard = ({ event }: EventProps) => {
   // Register and unregister event functions
-  const { register, unregister, deleteEvent, editEvent} = useEvents();
+  const { register, unregister, deleteEvent} = useEvents();
   const { user } = useAuth();
   const router = useRouter();
 

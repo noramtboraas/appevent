@@ -611,7 +611,7 @@ const updateEvent = async (
     createEvent,
     fetchEvent,
     deleteEvent,
-    updateEvent,
+    editEvent,
   };
 };
 
