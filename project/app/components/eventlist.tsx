@@ -20,11 +20,9 @@ type EventListProps = {
 const EventList: React.FC<EventListProps> = ({
   events,
   onEventClick,
-  showInvite,
+  showInvite = false,
 }) => {
   const { user } = useAuth();
-
-  console.log(user?.uid);
 
   const [selectedLocations, setSelectedLocations] = React.useState<Set<string>>(
     new Set()
@@ -125,24 +123,26 @@ const EventList: React.FC<EventListProps> = ({
 
               {/* Join/Decline Icons (Bottom Right) */}
               {/* UPDATE WHEN ADDING DECLINE/INVITE FUNCTIONALITY */}
-              <div className="absolute bottom-3 right-3 flex items-center gap-4">
-                <FaCheckCircle
-                  className={`text-5xl cursor-pointer transition-all transform ${
-                    isInvited && !isParticipant
-                      ? "text-green-500 hover:opacity-50"
-                      : "text-gray-400 hover:opacity-50"
-                  }`}
-                  title="Join"
-                />
-                <FaTimesCircle
-                  className={`text-5xl cursor-pointer transition-all transform ${
-                    isParticipant
-                      ? "text-red-500 hover:opacity-50"
-                      : "text-gray-400 hover:opacity-50"
-                  }`}
-                  title="Decline"
-                />
-              </div>
+              {showInvite && (
+                <div className="absolute bottom-3 right-3 flex items-center gap-4">
+                  <FaCheckCircle
+                    className={`text-5xl cursor-pointer transition-all transform ${
+                      isInvited && !isParticipant
+                        ? "text-green-500 hover:opacity-50"
+                        : "text-gray-400 hover:opacity-50"
+                    }`}
+                    title="Join"
+                  />
+                  <FaTimesCircle
+                    className={`text-5xl cursor-pointer transition-all transform ${
+                      isParticipant
+                        ? "text-red-500 hover:opacity-50"
+                        : "text-gray-400 hover:opacity-50"
+                    }`}
+                    title="Decline"
+                  />
+                </div>
+              )}
             </li>
           );
         })}
