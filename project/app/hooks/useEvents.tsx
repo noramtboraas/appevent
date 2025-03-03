@@ -31,64 +31,75 @@ const useEvents = () => {
 
   const { user } = useAuth();
 
-  /**
+/**
    * Fetches all events from the Firestore database and updates the state.
    */
-  useEffect(() => {
-    const unsubscribe = onSnapshot(
-      collection(db, "events"),
-      async (snapshot) => {
-        setEventLoading(true);
-        const events = await Promise.all(
-          snapshot.docs.map(async (document) => {
-            const eventData = document.data();
+useEffect(() => {
+  const unsubscribe = onSnapshot(
+    collection(db, "events"),
+    async (snapshot) => {
+      setEventLoading(true);
+      const events = await Promise.all(
+        snapshot.docs.map(async (document) => {
+          const eventData = document.data();
 
-            const {
-              title = "Unknown",
-              type = "Unknown",
-              description = "No description",
-              location = "Unknown",
-              owner = "Unknown",
-            } = eventData;
+          const {
+            title = "Unknown",
+            type = "Unknown",
+            description = "No description",
+            location = "Unknown",
+            owner = "Unknown",
+            isExclusive = false,  // Assuming isExclusive field is present
+            invitedUsers = [],    // Assuming invitedUsers field is present
+          } = eventData;
 
-            const timestamp = eventData.date;
-            const { date, time } = timestamp
-              ? formatFirestoreTimestamp(timestamp)
-              : { date: "Unknown", time: "Unknown" };
+          const timestamp = eventData.date;
+          const { date, time } = timestamp
+            ? formatFirestoreTimestamp(timestamp)
+            : { date: "Unknown", time: "Unknown" };
 
-            const ownerRef = doc(db, "users", owner);
-            const ownerSnap = await getDoc(ownerRef);
-            const ownerName = ownerSnap.exists()
-              ? ownerSnap.data().name
-              : "Unknown";
-            const ownerEmail = ownerSnap.exists()
-              ? ownerSnap.data().email
-              : "Unknown";
+          const ownerRef = doc(db, "users", owner);
+          const ownerSnap = await getDoc(ownerRef);
+          const ownerName = ownerSnap.exists()
+            ? ownerSnap.data().name
+            : "Unknown";
+          const ownerEmail = ownerSnap.exists()
+            ? ownerSnap.data().email
+            : "Unknown";
 
-            return {
-              id: document.id,
-              title,
-              type,
-              description,
-              location,
-              owner,
-              date,
-              time,
-              ownerName,
-              ownerEmail,
-              participants: eventData.participants || [],
-            };
-          })
-        );
+          return {
+            id: document.id,
+            title,
+            type,
+            description,
+            location,
+            owner,
+            date,
+            time,
+            ownerName,
+            ownerEmail,
+            participants: eventData.participants || [],
+            isExclusive,
+            invitedUsers,
+          };
+        })
+      );
 
-        const filteredEvents = events.filter((event) => event !== null);
-        setAllEvents(filteredEvents);
-        setEventLoading(false);
-      }
-    );
+      // Filter events based on exclusivity and user.id in invitedUsers, also check if event is not null
+      const filteredEvents = events.filter((event) => {
+        if (event === null) return false;
+        if (event.owner.uid == user?.uid){return true} //checks if the user are the owner (then it should be visible)
+        if (event.isExclusive == false) return true; // Include events that are not exclusive
+        return event.invitedUsers?.includes(user?.uid); // Include events where the user is invited (null safe check)
+      });
 
-    return () => unsubscribe();
-  }, []);
+      setAllEvents(filteredEvents);
+      setEventLoading(false);
+    }
+  );
+
+  return () => unsubscribe();
+}, []);
 
   /**
    * Fetches all events that the current user has registered for and updates the state.
