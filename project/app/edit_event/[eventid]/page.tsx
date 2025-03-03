@@ -13,23 +13,6 @@ import { FormErrors } from "../../types/formErrors";
 import { CustomUser } from "../../types/customUser";
 import InviteUserList from "../../components/inviteUserList";
 import { collection, getDocs } from "firebase/firestore";
-import { Timestamp } from "firebase/firestore";
-// import { format } from "date-fns";
-
-// // Function to convert Firestore Timestamp to input-friendly format
-// export const formatFirestoreTimestamp = (timestamp: Timestamp | string, type: "date" | "time" = "date") => {
-//   if (!timestamp) return "";
-//   const dateObj = timestamp instanceof Timestamp ? timestamp.toDate() : new Date(timestamp);
-//   return type === "date" ? format(dateObj, "yyyy-MM-dd") : format(dateObj, "HH:mm");
-// };
-
-// // Function to convert date & time strings into Firestore Timestamp
-// export const convertToFirestoreTimestamp = (date: string, time: string) => {
-//   return Timestamp.fromDate(new Date(`${date}T${time}`));
-// };
-
-
-
 
 const EditEventPage = () => {
   const router = useRouter();
@@ -56,20 +39,6 @@ const EditEventPage = () => {
         setLoading(false);
       }
     };
-
-    // if (eventSnap.exists()) {
-    //   const eventData = eventSnap.data() as Event;
-    //   setEventData(eventData);
-    //   setTitle(eventData.title || "");
-    //   setDescription(eventData.description || "");
-    //   setType(eventData.type || "");
-    //   setCustomType(eventData.customType || "");
-    //   setDate(formatFirestoreTimestamp(eventData.date, "date"));
-    //   setTime(formatFirestoreTimestamp(eventData.time, "time"));
-    //   setLocation(eventData.location || "");
-    //   setCustomLocation(eventData.customLocation || "");
-    //   setIsPrivate(eventData.isPrivate || false);
-    // }
     
 
     fetchEvent();
@@ -165,80 +134,6 @@ const EditEventPage = () => {
       alert("Failed to update event");
     }
   };
-  
-
-  // const handleUpdate = async () => {
-  //   if (!eventData) return;
-
-  //   try {
-  //     const eventRef = doc(db, "events", eventid as string);
-  //     await updateDoc(eventRef, { ...eventData });
-  //     alert("Event updated successfully!");
-  //     router.push("/my_events");
-  //   } catch (error) {
-  //     console.error("Error updating event:", error);
-  //     alert("Failed to update event");
-  //   }
-
-  //   const newErrors: FormErrors = {
-  //     title: "",
-  //     description: "",
-  //     type: "",
-  //     customType: "",
-  //     date: "",
-  //     location: "",
-  //     customLocation: "",
-  //     time: "",
-  //   };
-
-  //   if (!title.trim()) {
-  //     newErrors.title = "Title is required";
-  //   }
-
-  //   if (!description.trim()) {
-  //     newErrors.description = "Description is required";
-  //   }
-
-  //   if (!type) {
-  //     newErrors.type = "Event type is required";
-  //   } else if (type === "Other" && !customType.trim()) {
-  //     newErrors.customType = "Custom event type is required";
-  //   }
-
-  //   if (!date) {
-  //     newErrors.date = "Date is required";
-  //   }
-
-  //   if (!time) {
-  //     newErrors.time = "Time is required";
-  //   }
-
-
-  //   if (!location) {
-  //     newErrors.location = "Location is required";
-  //   } else if (location === "Other" && !customLocation.trim()) {
-  //     newErrors.customLocation = "Custom location is required";
-  //   }
-
-  //   setErrors(newErrors);
-
-  //   if (Object.values(newErrors).some((errMsg) => errMsg)) return;
-
-  //   const timestamp = convertFirestoreTimestamp(date, time);
-
-  //   if (timestamp < new Date()) {
-  //     newErrors.date = "Date and time must be in the future";
-  //     newErrors.time = "Date and time must be in the future";
-  //   }
-
-  //   setErrors(newErrors);
-
-  //   if (Object.values(newErrors).some((errMsg) => errMsg)) return;
-
-  //   const finalType = type === "Other" ? customType : type;
-  //   const finalLocation = location === "Other" ? customLocation : location;
-
-  // };
 
   return (
     <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 p-8">
