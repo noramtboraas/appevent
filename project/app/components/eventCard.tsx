@@ -13,6 +13,8 @@ import useEvents from "../hooks/useEvents";
 import { Event } from "../types/event";
 import { useRouter } from "next/navigation";
 import { MdDelete, MdEdit } from "react-icons/md";
+import EditEvent from "../edit_event/[eventid]/page";
+import { updateDoc } from "firebase/firestore";
 
 type EventProps = {
   event: Event;
@@ -25,7 +27,7 @@ type EventProps = {
  */
 const EventCard = ({ event }: EventProps) => {
   // Register and unregister event functions
-  const { register, unregister, deleteEvent } = useEvents();
+  const { register, unregister, deleteEvent, editEvent} = useEvents();
   const { user } = useAuth();
   const router = useRouter();
 
@@ -81,7 +83,7 @@ const EventCard = ({ event }: EventProps) => {
    * Function to handle editing an event
    */
   const handleEditEvent = () => {
-    // TODO
+      router.push(`/edit_event/${event.id}`);
   };
 
   return (
@@ -179,3 +181,7 @@ const EventCard = ({ event }: EventProps) => {
 };
 
 export default EventCard;
+
+
+
+

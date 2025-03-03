@@ -472,6 +472,33 @@ const useEvents = () => {
     }
   };
 
+
+  // Method to edit an event by its ID.
+  const editEvent = async (eventId: string, updatedEventData: Partial<Event>) => {
+    setEventLoading(true);
+    try {
+      if (!eventId || !updatedEventData) {
+        return { success: false, message: "Invalid event data provided" };
+      }
+  
+      const eventRef = doc(db, "events", eventId);
+      const eventSnap = await getDoc(eventRef);
+  
+      if (!eventSnap.exists()) {
+        return { success: false, message: "Event not found" };
+      }
+  
+      await updateDoc(eventRef, updatedEventData);
+  
+      return { success: true, message: "Event updated successfully" };
+    } catch (error) {
+      return { success: false, message: "Failed to update event" };
+    } finally {
+      setEventLoading(false);
+    }
+  };
+  
+
   return {
     allEvents,
     registeredEvents,
@@ -483,6 +510,7 @@ const useEvents = () => {
     createEvent,
     fetchEvent,
     deleteEvent,
+    editEvent,
   };
 };
 
