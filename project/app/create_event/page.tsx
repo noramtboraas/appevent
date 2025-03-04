@@ -37,9 +37,11 @@ const CreateEvent: React.FC = () => {
   const [location, setLocation] = useState("");
   const [customLocation, setCustomLocation] = useState("");
   const [success, setSuccess] = useState("");
-  const [isPrivate, setIsPrivate] = useState(false);
+  const [isExclusive, setIsExclusive] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
   const [users, setUsers] = useState<CustomUser[]>([]);
+  const [invitedUsers, setInvitedUsers] = useState<CustomUser[]>([]);
+
   const [errors, setErrors] = useState<FormErrors>({
     title: "",
     description: "",
@@ -49,6 +51,7 @@ const CreateEvent: React.FC = () => {
     time: "",
     location: "",
     customLocation: "",
+    invitedUsers: "",
   });
 
   // Predefined options for event type and location
@@ -106,7 +109,13 @@ const CreateEvent: React.FC = () => {
       location: "",
       customLocation: "",
       time: "",
+      invitedUsers: "",
     };
+
+    if (isExclusive && invitedUsers.length === 0) {
+      newErrors.invitedUsers = "At least one user must be invited for exclusive events";
+      setErrors(newErrors);
+    }
 
     if (!title.trim()) {
       newErrors.title = "Title is required";
@@ -160,7 +169,9 @@ const CreateEvent: React.FC = () => {
       description,
       finalLocation,
       title,
-      finalType
+      finalType,
+      isExclusive,
+      invitedUsers.map(user => user.uid),
     );
 
     if (response.success) {
@@ -182,6 +193,7 @@ const CreateEvent: React.FC = () => {
         location: "",
         customLocation: "",
         time: "",
+        invitedUsers: "",
       });
     } else {
       alert("Failed to create event");
@@ -367,8 +379,8 @@ const CreateEvent: React.FC = () => {
               <input
                 type="checkbox"
                 style={{ transform: "scale(1.3)", margin: "10px" }}
-                checked={isPrivate}
-                onChange={(e) => setIsPrivate(e.target.checked)}
+                checked={isExclusive}
+                onChange={(e) => setIsExclusive(e.target.checked)}
                 className="mr-2"
               />
               Private Event
@@ -376,10 +388,11 @@ const CreateEvent: React.FC = () => {
         </div>
 
         {/* Invite friends button */}
-        {isPrivate && (
+        {isExclusive && (
+        <>
           <button 
             type="button" 
-            className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-4"
+            className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
             onClick={() => {
               fetchUsers();
               setShowPopup(true);
@@ -387,7 +400,11 @@ const CreateEvent: React.FC = () => {
           >
             Invite friends
           </button>
-        )}
+          {errors.invitedUsers && (
+            <p className="text-red-500 text-sm mt-1">{errors.invitedUsers}</p>
+          )}
+        </>
+      )}
         
         {/* Date input */}
         <div className="mb-4 relative">

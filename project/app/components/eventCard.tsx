@@ -13,6 +13,8 @@ import useEvents from "../hooks/useEvents";
 import { Event } from "../types/event";
 import { useRouter } from "next/navigation";
 import { MdDelete, MdEdit } from "react-icons/md";
+import { IoMdGlobe, IoMdLock } from "react-icons/io";
+import { useState } from "react";
 
 type EventProps = {
   event: Event;
@@ -25,7 +27,7 @@ type EventProps = {
  */
 const EventCard = ({ event }: EventProps) => {
   // Register and unregister event functions
-  const { register, unregister, deleteEvent } = useEvents();
+  const { register, unregister, deleteEvent} = useEvents();
   const { user } = useAuth();
   const router = useRouter();
 
@@ -81,13 +83,18 @@ const EventCard = ({ event }: EventProps) => {
    * Function to handle editing an event
    */
   const handleEditEvent = () => {
-    // TODO
+      router.push(`/edit_event/${event.id}`);
   };
 
   return (
     <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-lg p-8 space-y-4">
+      <div className="flex justify-between items-center">
       <h2 className="text-3xl font-bold text-blue-600">{event.title}</h2>
-
+      {event.isExclusive ? (
+        <IoMdLock className="mr-2 w-6 h-6 text-gray-500"/> ) : (
+        <IoMdGlobe className="mr-2 w-6 h-6 text-gray-500"/>
+      )} 
+      </div>
       {/* Event date */}
       <p className="text-gray-600 text-xl flex items-center">
         <MdCalendarToday className="mr-2 text-lg" />
@@ -179,3 +186,7 @@ const EventCard = ({ event }: EventProps) => {
 };
 
 export default EventCard;
+
+
+
+
