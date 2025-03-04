@@ -87,11 +87,16 @@ useEffect(() => {
 
       // Filter events based on exclusivity and user.id in invitedUsers, also check if event is not null
       const filteredEvents = events.filter((event) => {
-        if (event === null) return false;
-        if (event.owner.uid == user?.uid){return true} //checks if the user are the owner (then it should be visible)
-        if (event.isExclusive == false) return true; // Include events that are not exclusive
-        return event.invitedUsers?.includes(user?.uid); // Include events where the user is invited (null safe check)
-      });
+        
+        // Check if user is the owner
+        if (event.owner === user?.uid) return false;
+    
+        // Include non-exclusive events
+        if (!event.isExclusive) return true;
+    
+        // Include events where the user is invited
+        return event.invitedUsers?.includes(user?.uid);
+    });
 
       setAllEvents(filteredEvents);
       setEventLoading(false);
@@ -99,7 +104,7 @@ useEffect(() => {
   );
 
   return () => unsubscribe();
-}, []);
+}, [user]);
 
   /**
    * Fetches all events that the current user has registered for and updates the state.
