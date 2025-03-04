@@ -7,12 +7,14 @@ import { Event } from "../../types/event";
 import Header from "../../components/header";
 import useEvents from "../../hooks/useEvents";
 import { AlertTriangle } from "lucide-react";
-import { convertFirestoreTimestamp, formatFirestoreTimestamp} from "../../utilities/timeUtilities";
+import {
+  convertFirestoreTimestamp,
+  formatFirestoreTimestamp,
+} from "../../utilities/timeUtilities";
 import { FormErrors } from "../../types/formErrors";
 import { CustomUser } from "../../types/customUser";
 import InviteUserList from "../../components/inviteUserList";
 import { collection, getDocs } from "firebase/firestore";
-
 
 const EditEventPage: React.FC = () => {
   const router = useRouter();
@@ -23,22 +25,22 @@ const EditEventPage: React.FC = () => {
 
   useEffect(() => {
     if (!eventid) return;
-  
+
     const fetchEvent = async () => {
       try {
         const eventRef = doc(db, "events", eventid as string);
         const eventSnap = await getDoc(eventRef);
-        
+
         if (eventSnap.exists()) {
           const eventData = eventSnap.data() as Event;
           const formatted = formatFirestoreTimestamp(eventData.date);
-  
+
           setEventData({
             ...eventData,
             date: formatted.date,
             time: formatted.time,
           });
-  
+
           // Set state variables when eventData is fetched
           setTitle(eventData.title || "");
           setDescription(eventData.description || "");
@@ -57,10 +59,9 @@ const EditEventPage: React.FC = () => {
         setLoading(false);
       }
     };
-  
+
     fetchEvent();
   }, [eventid]); // Runs when eventid changes
-  
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -68,6 +69,7 @@ const EditEventPage: React.FC = () => {
   const [customType, setCustomType] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
+  const [success, setSuccess] = useState("");
   const [location, setLocation] = useState("");
   const [customLocation, setCustomLocation] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
@@ -75,18 +77,15 @@ const EditEventPage: React.FC = () => {
   const [users, setUsers] = useState<CustomUser[]>([]);
   const [errors, setErrors] = useState<FormErrors>({
     title: "",
-      description: "",
-      type: "",
-      customType: "",
-      date: "",
-      location: "",
-      customLocation: "",
-      time: "",
-      invitedUsers: "",
+    description: "",
+    type: "",
+    customType: "",
+    date: "",
+    location: "",
+    customLocation: "",
+    time: "",
+    invitedUsers: "",
   });
-
-  
-  
 
   // Predefined options for event type and location
   const eventTypeOptions = [
@@ -107,25 +106,24 @@ const EditEventPage: React.FC = () => {
     "Other",
   ];
 
-   const fetchUsers = async () => {
-      try {
-        const usersCollection = collection(db, "users");
-        const snapshot = await getDocs(usersCollection);
-        
-        const userList: CustomUser[] = snapshot.docs.map((doc) => {
-          const data = doc.data();
-          return {
-            uid: doc.id,
-            name: data.name ?? "Unknown",
-          } as CustomUser;
-        });
-  
-        setUsers(userList);
-      } catch (error) {
-        console.error("Error fetching users:", error);
-      }
-    };
-  
+  const fetchUsers = async () => {
+    try {
+      const usersCollection = collection(db, "users");
+      const snapshot = await getDocs(usersCollection);
+
+      const userList: CustomUser[] = snapshot.docs.map((doc) => {
+        const data = doc.data();
+        return {
+          uid: doc.id,
+          name: data.name ?? "Unknown",
+        } as CustomUser;
+      });
+
+      setUsers(userList);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+    }
+  };
 
   const handleUpdate = async () => {
     if (!eventData) return;
@@ -164,7 +162,6 @@ const EditEventPage: React.FC = () => {
       newErrors.time = "Time is required";
     }
 
-
     if (!location) {
       newErrors.location = "Location is required";
     } else if (location === "Other" && !customLocation.trim()) {
@@ -172,7 +169,7 @@ const EditEventPage: React.FC = () => {
     }
 
     if (Object.values(newErrors).some((errMsg) => errMsg)) return;
-  
+
     const timestamp = convertFirestoreTimestamp(date, time);
     if (timestamp < new Date()) {
       setErrors((prev) => ({
@@ -196,8 +193,7 @@ const EditEventPage: React.FC = () => {
     });
 
     if (response.success) {
-      alert("Event updated successfully!");
-      router.push(`/event/${eventid}`);
+      setSuccess("Event updated successfully!");
     } else {
       alert("Failed to update event: " + response.message);
     }
@@ -205,122 +201,129 @@ const EditEventPage: React.FC = () => {
 
   return (
     <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 p-8">
-       <Header />
-       <div className="w-full max-w-3xl p-8 bg-white shadow-2xl rounded-3xl mt-11">
-         <h1 className="text-4xl font-semibold text-blue-600 mb-6 text-center">Edit Event</h1>
+      <Header />
+      <div className="w-full max-w-3xl p-8 bg-white shadow-2xl rounded-3xl mt-11">
 
-          {/* Title input */}
-          <div>
-            <label className="block text-gray-700">Title</label>
-            <div className="relative">
-              <input
-                type="text"
-                name="title"
-                value={title}
-                onChange= {(e) => setTitle(e.target.value)}
-                onBlur={() => {
-                  if (!title.trim()) {
-                    setErrors((prev) => ({
-                      ...prev,
-                      title: "Title is required",
-                    }));
-                  }
-                }}
-                onFocus={() => setErrors((prev) => ({ ...prev, title: "" }))}
-                placeholder="Enter event title"
-                className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
-                  errors.title
-                    ? "border-red-300 focus:ring-red-500"
-                    : "border-gray-300 focus:ring-blue-500"
-                }`}
-              />
-              {errors.title && (
+        <h1 className="text-4xl font-semibold text-blue-600 mb-6 text-center">
+          Edit Event
+        </h1>
+
+        {/* Title input */}
+        <div className="mb-4 relative">
+          <label className="block text-gray-700">Title</label>
+          <div className="relative">
+            <input
+              type="text"
+              name="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              onBlur={() => {
+                if (!title.trim()) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    title: "Title is required",
+                  }));
+                }
+              }}
+              onFocus={() => setErrors((prev) => ({ ...prev, title: "" }))}
+              placeholder="Enter event title"
+              className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
+                errors.title
+                  ? "border-red-300 focus:ring-red-500"
+                  : "border-gray-300 focus:ring-blue-500"
+              }`}
+            />
+            {errors.title && (
               <AlertTriangle
                 className="absolute inset-y-0 right-5 my-auto text-red-500"
                 size={20}
               />
-              )}
-            </div>
-            {errors.title && (
-            <p className="text-red-500 text-sm mt-1">{errors.title}</p>
             )}
           </div>
-         
+          {errors.title && (
+            <p className="text-red-500 text-sm mt-1">{errors.title}</p>
+          )}
+        </div>
 
-           {/* Description input */}
-           <div>
-              <label className="block text-gray-700">Description</label>
-              <div className="relative">
-                <textarea
-                  name="description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  onBlur={() => {
-                    if (!description.trim()) {
-                      setErrors((prev) => ({
-                        ...prev,
-                        description: "Description is required",
-                      }));
-                    }
-                  }}
-                  onFocus={() =>
-                    setErrors((prev) => ({ ...prev, description: "" }))
-                  }
-                  placeholder="Enter event description"
-                  rows={4}
-                  className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
-                    errors.description
-                      ? "border-red-300 focus:ring-red-500"
-                      : "border-gray-300 focus:ring-blue-500"
-                  }`}
-                />
-                {errors.description && (
-                  <AlertTriangle
-                    className="absolute bottom-3 right-3 text-red-500"
-                    size={20}
-                  />
-                )}
-              </div>
-              {errors.description && (
-                <p className="text-red-500 text-sm mt-1">{errors.description}</p>
-              )}
-           </div>
+        {/* Description input */}
+        <div className="mb-4 relative">
+          <label className="block text-gray-700">Description</label>
+          <div className="relative">
+            <textarea
+              name="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              onBlur={() => {
+                if (!description.trim()) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    description: "Description is required",
+                  }));
+                }
+              }}
+              onFocus={() =>
+                setErrors((prev) => ({ ...prev, description: "" }))
+              }
+              placeholder="Enter event description"
+              rows={4}
+              className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
+                errors.description
+                  ? "border-red-300 focus:ring-red-500"
+                  : "border-gray-300 focus:ring-blue-500"
+              }`}
+            />
+            {errors.description && (
+              <AlertTriangle
+                className="absolute bottom-3 right-3 text-red-500"
+                size={20}
+              />
+            )}
+          </div>
+          {errors.description && (
+            <p className="text-red-500 text-sm mt-1">{errors.description}</p>
+          )}
+        </div>
 
-          {/* Type input */}
-          <div className="mb-4 relative">
-            <label className="block text-gray-700">Event Type</label>
-            <div className="relative">
-              <select
-                value={type}
-                onChange={(e) => setType(e.target.value)}
-                onBlur={() => {
-                  if (!type) {
-                    setErrors((prev) => ({
-                      ...prev,
-                      type: "Event type is required",
-                    }));
-                  } else if (type === "Other" && !customType.trim()) {
-                    setErrors((prev) => ({
-                      ...prev,
-                      customType: "Custom event type is required",
-                    }));
-                  }
-                }}
-              >
-                <option value="" disabled>
+        {/* Type input */}
+        <div className="mb-4 relative">
+          <label className="block text-gray-700">Event Type</label>
+          <div className="block text-gray-700">
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+              className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
+                errors.type
+                  ? "border-red-300 focus:ring-red-500"
+                  : "border-gray-300 focus:ring-blue-500"
+              }`}
+              onBlur={() => {
+                if (!type) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    type: "Event type is required",
+                  }));
+                } else if (type === "Other" && !customType.trim()) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    customType: "Custom event type is required",
+                  }));
+                }
+              }}
+            >
+              <option value="" disabled>
                 Select Event Type
-                </option>
-                {eventTypeOptions.map((opt) => (
+              </option>
+              {eventTypeOptions.map((opt) => (
                 <option key={opt} value={opt}>
                   {opt}
                 </option>
-                ))}
-              </select>
-            </div>
+              ))}
+            </select>
           </div>
+        </div>
 
-          {/* Custom type */}
-          {type === "Other" && (
+        {/* Custom type */}
+        {type === "Other" && (
           <div className="mb-4 relative">
             <label className="block text-gray-700">Custom Event Type</label>
             <div className="relative">
@@ -359,148 +362,145 @@ const EditEventPage: React.FC = () => {
           </div>
         )}
 
+        {/* Private event checkbox */}
+        <div className="mb-4">
+          <label className="flex items-center text-gray-700">
+            <input
+              type="checkbox"
+              style={{ transform: "scale(1.3)", margin: "10px" }}
+              checked={isPrivate}
+              onChange={(e) => setIsPrivate(e.target.checked)}
+              className="mr-2"
+            />
+            Private Event
+          </label>
+        </div>
 
-           {/* Private event checkbox */}
-          <div className="mb-4">
-              <label className="flex items-center text-gray-700">
-                <input
-                  type="checkbox"
-                  style={{ transform: "scale(1.3)", margin: "10px" }}
-                  checked={isPrivate}
-                  onChange={(e) => setIsPrivate(e.target.checked)}
-                  className="mr-2"
-                />
-                Private Event
-              </label>
-          </div>
+        {/* Invite friends button */}
+        {isPrivate && (
+          <button
+            type="button"
+            className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-4"
+            onClick={() => {
+              fetchUsers();
+              setShowPopup(true);
+            }}
+          >
+            Invite friends
+          </button>
+        )}
 
-          {/* Invite friends button */}
-          {isPrivate && (
-            <button 
-              type="button" 
-              className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-4"
-              onClick={() => {
-                fetchUsers();
-                setShowPopup(true);
+        {/* Date input */}
+        <div className="mb-4 relative">
+          <label className="block text-gray-700">Date</label>
+          <div className="relative">
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              onBlur={() => {
+                if (!date) {
+                  setErrors((prev) => ({ ...prev, date: "Date is required" }));
+                }
               }}
-            >
-              Invite friends
-            </button>
-          )}
-
-
-          {/* Date input */}
-          <div className="mb-4 relative">
-            <label className="block text-gray-700">Date</label>
-            <div className="relative">
-              <input
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                onBlur={() => {
-                  if (!date) {
-                    setErrors((prev) => ({ ...prev, date: "Date is required" }));
-                  }
-                }}
-                onFocus={() => setErrors((prev) => ({ ...prev, date: "" }))}
-                className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
-                  errors.date
-                    ? "border-red-300 focus:ring-red-500"
-                    : "border-gray-300 focus:ring-blue-500"
-                }`}
-              />
-               {errors.date && (
+              onFocus={() => setErrors((prev) => ({ ...prev, date: "" }))}
+              className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
+                errors.date
+                  ? "border-red-300 focus:ring-red-500"
+                  : "border-gray-300 focus:ring-blue-500"
+              }`}
+            />
+            {errors.date && (
               <AlertTriangle
                 className="absolute inset-y-0 right-9 my-auto text-red-500"
                 size={20}
               />
-              )}
-            </div>
-          </div>
-          
-
-           {/* Time input */}
-           <div className="mb-4 relative">
-            <label className="block text-gray-700">Time</label>
-            <div>
-              <input
-                type="time"
-                name="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                onBlur={() => {
-                  if (!time) {
-                    setErrors((prev) => ({ ...prev, time: "Time is required" }));
-                  }
-                }}
-                onFocus={() => setErrors((prev) => ({ ...prev, time: "" }))}
-                className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
-                  errors.date
-                    ? "border-red-300 focus:ring-red-500"
-                    : "border-gray-300 focus:ring-blue-500"
-                }`}              
-              />
-              {errors.time && (
-              <AlertTriangle
-                className="absolute inset-y-0 right-9 my-auto text-red-500"
-                size={20}
-                />
-              )}
-            </div>
-            {errors.time && (
-            <p className="text-red-500 text-sm mt-1">{errors.time}</p>
             )}
-           </div>
-          
+          </div>
+        </div>
 
-
-
-          {/* Location input */}
+        {/* Time input */}
+        <div className="mb-4 relative">
+          <label className="block text-gray-700">Time</label>
           <div>
-            <label className="block text-gray-700">Location</label>
-            <div className="relative">
-              <select
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                onBlur={() => {
-                  if (!location) {
-                    setErrors((prev) => ({
-                      ...prev,
-                      location: "Location is required",
-                    }));
-                  } else if (location === "Other" && !customLocation.trim()) {
-                    setErrors((prev) => ({
-                      ...prev,
-                      customLocation: "Custom location is required",
-                    }));
-                  }
-                }}
-                className="w-full border rounded-lg p-2 text-xl"
-              >
-                <option value="" disabled>
-                    Select Event Location
-                </option>
-                {locationOptions.map((loc) => (
-                    <option key={loc} value={loc}>
-                      {loc}
-                    </option>
-                ))}
-              </select>
-              {errors.location && (
-                <AlertTriangle
-                  className="absolute inset-y-0 right-5 my-auto text-red-500"
-                  size={20}
-                />
-              )}
-            </div>
-            {errors.location && (
-            <p className="text-red-500 text-sm mt-1">{errors.location}</p>
+            <input
+              type="time"
+              name="time"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              onBlur={() => {
+                if (!time) {
+                  setErrors((prev) => ({ ...prev, time: "Time is required" }));
+                }
+              }}
+              onFocus={() => setErrors((prev) => ({ ...prev, time: "" }))}
+              className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
+                errors.date
+                  ? "border-red-300 focus:ring-red-500"
+                  : "border-gray-300 focus:ring-blue-500"
+              }`}
+            />
+            {errors.time && (
+              <AlertTriangle
+                className="absolute inset-y-0 right-9 my-auto text-red-500"
+                size={20}
+              />
             )}
           </div>
-          
+          {errors.time && (
+            <p className="text-red-500 text-sm mt-1">{errors.time}</p>
+          )}
+        </div>
 
+        {/* Location input */}
+        <div className="mb-4 relative">
+          <label className="block text-gray-700">Location</label>
+          <div className="block text-gray-700">
+            <select
+              className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
+                errors.type
+                  ? "border-red-300 focus:ring-red-500"
+                  : "border-gray-300 focus:ring-blue-500"
+              }`}
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              onBlur={() => {
+                if (!location) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    location: "Location is required",
+                  }));
+                } else if (location === "Other" && !customLocation.trim()) {
+                  setErrors((prev) => ({
+                    ...prev,
+                    customLocation: "Custom location is required",
+                  }));
+                }
+              }}
 
-          {/* Custom location */}
+            >
+              <option value="" disabled>
+                Select Event Location
+              </option>
+              {locationOptions.map((loc) => (
+                <option key={loc} value={loc}>
+                  {loc}
+                </option>
+              ))}
+            </select>
+            {errors.location && (
+              <AlertTriangle
+                className="absolute inset-y-0 right-5 my-auto text-red-500"
+                size={20}
+              />
+            )}
+          </div>
+          {errors.location && (
+            <p className="text-red-500 text-sm mt-1">{errors.location}</p>
+          )}
+        </div>
+
+        {/* Custom location */}
         {location === "Other" && (
           <div className="mb-4 relative">
             <label className="block text-gray-700">Custom Location</label>
@@ -542,17 +542,25 @@ const EditEventPage: React.FC = () => {
           </div>
         )}
 
-          <button onClick={handleUpdate} className="w-full bg-blue-500 text-white py-3 rounded-lg text-xl">
-            Save Changes
-          </button>
-        </div>
-
-         {/* Invite user popup */}
-        {showPopup && (
-          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-            <InviteUserList users={users} onClose={() => setShowPopup(false)} />
-          </div>
+         {/* Success message */}
+         {success && (
+          <p className="text-green-500 text-sm font-semibold mb-4">{success}</p>
         )}
+
+        <button
+          onClick={handleUpdate}
+          className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full"
+        >
+          Save Changes
+        </button>
+      </div>
+
+      {/* Invite user popup */}
+      {showPopup && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+          <InviteUserList users={users} onClose={() => setShowPopup(false)} />
+        </div>
+      )}
     </div>
   );
 };
