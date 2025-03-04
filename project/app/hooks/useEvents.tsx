@@ -88,6 +88,7 @@ useEffect(() => {
       // Filter events based on exclusivity and user.id in invitedUsers, also check if event is not null
       const filteredEvents = events.filter((event) => {
         
+        if(user?.isAdmin || user?.isSuperAdmin) return true;
         // Check if user is the owner
         if (event.owner === user?.uid) return false;
     
