@@ -27,7 +27,7 @@ type EventProps = {
  */
 const EventCard = ({ event }: EventProps) => {
   // Register and unregister event functions
-  const { register, unregister, deleteEvent } = useEvents();
+  const { register, unregister, deleteEvent} = useEvents();
   const { user } = useAuth();
   const router = useRouter();
 
@@ -83,7 +83,7 @@ const EventCard = ({ event }: EventProps) => {
    * Function to handle editing an event
    */
   const handleEditEvent = () => {
-    // TODO
+      router.push(`/edit_event/${event.id}`);
   };
 
   return (
@@ -186,3 +186,7 @@ const EventCard = ({ event }: EventProps) => {
 };
 
 export default EventCard;
+
+
+
+
