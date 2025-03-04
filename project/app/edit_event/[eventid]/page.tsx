@@ -19,25 +19,34 @@ const EditEventPage: React.FC = () => {
   const { eventid } = useParams();
   const [eventData, setEventData] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
-  const { editEvent } = useEvents();
+  const { updateEvent } = useEvents();
 
   useEffect(() => {
     if (!eventid) return;
-
+  
     const fetchEvent = async () => {
       try {
         const eventRef = doc(db, "events", eventid as string);
         const eventSnap = await getDoc(eventRef);
+        
         if (eventSnap.exists()) {
-          const eventData =eventSnap.data() as Event;
+          const eventData = eventSnap.data() as Event;
           const formatted = formatFirestoreTimestamp(eventData.date);
-
+  
           setEventData({
             ...eventData,
             date: formatted.date,
             time: formatted.time,
-          })
-
+          });
+  
+          // Set state variables when eventData is fetched
+          setTitle(eventData.title || "");
+          setDescription(eventData.description || "");
+          setType(eventData.type || "");
+          setDate(formatted.date || "");
+          setTime(formatted.time || "");
+          setLocation(eventData.location || "");
+          setIsPrivate(eventData.isExclusive || false);
         } else {
           alert("Event not found!");
           router.push("/my_events");
@@ -47,12 +56,11 @@ const EditEventPage: React.FC = () => {
       } finally {
         setLoading(false);
       }
-      
     };
-    
-
+  
     fetchEvent();
-  }, [eventid]);
+  }, [eventid]); // Runs when eventid changes
+  
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -76,6 +84,9 @@ const EditEventPage: React.FC = () => {
       time: "",
       invitedUsers: "",
   });
+
+  
+  
 
   // Predefined options for event type and location
   const eventTypeOptions = [
@@ -114,17 +125,6 @@ const EditEventPage: React.FC = () => {
         console.error("Error fetching users:", error);
       }
     };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-  
-    setEventData((prev) => prev && { ...prev, [name]: value });
-  
-    setErrors((prev) => ({
-      ...prev,
-      [name]: "",
-    }));
-  };
   
 
   const handleUpdate = async () => {
@@ -186,29 +186,20 @@ const EditEventPage: React.FC = () => {
     const finalType = type === "Other" ? customType : type;
     const finalLocation = location === "Other" ? customLocation : location;
 
-    const response = await editEvent(
-      timestamp,
+    const response = await updateEvent(eventid as string, {
+      date: timestamp,
       description,
-      finalLocation,
+      location: finalLocation,
       title,
-      finalType
-    );
+      type: finalType,
+      isPrivate,
+    });
 
-    if (!response.success) {
-      throw new Error("Failed to update event.");
-    }
-    
     if (response.success) {
-      const eventRef = doc(db, "events", eventid as string);
-      await updateDoc(eventRef, { 
-        ...eventData, 
-        date: timestamp,
-        time: timestamp,  
-      });
       alert("Event updated successfully!");
-      router.push(`./event/${eventid}`);
+      router.push(`/event/${eventid}`);
     } else {
-      alert("Failed to create event");
+      alert("Failed to update event: " + response.message);
     }
   };
 
@@ -225,8 +216,8 @@ const EditEventPage: React.FC = () => {
               <input
                 type="text"
                 name="title"
-                value={eventData?.title || ""}
-                onChange={handleChange}
+                value={title}
+                onChange= {(e) => setTitle(e.target.value)}
                 onBlur={() => {
                   if (!title.trim()) {
                     setErrors((prev) => ({
@@ -262,8 +253,8 @@ const EditEventPage: React.FC = () => {
               <div className="relative">
                 <textarea
                   name="description"
-                  value={eventData?.description || ""}
-                  onChange={handleChange}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
                   onBlur={() => {
                     if (!description.trim()) {
                       setErrors((prev) => ({
@@ -300,7 +291,7 @@ const EditEventPage: React.FC = () => {
             <label className="block text-gray-700">Event Type</label>
             <div className="relative">
               <select
-                value={eventData?.type || ""}
+                value={type}
                 onChange={(e) => setType(e.target.value)}
                 onBlur={() => {
                   if (!type) {
@@ -404,8 +395,8 @@ const EditEventPage: React.FC = () => {
             <div className="relative">
               <input
                 type="date"
-                value={eventData?.date || ""}
-                onChange={handleChange}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
                 onBlur={() => {
                   if (!date) {
                     setErrors((prev) => ({ ...prev, date: "Date is required" }));
@@ -435,8 +426,8 @@ const EditEventPage: React.FC = () => {
               <input
                 type="time"
                 name="time"
-                value={eventData?.time || ""}
-                onChange={handleChange}
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
                 onBlur={() => {
                   if (!time) {
                     setErrors((prev) => ({ ...prev, time: "Time is required" }));
@@ -469,7 +460,7 @@ const EditEventPage: React.FC = () => {
             <label className="block text-gray-700">Location</label>
             <div className="relative">
               <select
-                value={eventData?.location || ""}
+                value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 onBlur={() => {
                   if (!location) {

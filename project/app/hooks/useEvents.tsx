@@ -555,51 +555,6 @@ const updateEvent = async (
     }
   };
 
-
-  // Method to edit an event by its ID.
-  const editEvent = async (
-      date: Date,
-      description: string,
-      location: string,
-      title: string,
-      type: string
-    ) => {
-   
-    setEventLoading(true);
-    if (!user || !user.uid) {
-      return { success: false, message: "User is not logged in" };
-    }
-    try {
-      const userDocRef = doc(db, "users", user.uid);
-      const userDocSnap = await getDoc(userDocRef);
-
-      if (!userDocSnap.exists()) {
-        return { success: false, message: "User does not exist" };
-      }
-
-      const eventDocRef = await addDoc(collection(db, "events"), {
-        title,
-        type,
-        description,
-        date,
-        participants: [],
-        location,
-        owner: user.uid,
-      });
-
-      await updateDoc(userDocRef, {
-        arrangedEvents: arrayUnion(eventDocRef),
-      });
-  
-      return { success: true, message: "Event updated successfully" };
-    } catch (error) {
-      return { success: false, message: "Failed to update event" };
-    } finally {
-      setEventLoading(false);
-    }
-  };
-  
-
   return {
     allEvents,
     registeredEvents,
@@ -611,7 +566,7 @@ const updateEvent = async (
     createEvent,
     fetchEvent,
     deleteEvent,
-    editEvent,
+    updateEvent,
   };
 };
 
