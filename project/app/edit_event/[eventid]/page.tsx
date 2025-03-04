@@ -507,7 +507,7 @@ const EditEventPage: React.FC = () => {
             <div className="relative">
               <input
                 type="text"
-                value={customLocation || ""}
+                value={customLocation}
                 onChange={(e) => setCustomLocation(e.target.value)}
                 onBlur={() => {
                   if (!customLocation.trim()) {
