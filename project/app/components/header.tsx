@@ -75,7 +75,7 @@ const Header = () => {
           className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
           >
              <FaEnvelopeOpenText size={20} />
-            Invitasions
+            Invitations
           </Link>
           <Link
             href="/profile"
