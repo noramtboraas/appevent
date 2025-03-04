@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { useRouter } from "next/navigation";
-import MyEvents from "./page";
+import CreatedEvents from "./page";
 import "@testing-library/jest-dom";
 
 // Mocking Next.js useRouter:
@@ -50,7 +50,7 @@ jest.mock("../hooks/useAuth", () => ({
   })),
 }));
 
-describe("MyEvents Page", () => {
+describe("CreateEvents Page", () => {
   const mockPush = jest.fn();
 
   /**
@@ -73,12 +73,12 @@ describe("MyEvents Page", () => {
 
   /**
    * Test: Renders a list of arranged events.
-   * Act: Render the MyEvents page.
+   * Act: Render the CreatedEvents page.
    * Assert: Expect both test events to be displayed.
    */
   test("Renders a list of arranged events", async () => {
     // Act
-    render(<MyEvents />);
+    render(<CreatedEvents />);
 
     // Assert
     expect(await screen.findByText("Tech Conference 2025")).toBeInTheDocument();
@@ -87,12 +87,12 @@ describe("MyEvents Page", () => {
 
   /**
    * Test: Navigates to event page when an event is clicked.
-   * Act: Render the MyEvents page and click the first event.
+   * Act: Render the CreatedEvents page and click the first event.
    * Assert: Expect navigation to be triggered with the correct event ID.
    */
   test("Navigates to event page when an event is clicked", () => {
     // Act
-    render(<MyEvents />);
+    render(<CreatedEvents />);
     const firstEvent = screen.getByText("Tech Conference 2025");
     fireEvent.click(firstEvent);
 
