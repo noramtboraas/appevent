@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { FaHome, FaClipboardList, FaCalendarAlt, FaPlusCircle, FaUserAlt } from "react-icons/fa"; 
+import { FaHome, FaClipboardList, FaCalendarAlt, FaPlusCircle, FaUserAlt, FaEnvelopeOpenText } from "react-icons/fa"; 
 import { RiAdminFill } from "react-icons/ri";
 import useAuth from "../hooks/useAuth";
 import { useState, useEffect } from "react";
-
 
 
 const Header = () => {
@@ -33,13 +32,13 @@ const Header = () => {
           Home
         </Link>
 
-        {/* My Events */}
+        {/* Created events */}
         <Link
-          href="/my_events"
+          href="/created_events"
           className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
         >
           <FaClipboardList size={20} />
-          My Events
+          Created Events
         </Link>
 
         {/* Attending Events */}
@@ -71,6 +70,13 @@ const Header = () => {
             Admin
           </Link>
           )}
+          <Link 
+          href="/invited_events"
+          className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
+          >
+             <FaEnvelopeOpenText size={20} />
+            Invitations
+          </Link>
           <Link
             href="/profile"
             className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"

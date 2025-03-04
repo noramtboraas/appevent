@@ -1,13 +1,13 @@
 "use client";
-import * as React from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
-import EventList from "../components/eventlist";
 import Header from "../components/header";
-import Heading from "../components/eventlistHeader";
-import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import { useEffect } from "react";
+import Heading from "../components/eventlistHeader";
 import { FaSpinner } from "react-icons/fa";
+import EventList from "../components/eventlist";
+import useEvents from "../hooks/useEvents";
 
 /**
  * EventListPage Component - Displays a list of events with navigation capability.
@@ -18,9 +18,9 @@ import { FaSpinner } from "react-icons/fa";
  *
  * @returns {JSX.Element} The event list page component.
  */
-const MyEvents = () => {
-  const { arrangedEvents, eventLoading } = useEvents();
+const InvitedEvents = () => {
   const { user, userLoading } = useAuth();
+  const { allEvents, eventLoading } = useEvents();
   const router = useRouter();
 
   useEffect(() => {
@@ -34,8 +34,21 @@ const MyEvents = () => {
    * @param {string} eventId - The ID of the clicked event.
    */
   const handleEventClick = (eventId: string) => {
-    router.push(`./event/${eventId}`);
+    router.push(`/event/${eventId}`);
   };
+
+  // MOVE TO API HOOK
+  const invitedEvents = allEvents.filter(
+    (event) =>
+      event.invitedUsers &&
+      event.invitedUsers.some((ref) =>
+        typeof ref === "string"
+          ? ref === user?.uid
+          : (ref as { id: string }).id === user?.uid
+      )
+  );
+
+  console.log(invitedEvents);
 
   return (
     <div className="min-h-screen pt-16 bg-gray-100">
@@ -46,12 +59,12 @@ const MyEvents = () => {
         </div>
       ) : (
         <div>
-          <Heading text="My events" />
-          <EventList events={arrangedEvents} onEventClick={handleEventClick} />
+          <Heading text="All events" />
+          <EventList events={invitedEvents} showInvite={true} onEventClick={handleEventClick} />
         </div>
       )}
     </div>
   );
 };
 
-export default MyEvents;
+export default InvitedEvents;
