@@ -33,13 +33,13 @@ const Header = () => {
           Home
         </Link>
 
-        {/* My Events */}
+        {/* Created events */}
         <Link
-          href="/my_events"
+          href="/created_events"
           className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
         >
           <FaClipboardList size={20} />
-          My Events
+          Created Events
         </Link>
 
         {/* Attending Events */}
