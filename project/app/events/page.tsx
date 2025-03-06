@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import Heading from "../components/eventlistHeader";
 import { FaSpinner } from "react-icons/fa";
 
+
 /**
  * EventListPage Component - Displays a list of events with navigation capability.
  *
