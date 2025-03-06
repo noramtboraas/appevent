@@ -20,7 +20,7 @@ import useEvents from "../hooks/useEvents";
  */
 const InvitedEvents = () => {
   const { user, userLoading } = useAuth();
-  const { allEvents, eventLoading } = useEvents();
+  const { invitedEvents, eventLoading } = useEvents();
   const router = useRouter();
 
   useEffect(() => {
@@ -37,18 +37,6 @@ const InvitedEvents = () => {
     router.push(`/event/${eventId}`);
   };
 
-  // MOVE TO API HOOK
-  const invitedEvents = allEvents.filter(
-    (event) =>
-      event.invitedUsers &&
-      event.invitedUsers.some((ref) =>
-        typeof ref === "string"
-          ? ref === user?.uid
-          : (ref as { id: string }).id === user?.uid
-      )
-  );
-
-  console.log(invitedEvents);
 
   return (
     <div className="min-h-screen pt-16 bg-gray-100">

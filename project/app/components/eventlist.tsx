@@ -7,9 +7,10 @@ import {
   countEventsByLocation,
   locations,
 } from "../utilities/filterUtilities";
-import { FaCheckCircle, FaTimesCircle, FaLock, FaGlobe } from "react-icons/fa";
+import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { IoMdGlobe, IoMdLock } from "react-icons/io";
 import useAuth from "../hooks/useAuth";
+import useEvents from "../hooks/useEvents";
 
 type EventListProps = {
   events: Event[];
@@ -23,6 +24,7 @@ const EventList: React.FC<EventListProps> = ({
   showInvite = false,
 }) => {
   const { user } = useAuth();
+  const { acceptInvite, declineInvite } = useEvents();
 
   const [selectedLocations, setSelectedLocations] = React.useState<Set<string>>(
     new Set()
@@ -46,6 +48,71 @@ const EventList: React.FC<EventListProps> = ({
       }
       return new Set(updatedLocations);
     });
+  };
+
+  const handleAcceptEvent = async (eventId: string) => {
+    setFilteredEvents((prevEvents) =>
+      prevEvents.map((event) =>
+        event.id === eventId
+          ? {
+              ...event,
+              participants: [...(event.participants || []), user?.uid].filter(
+                (uid): uid is string => !!uid
+              ),
+            }
+          : event
+      )
+    );
+
+    const response = await acceptInvite(eventId);
+    if (response && !response.success) {
+      alert(response.message);
+      setFilteredEvents((prevEvents) =>
+        prevEvents.map((event) =>
+          event.id === eventId
+            ? {
+                ...event,
+                participants: event.participants?.filter(
+                  (uid) => uid !== user?.uid
+                ),
+              }
+            : event
+        )
+      );
+    }
+  };
+
+  const handleDeclineEvent = async (eventId: string) => {
+    setFilteredEvents((prevEvents) =>
+      prevEvents.map((event) =>
+        event.id === eventId
+          ? {
+              ...event,
+              declinedUsers: [...(event.declinedUsers || []), user?.uid].filter(
+                (uid): uid is string => !!uid
+              ),
+            }
+          : event
+      )
+    );
+
+    const response = await declineInvite(eventId);
+    if (response && !response.success) {
+      alert(response.message);
+      // Revert UI update if failed
+      setFilteredEvents((prevEvents) =>
+        prevEvents.map((event) =>
+          event.id === eventId
+            ? {
+                ...event,
+                declinedUsers: event.declinedUsers?.filter(
+                  (uid) => uid !== user?.uid
+                ),
+              }
+            : event
+        )
+      );
+    }
   };
 
   return (
@@ -74,14 +141,13 @@ const EventList: React.FC<EventListProps> = ({
       {/* Main event list (on the right) */}
       <ul className="w-1/2 space-y-6">
         {filteredEvents.map((event) => {
-          // UPDATE WHEN ADDING DECLINE INVITE FUNCTIONALITY
-          const isInvited = event.invitedUsers?.some((ref) =>
+          const isParticipant = event.participants?.some((ref) =>
             typeof ref === "string"
               ? ref === user?.uid
               : (ref as { id: string }).id === user?.uid
           );
 
-          const isParticipant = event.participants?.some((ref) =>
+          const hasDeclined = event.declinedUsers?.some((ref) =>
             typeof ref === "string"
               ? ref === user?.uid
               : (ref as { id: string }).id === user?.uid
@@ -122,25 +188,44 @@ const EventList: React.FC<EventListProps> = ({
               </div>
 
               {/* Join/Decline Icons (Bottom Right) */}
-              {/* UPDATE WHEN ADDING DECLINE/INVITE FUNCTIONALITY */}
               {showInvite && (
                 <div className="absolute bottom-3 right-3 flex items-center gap-4">
-                  <FaCheckCircle
+                  <button
                     className={`text-5xl cursor-pointer transition-all transform ${
-                      isInvited && !isParticipant
-                        ? "text-green-500 hover:opacity-50"
+                      isParticipant
+                        ? "text-green-500"
+                        : hasDeclined
+                        ? "text-gray-400"
                         : "text-gray-400 hover:opacity-50"
                     }`}
                     title="Join"
-                  />
-                  <FaTimesCircle
+                    onClick={(e) => {
+                      e.stopPropagation(); 
+                      if (!isParticipant) {
+                        handleAcceptEvent(event.id);
+                      }
+                    }}
+                  >
+                    <FaCheckCircle />
+                  </button>
+                  <button
                     className={`text-5xl cursor-pointer transition-all transform ${
-                      isParticipant
-                        ? "text-red-500 hover:opacity-50"
+                      hasDeclined
+                        ? "text-red-500"
+                        : isParticipant
+                        ? "text-gray-400"
                         : "text-gray-400 hover:opacity-50"
                     }`}
                     title="Decline"
-                  />
+                    onClick={(e) => {
+                      e.stopPropagation(); 
+                      if (!hasDeclined) {
+                        handleDeclineEvent(event.id);
+                      }
+                    }}
+                  >
+                    <FaTimesCircle />
+                  </button>
                 </div>
               )}
             </li>
