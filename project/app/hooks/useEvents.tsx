@@ -555,6 +555,77 @@ const updateEvent = async (
     }
   };
 
+  
+/**
+ * 
+ * @param eventId id of event
+ * @returns array of the names (string) of all registered users of the event given
+ */
+const fetchRegisteredNames = async (eventId: string) => {
+  try {
+    setEventLoading(true);
+    if (!eventId) return { success: false, message: "No event ID provided" };
+
+    const eventRef = doc(db, "events", eventId);
+    const eventSnap = await getDoc(eventRef);
+
+    if (!eventSnap.exists()) {
+      return { success: false, message: "Event not found" };
+    }
+
+    const eventData = eventSnap.data();
+    const participants = eventData?.participants || [];
+
+    // Check if participants is an array
+    if (!Array.isArray(participants)) {
+      return { success: false, message: "Participants data is not an array" };
+    }
+
+    // Fetch user names for each participant (either user ID or document path)
+    const registeredNamesPromises = participants.map(async (participant) => {
+      let userRef;
+
+      // If participant is a string (userId), create a document reference
+      if (typeof participant === "string") {
+        // Check if the string is a valid document path (e.g., /users/userId)
+        if (participant.startsWith("/users/")) {
+          // If it is a document path, use it to create a reference
+          userRef = doc(db, participant); // Create reference from path
+        } else {
+          // If it's just a user ID (without a path), assume it's the user ID
+          userRef = doc(db, "users", participant); // Create reference from user ID
+        }
+      } else if (participant instanceof DocumentReference) {
+        // If it's already a DocumentReference, use it directly
+        userRef = participant;
+      } else {
+        return "Unknown"; // If it's neither, return "Unknown"
+      }
+
+      const userSnap = await getDoc(userRef); // Fetch the user document
+
+      if (userSnap.exists()) {
+        return userSnap.data()?.name || "Unknown"; // Return the user's name or "Unknown"
+      }
+
+      return "Unknown"; // If user not found, return "Unknown"
+    });
+
+    const registeredNames = await Promise.all(registeredNamesPromises); // Wait for all promises to resolve
+
+    return { success: true, registeredNames };
+  } catch (error) {
+    console.error("Error fetching registered users:", error);
+    return { success: false, message: "Failed to fetch registered users" };
+  } finally {
+    setEventLoading(false);
+  }
+};
+
+  
+  
+
+
   return {
     allEvents,
     registeredEvents,
@@ -567,6 +638,7 @@ const updateEvent = async (
     fetchEvent,
     deleteEvent,
     updateEvent,
+    fetchRegisteredNames
   };
 };
 
