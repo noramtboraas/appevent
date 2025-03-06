@@ -122,6 +122,7 @@ const useAuth = () => {
         email: email,
         registeredEvents: [],
         arrangedEvents: [],
+        declinedEvents: [],
         isAdmin: false,
         isSuperAdmin: false,
       });
@@ -182,6 +183,7 @@ const useAuth = () => {
                 email: data.email || "",
                 registeredEvents: data.registeredEvents || [],
                 arrangedEvents: data.arrangedEvents || [],
+                declinedEvents: data.declinedEvents || [],
                 isAdmin: data.isAdmin || false,
                 isSuperAdmin: data.isSuperAdmin || false,
               }
@@ -207,6 +209,7 @@ const useAuth = () => {
           email: data.email ?? null,
           registeredEvents: data.registeredEvents ?? [],
           arrangedEvents: data.arrangedEvents ?? [],
+          declinedEvents: data.declinedEvents ?? [],
           isAdmin: data.isAdmin ?? false,
           isSuperAdmin: data.isSuperAdmin ?? false,
         } as unknown as CustomUser;

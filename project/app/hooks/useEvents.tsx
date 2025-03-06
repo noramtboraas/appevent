@@ -16,6 +16,7 @@ import { db } from "../config/firebase";
 import { formatFirestoreTimestamp } from "../utilities/timeUtilities";
 import useAuth from "./useAuth";
 import { Event } from "../types/event";
+
 /**
  * Custom hook to manage events.
  * @returns An object with all the event management methods and state variables.
@@ -28,6 +29,7 @@ const useEvents = () => {
   const [eventLoading, setEventLoading] = useState(true);
   const [event, setEvent] = useState<Event | null>(null);
   const { user } = useAuth();
+
   /**
    * Fetches all events from the Firestore database and updates the state.
    */
@@ -88,6 +90,7 @@ const useEvents = () => {
   
     return () => unsubscribe();
   }, []);
+
   /**
    * Fetches all events that the current user has registered for and updates the state.
    */
@@ -153,6 +156,7 @@ const useEvents = () => {
     );
     return () => unsubscribe();
   }, [user, db]);
+
   /**
    * Fetches all events that the current user has created and updates the state.
    */
@@ -218,6 +222,7 @@ const useEvents = () => {
     );
     return () => unsubscribe();
   }, [user, db]);
+
   /**
    * Method to register for an event.
    * @param eventId  The ID of the event to register for.
@@ -276,6 +281,7 @@ const useEvents = () => {
       setEventLoading(false);
     }
   };
+
   /**
    * Method to unregister from an event.
    * @param eventId The ID of the event to unregister from.
@@ -341,7 +347,8 @@ const useEvents = () => {
     title: string,
     type: string,
     isExclusive: boolean,
-    invitedUsers: string[]
+    invitedUsers: string[],
+    declinedUsers: string[]
   ) => {
     setEventLoading(true);
     if (!user || !user.uid) {
@@ -366,6 +373,7 @@ const useEvents = () => {
         owner: user.uid,
         isExclusive,
         invitedUsers,
+        declinedUsers: declinedUsers || [],
       });
   
       const eventId = eventDocRef.id;
@@ -390,6 +398,7 @@ const useEvents = () => {
       setEventLoading(false);
     }
   };
+
   /** 
  * Method for updating (editing) an event in Firestore.
  * Ensures the user is authenticated and is the owner of the event before updating.
@@ -431,7 +440,8 @@ const updateEvent = async (
     setEventLoading(false);
   }
 };
-  /**
+
+/**
    * Method to fetch an event by its ID.
    * @param eventId The ID of the event to fetch.
    * @returns     An object with the event data.
@@ -489,6 +499,7 @@ const updateEvent = async (
       setEventLoading(false);
     }
   };
+
   /**
    * Method to delete an event by its ID.
    * @param eventId The ID of the event to delete.
