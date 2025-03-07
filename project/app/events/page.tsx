@@ -19,7 +19,7 @@ import { FaSpinner } from "react-icons/fa";
  * @returns {JSX.Element} The event list page component.
  */
 const Events = () => {
-  const { allEvents, eventLoading } = useEvents();
+  const { allEvents } = useEvents();
   const { user, userLoading } = useAuth();
   const router = useRouter();
 

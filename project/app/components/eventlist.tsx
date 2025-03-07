@@ -51,19 +51,6 @@ const EventList: React.FC<EventListProps> = ({
   };
 
   const handleAcceptEvent = async (eventId: string) => {
-    setFilteredEvents((prevEvents) =>
-      prevEvents.map((event) =>
-        event.id === eventId
-          ? {
-              ...event,
-              participants: [...(event.participants || []), user?.uid].filter(
-                (uid): uid is string => !!uid
-              ),
-            }
-          : event
-      )
-    );
-
     const response = await acceptInvite(eventId);
     if (response && !response.success) {
       alert(response.message);
@@ -83,23 +70,9 @@ const EventList: React.FC<EventListProps> = ({
   };
 
   const handleDeclineEvent = async (eventId: string) => {
-    setFilteredEvents((prevEvents) =>
-      prevEvents.map((event) =>
-        event.id === eventId
-          ? {
-              ...event,
-              declinedUsers: [...(event.declinedUsers || []), user?.uid].filter(
-                (uid): uid is string => !!uid
-              ),
-            }
-          : event
-      )
-    );
-
     const response = await declineInvite(eventId);
     if (response && !response.success) {
       alert(response.message);
-      // Revert UI update if failed
       setFilteredEvents((prevEvents) =>
         prevEvents.map((event) =>
           event.id === eventId
@@ -162,9 +135,17 @@ const EventList: React.FC<EventListProps> = ({
               {/* Exclusive/Public Icon (Top Right) */}
               <div className="absolute top-3 right-3 text-2xl text-white p-2 rounded-lg flex items-center justify-center">
                 {event.isExclusive ? (
-                  <IoMdLock className="text-gray-500" title="Exclusive" />
+                  <IoMdLock
+                    className="text-gray-500"
+                    title="Exclusive"
+                    data-testid="exclusive-icon"
+                  />
                 ) : (
-                  <IoMdGlobe className="text-gray-500" title="Public" />
+                  <IoMdGlobe
+                    className="text-gray-500"
+                    title="Public"
+                    data-testid="public-icon"
+                  />
                 )}
               </div>
 
@@ -200,13 +181,11 @@ const EventList: React.FC<EventListProps> = ({
                     }`}
                     title="Join"
                     onClick={(e) => {
-                      e.stopPropagation(); 
-                      if (!isParticipant) {
-                        handleAcceptEvent(event.id);
-                      }
+                      e.stopPropagation();
+                      handleAcceptEvent(event.id);
                     }}
                   >
-                    <FaCheckCircle />
+                    <FaCheckCircle data-testid="join-icon" />
                   </button>
                   <button
                     className={`text-5xl cursor-pointer transition-all transform ${
@@ -218,13 +197,11 @@ const EventList: React.FC<EventListProps> = ({
                     }`}
                     title="Decline"
                     onClick={(e) => {
-                      e.stopPropagation(); 
-                      if (!hasDeclined) {
-                        handleDeclineEvent(event.id);
-                      }
+                      e.stopPropagation();
+                      handleDeclineEvent(event.id);
                     }}
                   >
-                    <FaTimesCircle />
+                    <FaTimesCircle data-testid="decline-icon" />
                   </button>
                 </div>
               )}

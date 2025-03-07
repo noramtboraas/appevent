@@ -51,7 +51,6 @@ const EventCard = ({ event }: EventProps) => {
           setRegisteredUsers([]);
         }
       } catch (error) {
-        console.error("Error fetching registered users:", error);
         setRegisteredUsers([]);
       }
     };
@@ -60,8 +59,6 @@ const EventCard = ({ event }: EventProps) => {
       fetchRegisteredUsersList(event.id);
     }
   }, [event.id, fetchRegisteredUsers]);
-
-  console.log("REgistered user", registeredUsers);
 
   useEffect(() => {
     if (!user || !event.participants) return;

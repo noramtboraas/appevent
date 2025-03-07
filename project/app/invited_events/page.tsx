@@ -41,7 +41,7 @@ const InvitedEvents = () => {
     <div className="min-h-screen pt-16 bg-gray-100">
       <Header />
       <div>
-        <Heading text="All events" />
+        <Heading text="Invited Events" />
         <EventList
           events={invitedEvents}
           showInvite={true}

@@ -396,6 +396,7 @@ const CreateEvent: React.FC = () => {
               checked={isExclusive}
               onChange={(e) => setIsExclusive(e.target.checked)}
               className="mr-2"
+              data-testid="private-event-checkbox"
             />
             Private Event
           </label>
@@ -406,6 +407,7 @@ const CreateEvent: React.FC = () => {
           <>
             <button
               type="button"
+              data-testid="invite-users-button"
               className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
               onClick={() => {
                 fetchUsers();
