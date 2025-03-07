@@ -47,7 +47,7 @@ const CreatedEvents = () => {
       ) : (
         <div>
           <Heading text="My created events" />
-          <EventList events={arrangedEvents} onEventClick={handleEventClick} />
+          <EventList events={arrangedEvents} onEventClick={handleEventClick} showInvite={true} />
         </div>
       )}
     </div>

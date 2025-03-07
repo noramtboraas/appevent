@@ -48,7 +48,8 @@ const EditEventPage: React.FC = () => {
           setDate(formatted.date || "");
           setTime(formatted.time || "");
           setLocation(eventData.location || "");
-          setIsPrivate(eventData.isExclusive || false);
+          setIsExclusive(eventData.isExclusive || false);
+          setInvitedUsers(eventData.invitedUsers || []);
         } else {
           alert("Event not found!");
           router.push("/my_events");
@@ -72,9 +73,11 @@ const EditEventPage: React.FC = () => {
   const [success, setSuccess] = useState("");
   const [location, setLocation] = useState("");
   const [customLocation, setCustomLocation] = useState("");
-  const [isPrivate, setIsPrivate] = useState(false);
+  const [isExclusive, setIsExclusive] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
   const [users, setUsers] = useState<CustomUser[]>([]);
+  const [invitedUsers, setInvitedUsers] = useState<CustomUser[]>([]);
+
   const [errors, setErrors] = useState<FormErrors>({
     title: "",
     description: "",
@@ -125,6 +128,17 @@ const EditEventPage: React.FC = () => {
     }
   };
 
+  /**
+   * Toggles the invite status of a user.
+   * @param {string} userId - The user id.
+   */
+  const toggleInvite = (userId: string) => {
+    setInvitedUsers((prev) => {
+      const alreadyInvited = prev.some((u) => u.uid === userId);
+      return alreadyInvited ? prev.filter((u) => u.uid !== userId) : [...prev, users.find((u) => u.uid === userId)!];
+    });
+  };
+
   const handleUpdate = async () => {
     if (!eventData) return;
 
@@ -139,6 +153,11 @@ const EditEventPage: React.FC = () => {
       time: "",
       invitedUsers: "",
     };
+
+    if (isExclusive && invitedUsers.length === 0) {
+      newErrors.invitedUsers = "At least one user must be invited for exclusive events";
+      setErrors(newErrors);
+    }
 
     if (!title.trim()) {
       newErrors.title = "Title is required";
@@ -182,15 +201,21 @@ const EditEventPage: React.FC = () => {
 
     const finalType = type === "Other" ? customType : type;
     const finalLocation = location === "Other" ? customLocation : location;
+    const declinedUsers: string[] = [];
 
+    
     const response = await updateEvent(eventid as string, {
       date: timestamp,
       description,
       location: finalLocation,
       title,
       type: finalType,
-      isPrivate,
+      isExclusive,
+      invitedUsers: invitedUsers.map(user => user.uid),
+      declinedUsers,
     });
+
+  
 
     if (response.success) {
       setSuccess("Event updated successfully!");
@@ -368,8 +393,8 @@ const EditEventPage: React.FC = () => {
             <input
               type="checkbox"
               style={{ transform: "scale(1.3)", margin: "10px" }}
-              checked={isPrivate}
-              onChange={(e) => setIsPrivate(e.target.checked)}
+              checked={isExclusive}
+              onChange={(e) => setIsExclusive(e.target.checked)}
               className="mr-2"
             />
             Private Event
@@ -377,7 +402,7 @@ const EditEventPage: React.FC = () => {
         </div>
 
         {/* Invite friends button */}
-        {isPrivate && (
+        {isExclusive && (
           <button
             type="button"
             className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-4"
@@ -558,8 +583,8 @@ const EditEventPage: React.FC = () => {
       {/* Invite user popup */}
       {showPopup && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-          <InviteUserList users={users} onClose={() => setShowPopup(false)} />
-        </div>
+            <InviteUserList users={users} invitedUsers={invitedUsers} toggleInvite={toggleInvite} onClose={() => setShowPopup(false)} />
+            </div>
       )}
     </div>
   );
