@@ -14,7 +14,7 @@ import {
 import { FormErrors } from "../../types/formErrors";
 import { CustomUser } from "../../types/customUser";
 import InviteUserList from "../../components/inviteUserList";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, arrayRemove, arrayUnion } from "firebase/firestore";
 
 const EditEventPage: React.FC = () => {
   const router = useRouter();
@@ -30,18 +30,17 @@ const EditEventPage: React.FC = () => {
       try {
         const eventRef = doc(db, "events", eventid as string);
         const eventSnap = await getDoc(eventRef);
-
+    
         if (eventSnap.exists()) {
           const eventData = eventSnap.data() as Event;
           const formatted = formatFirestoreTimestamp(eventData.date);
-
+    
           setEventData({
             ...eventData,
             date: formatted.date,
             time: formatted.time,
           });
-
-          // Set state variables when eventData is fetched
+    
           setTitle(eventData.title || "");
           setDescription(eventData.description || "");
           setType(eventData.type || "");
@@ -49,7 +48,10 @@ const EditEventPage: React.FC = () => {
           setTime(formatted.time || "");
           setLocation(eventData.location || "");
           setIsExclusive(eventData.isExclusive || false);
-          setInvitedUsers(eventData.invitedUsers || []);
+    
+          // Konverter bruker-IDer til CustomUser-objekter
+          const invitedUserObjects = users.filter(user => eventData.invitedUsers?.includes(user.uid));
+          setInvitedUsers(invitedUserObjects);
         } else {
           alert("Event not found!");
           router.push("/my_events");
@@ -60,7 +62,7 @@ const EditEventPage: React.FC = () => {
         setLoading(false);
       }
     };
-
+    
     fetchEvent();
   }, [eventid]); // Runs when eventid changes
 
@@ -113,7 +115,7 @@ const EditEventPage: React.FC = () => {
     try {
       const usersCollection = collection(db, "users");
       const snapshot = await getDocs(usersCollection);
-
+  
       const userList: CustomUser[] = snapshot.docs.map((doc) => {
         const data = doc.data();
         return {
@@ -121,7 +123,7 @@ const EditEventPage: React.FC = () => {
           name: data.name ?? "Unknown",
         } as CustomUser;
       });
-
+  
       setUsers(userList);
     } catch (error) {
       console.error("Error fetching users:", error);
@@ -135,7 +137,9 @@ const EditEventPage: React.FC = () => {
   const toggleInvite = (userId: string) => {
     setInvitedUsers((prev) => {
       const alreadyInvited = prev.some((u) => u.uid === userId);
-      return alreadyInvited ? prev.filter((u) => u.uid !== userId) : [...prev, users.find((u) => u.uid === userId)!];
+      return alreadyInvited
+        ? prev.filter((u) => u.uid !== userId)
+        : [...prev, users.find((u) => u.uid === userId)!];
     });
   };
 
@@ -201,9 +205,29 @@ const EditEventPage: React.FC = () => {
 
     const finalType = type === "Other" ? customType : type;
     const finalLocation = location === "Other" ? customLocation : location;
-    const declinedUsers: string[] = [];
+    const newInvitedUserIds = invitedUsers.map(user => user.uid);
+    const currentInvitedUserIds = eventData.invitedUsers || [];
 
-    
+    const removedUsers = currentInvitedUserIds.filter(uid => !newInvitedUserIds.includes(uid));
+
+    await Promise.all(
+      removedUsers.map(async (userId) => {
+        const userRef = doc(db, "users", userId);
+        await updateDoc(userRef, {
+          invitedEvents: arrayRemove(doc(db, "events", eventid as string)),
+        });
+      })
+    );
+
+    await Promise.all(
+      newInvitedUserIds.map(async (userId) => {
+        const userRef = doc(db, "users", userId);
+        await updateDoc(userRef, {
+          invitedEvents: arrayUnion(doc(db, "events", eventid as string)),
+        });
+      })
+    );
+
     const response = await updateEvent(eventid as string, {
       date: timestamp,
       description,
@@ -211,11 +235,8 @@ const EditEventPage: React.FC = () => {
       title,
       type: finalType,
       isExclusive,
-      invitedUsers: invitedUsers.map(user => user.uid),
-      declinedUsers,
+      invitedUsers: newInvitedUserIds,
     });
-
-  
 
     if (response.success) {
       setSuccess("Event updated successfully!");

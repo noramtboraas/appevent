@@ -421,43 +421,6 @@ const useEvents = () => {
  * @param updatedData - An object containing the fields to be updated.
  * @returns An object indicating success or failure with a message.
  */
-
-  
-// const updateEvent = async (
-//   eventId: string,
-//   updatedData: Partial<Event> // Only the fields that should be updated
-//   ) => {
-//   setEventLoading(true);
-//   // Ensure the user is logged in before proceeding
-//   if (!user || !user.uid) {
-//     return { success: false, message: "User is not logged in" };
-//   }
-//   try {
-//     const eventRef = doc(db, "events", eventId);
-//     const eventSnap = await getDoc(eventRef);
-//     // Check if the event exists in Firestore
-//     if (!eventSnap.exists()) {
-//       return { success: false, message: "Event does not exist" };
-//     }
-//     const eventData = eventSnap.data();
-    
-//     // Verify that the logged-in user is the owner of the event
-//     if (eventData.owner !== user.uid) {
-//       return { success: false, message: "You are not the owner of this event" };
-//     }
-//     // Update the event with the provided data
-//     await updateDoc(eventRef, updatedData);
-//     return { success: true, message: "Event updated successfully" };
-
-//   } catch (error: any) {
-//     // Return an error message if something goes wrong
-//     return { success: false, message: error.message };
-//   } finally {
-//     // Reset loading state after the operation completes
-//     setEventLoading(false);
-//   }
-// };
-
 const updateEvent = async (
   eventId: string,
   updatedData: Partial<Event>
@@ -476,37 +439,26 @@ const updateEvent = async (
     }
 
     const eventData = eventSnap.data();
-
     if (eventData.owner !== user.uid) {
       return { success: false, message: "You are not the owner of this event" };
     }
 
     const updatePayload: Partial<Event> = { ...updatedData };
-
     if ("isExclusive" in updatedData) {
       updatePayload.isExclusive = updatedData.isExclusive;
     }
 
     if ("invitedUsers" in updatedData) {
-      console.log("Before processing invitedUsers:", updatedData.invitedUsers, eventData.invitedUsers);
 
-      // ✅ Ensure both variables are always arrays
       const newInvitedUsers: string[] = Array.isArray(updatedData.invitedUsers) ? updatedData.invitedUsers : [];
       const currentInvitedUsers: string[] = Array.isArray(eventData.invitedUsers) ? eventData.invitedUsers : [];
 
-      console.log("Processed invitedUsers:", { newInvitedUsers, currentInvitedUsers });
-
-      // ✅ Find users who were removed
-      const removedUsers = currentInvitedUsers.filter((userId) => newInvitedUsers && !newInvitedUsers.includes(userId));
-
-      console.log("Removed Users:", removedUsers);
+      const removedUsers = currentInvitedUsers.filter((userId) => !newInvitedUsers.includes(userId));
 
       updatePayload.invitedUsers = newInvitedUsers;
 
-      // ✅ Remove event reference from users who were uninvited
       await Promise.all(
         removedUsers.map(async (userId) => {
-          console.log(`Removing event reference for user: ${userId}`);
           const userRef = doc(db, "users", userId);
           await updateDoc(userRef, {
             invitedEvents: arrayRemove(eventRef),
@@ -514,10 +466,8 @@ const updateEvent = async (
         })
       );
 
-      // ✅ Add event reference for newly invited users
       await Promise.all(
         newInvitedUsers.map(async (userId) => {
-          console.log(`Adding event reference for user: ${userId}`);
           const userRef = doc(db, "users", userId);
           await updateDoc(userRef, {
             invitedEvents: arrayUnion(eventRef),
@@ -527,7 +477,6 @@ const updateEvent = async (
     }
 
     await updateDoc(eventRef, updatePayload);
-
     return { success: true, message: "Event updated successfully" };
   } catch (error: any) {
     console.error("Error updating event:", error);
@@ -536,10 +485,6 @@ const updateEvent = async (
     setEventLoading(false);
   }
 };
-
-
-
-
 
 /**
    * Method to fetch an event by its ID.
@@ -622,7 +567,6 @@ const updateEvent = async (
       setEventLoading(false);
     }
   };
-
   
 /**
  * 
@@ -690,7 +634,6 @@ const fetchRegisteredNames = async (eventId: string) => {
   }
 };
 
-  
   
 
 
