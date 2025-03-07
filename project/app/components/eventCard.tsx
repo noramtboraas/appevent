@@ -11,12 +11,13 @@ import {
 import useAuth from "../hooks/useAuth";
 import useEvents from "../hooks/useEvents";
 import { Event } from "../types/event";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { MdDelete, MdEdit } from "react-icons/md";
 import { IoMdGlobe, IoMdLock } from "react-icons/io";
 import { useState } from "react";
-import AttendeeList from "../components/attendeeList"; // Using your existing AttendeeList component
-import { X } from "lucide-react";
+import RegiseredUserPopupList from "./registeredUserPopupList";
+import { CustomUser } from "../types/customUser";
 
 type EventProps = {
   event: Event;
@@ -25,35 +26,44 @@ type EventProps = {
 /**
  * EventCard component displays event details and allows users to register/unregister for an event.
  * @param param - The props object.
- * @returns {JSX.Element} The rendered EventCard component.
+ * @returns {React.JSX.Element} The rendered EventCard component.
  */
 const EventCard = ({ event }: EventProps) => {
   // Register and unregister event functions
-  const { register, unregister, deleteEvent, fetchRegisteredNames } = useEvents();
+  const { register, unregister, deleteEvent, fetchRegisteredUsers } =
+    useEvents();
   const { user } = useAuth();
   const router = useRouter();
 
   // State variables
   const [isRegistered, setIsRegistered] = React.useState(false);
   const [isOwner, setIsOwner] = React.useState(false);
-  const [showAttendees, setShowAttendees] = useState(false);
-  const [attendees, setAttendees] = useState<string[]>([]);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [registeredUsers, setRegisteredUsers] = useState<CustomUser[]>([]);
 
-  React.useEffect(() => {
-    const fetchNames = async () => {
-      const result = await fetchRegisteredNames(event.id);
-      if (result?.success) {
-        setAttendees(result.registeredNames || []);
+  useEffect(() => {
+    const fetchRegisteredUsersList = async (id: string) => {
+      try {
+        const result = await fetchRegisteredUsers(id);
+        if (result && Array.isArray(result)) {
+          setRegisteredUsers(result);
+        } else {
+          setRegisteredUsers([]);
+        }
+      } catch (error) {
+        console.error("Error fetching registered users:", error);
+        setRegisteredUsers([]);
       }
     };
-  
-    fetchNames();
-  }, [event.id]);
 
+    if (event?.id) {
+      fetchRegisteredUsersList(event.id);
+    }
+  }, [event.id, fetchRegisteredUsers]);
 
-  // Check if user is registered or owner of the event
-  // Registration check remains unchanged as it maps over stored DocumentReferences
-  React.useEffect(() => {
+  console.log("REgistered user", registeredUsers);
+
+  useEffect(() => {
     if (!user || !event.participants) return;
     const participantIds = event.participants.map((ref: any) =>
       typeof ref === "string" ? ref : ref.id
@@ -72,17 +82,6 @@ const EventCard = ({ event }: EventProps) => {
     } else {
       alert("Failed to register");
     }
-  };
-
-  /**
-   * Function to handle registration for an event
-   */
-  const handleFetchList = async () => {
-    setShowAttendees(true)
-    const result = await fetchRegisteredNames(event.id);
-      if (result?.success) {
-        setAttendees(result.registeredNames || []);
-      }
   };
 
   /**
@@ -113,19 +112,17 @@ const EventCard = ({ event }: EventProps) => {
    * Function to handle editing an event
    */
   const handleEditEvent = () => {
-    // TODO
+    router.push(`/edit_event/${event.id}`);
   };
-
-  
-
 
   return (
     <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-lg p-8 space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-3xl font-bold text-blue-600">{event.title}</h2>
         {event.isExclusive ? (
-          <IoMdLock className="mr-2 w-6 h-6 text-gray-500"/> ) : (
-          <IoMdGlobe className="mr-2 w-6 h-6 text-gray-500"/>
+          <IoMdLock className="mr-2 w-6 h-6 text-gray-500" />
+        ) : (
+          <IoMdGlobe className="mr-2 w-6 h-6 text-gray-500" />
         )}
       </div>
       {/* Event date */}
@@ -182,22 +179,18 @@ const EventCard = ({ event }: EventProps) => {
             {isRegistered ? "Unregister" : "Register"}
           </button>
         )}
-         {/* Button to show attendee popup */}
+        {/* Button to show attendee popup */}
         <button
-        className={`${
-          user && isOwner ? "w-full" : "w-56"
-        } px-6 py-3 rounded-lg text-lg bg-blue-500 hover:bg-blue-700 text-white`}
-    //className="w-52 px-6 py-3 rounded-lg text-lg bg-blue-500 hover:bg-blue-700 text-white"
-
-          onClick={() => handleFetchList()}
+          className={`${
+            user && isOwner ? "w-full" : "w-56"
+          } px-6 py-3 rounded-lg text-lg bg-blue-500 hover:bg-blue-700 text-white`}
+          onClick={() => setIsPopupOpen(true)}
         >
           Show Attendees
         </button>
       </div>
 
-
       <div className="flex justify-end gap-2">
-
         {/* If user is an admin and not the owner, show Delete button */}
         {user && user.isAdmin && !isOwner && (
           <button
@@ -210,43 +203,34 @@ const EventCard = ({ event }: EventProps) => {
         )}
       </div>
 
-
-        {/* If user is the owner, show Edit and Delete buttons */}
-        {user && isOwner && (
-          <div className="flex justify-end gap-2">
-            <button
-              onClick={handleDeleteEvent}
-              className="p-3 rounded-full bg-red-500 hover:bg-red-700 text-white"
-              data-testid="delete-event"
-            >
-              <MdDelete className="text-2xl" />
-            </button>
-            <button
-              className="p-3 rounded-full bg-blue-500 hover:bg-blue-700 text-white"
-              onClick={handleEditEvent}
-              data-testid="edit-event"
-            >
-              <MdEdit className="text-2xl" />
-            </button>
-          </div>
-        )}
-     
-
-     
+      {/* If user is the owner, show Edit and Delete buttons */}
+      {user && isOwner && (
+        <div className="flex justify-end gap-2">
+          <button
+            onClick={handleDeleteEvent}
+            className="p-3 rounded-full bg-red-500 hover:bg-red-700 text-white"
+            data-testid="delete-event"
+          >
+            <MdDelete className="text-2xl" />
+          </button>
+          <button
+            className="p-3 rounded-full bg-blue-500 hover:bg-blue-700 text-white"
+            onClick={handleEditEvent}
+            data-testid="edit-event"
+          >
+            <MdEdit className="text-2xl" />
+          </button>
+        </div>
+      )}
 
       {/* Attendee Popup */}
-      {showAttendees && (
+      {isPopupOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="w-1/2 max-w-lg p-4 bg-white shadow-md rounded-lg relative">
-            <button
-              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700"
-              onClick={() => setShowAttendees(false)}
-              
-            >
-              <X size={24} />
-            </button>
-            <AttendeeList attendees={attendees} />
-          </div>
+          <RegiseredUserPopupList
+            users={registeredUsers}
+            onClose={() => setIsPopupOpen(false)}
+            buttonText="Attendees"
+          />
         </div>
       )}
     </div>

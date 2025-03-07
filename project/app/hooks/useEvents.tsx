@@ -16,6 +16,8 @@ import { db } from "../config/firebase";
 import { formatFirestoreTimestamp } from "../utilities/timeUtilities";
 import useAuth from "./useAuth";
 import { Event } from "../types/event";
+import { CustomUser } from "../types/customUser";
+import { IdTokenResult } from "firebase/auth";
 
 /**
  * Custom hook to manage events.
@@ -608,57 +610,59 @@ const useEvents = () => {
    * @param eventId id of event
    * @returns array of the names (string) of all registered users of the event given
    */
-  const fetchRegisteredNames = async (eventId: string) => {
+  const fetchRegisteredUsers = async (eventId: string): Promise<CustomUser[]> => {
     try {
       setEventLoading(true);
-      if (!eventId) return { success: false, message: "No event ID provided" };
-
-      const eventRef = doc(db, "events", eventId);
-      const eventSnap = await getDoc(eventRef);
-
-      if (!eventSnap.exists()) {
-        return { success: false, message: "Event not found" };
+  
+      const eventDocRef = doc(db, "events", eventId);
+      const eventDocSnap = await getDoc(eventDocRef);
+      if (!eventDocSnap.exists()) {
+        return [];
       }
-
-      const eventData = eventSnap.data();
+  
+      const eventData = eventDocSnap.data();
       const participants = eventData?.participants || [];
-
-      if (!Array.isArray(participants)) {
-        return { success: false, message: "Participants data is not an array" };
-      }
-
-      const registeredNamesPromises = participants.map(async (participant) => {
-        let userRef;
-
-        if (typeof participant === "string") {
-          if (participant.startsWith("/users/")) {
-            userRef = doc(db, participant);
-          } else {
-            userRef = doc(db, "users", participant);
+  
+      const userInfo = await Promise.all(
+        participants.map(async (participant: DocumentReference) => {
+          if (participant instanceof DocumentReference) {
+            const participantDocSnap = await getDoc(participant);
+            if (participantDocSnap.exists()) {
+              const userData = participantDocSnap.data();
+              return {
+                uid: participantDocSnap.id, 
+                name: userData?.name || "Unknown User", 
+                email: userData?.email || null, 
+                registeredEvents: userData?.registeredEvents || [], 
+                invitedEvents: userData?.invitedEvents || [], 
+                declinedEvents: userData?.declinedEvents || [], 
+                arrangedEvents: userData?.arrangedEvents || [],
+                isAdmin: userData?.isAdmin || false, 
+                isSuperAdmin: userData?.isSuperAdmin || false, 
+              } as CustomUser; 
+            }
           }
-        } else if (participant instanceof DocumentReference) {
-          userRef = participant;
-        } else {
-          return "Unknown";
-        }
-
-        const userSnap = await getDoc(userRef);
-
-        if (userSnap.exists()) {
-          return userSnap.data()?.name || "Unknown";
-        }
-
-        return "Unknown";
-      });
-
-      const registeredNames = await Promise.all(registeredNamesPromises);
-
-      return { success: true, registeredNames };
+  
+          return {
+            uid: "Unknown", 
+            name: "Unknown User", 
+            email: null,
+            registeredEvents: [],
+            invitedEvents: [],
+            declinedEvents: [],
+            arrangedEvents: [],
+            isAdmin: false,
+            isSuperAdmin: false,
+          } as unknown as CustomUser;
+        })
+      );
+  
+      return userInfo;
     } catch (error) {
       console.error("Error fetching registered users:", error);
-      return { success: false, message: "Failed to fetch registered users" };
+      return []; 
     } finally {
-      setEventLoading(false);
+      setEventLoading(false); 
     }
   };
 
@@ -755,7 +759,7 @@ const useEvents = () => {
     fetchEvent,
     deleteEvent,
     updateEvent,
-    fetchRegisteredNames,
+    fetchRegisteredUsers,
     acceptInvite,
     declineInvite,
   };

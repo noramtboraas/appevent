@@ -2,7 +2,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import EventList from "../components/eventlist";
-import Header from "../components/header";
+import Header from "../components/navbar";
 import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import { useEffect } from "react";
@@ -19,7 +19,7 @@ import { FaSpinner } from "react-icons/fa";
  * @returns {JSX.Element} The event list page component.
  */
 const AttendingEvents = () => {
-  const { registeredEvents, eventLoading } = useEvents();
+  const { registeredEvents } = useEvents();
   const { user, userLoading } = useAuth();
   const router = useRouter();
 
@@ -40,16 +40,14 @@ const AttendingEvents = () => {
   return (
     <div className="min-h-screen pt-16 bg-gray-100">
       <Header />
-      {eventLoading ? (
-        <div className="flex justify-center items-center h-screen absolute inset-0 z-10">
-          <FaSpinner className="animate-spin text-4xl text-blue-600" />
-        </div>
-      ) : (
-        <div>
-          <Heading text="Attending events" />
-          <EventList events={registeredEvents} onEventClick={handleEventClick} />
-        </div>
-      )}
+      <div>
+        <Heading text="Attending events" />
+        <EventList
+          events={registeredEvents}
+          onEventClick={handleEventClick}
+          showInvite={false}
+        />
+      </div>
     </div>
   );
 };
