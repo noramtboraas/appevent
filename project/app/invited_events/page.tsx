@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { useRouter } from "next/navigation";
-import Header from "../components/header";
+import Header from "../components/navbar";
 import useAuth from "../hooks/useAuth";
 import { useEffect } from "react";
 import Heading from "../components/eventlistHeader";
@@ -20,7 +20,7 @@ import useEvents from "../hooks/useEvents";
  */
 const InvitedEvents = () => {
   const { user, userLoading } = useAuth();
-  const { allEvents, eventLoading } = useEvents();
+  const { invitedEvents } = useEvents();
   const router = useRouter();
 
   useEffect(() => {
@@ -37,32 +37,17 @@ const InvitedEvents = () => {
     router.push(`/event/${eventId}`);
   };
 
-  // MOVE TO API HOOK
-  const invitedEvents = allEvents.filter(
-    (event) =>
-      event.invitedUsers &&
-      event.invitedUsers.some((ref) =>
-        typeof ref === "string"
-          ? ref === user?.uid
-          : (ref as { id: string }).id === user?.uid
-      )
-  );
-
-  console.log(invitedEvents);
-
   return (
     <div className="min-h-screen pt-16 bg-gray-100">
       <Header />
-      {eventLoading ? (
-        <div className="flex justify-center items-center h-screen absolute inset-0 z-10">
-          <FaSpinner className="animate-spin text-4xl text-blue-600" />
-        </div>
-      ) : (
-        <div>
-          <Heading text="All events" />
-          <EventList events={invitedEvents} showInvite={true} onEventClick={handleEventClick} />
-        </div>
-      )}
+      <div>
+        <Heading text="Invited Events" />
+        <EventList
+          events={invitedEvents}
+          showInvite={true}
+          onEventClick={handleEventClick}
+        />
+      </div>
     </div>
   );
 };

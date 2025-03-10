@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
 import useEvents from "../../hooks/useEvents";
-import Header from "../../components/header";
+import Header from "../../components/navbar";
 import EventCard from "../../components/eventCard";
 import useAuth from "../../hooks/useAuth";
 import { useRouter } from "next/navigation";
@@ -28,7 +28,7 @@ const EventPage: React.FC = () => {
   }, [eventId]);
 
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center" >
+    <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center">
       <div className="w-full max-w-lg">
         <Header />
         {event && <EventCard event={event} />}

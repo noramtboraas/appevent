@@ -16,6 +16,8 @@ import { db } from "../config/firebase";
 import { formatFirestoreTimestamp } from "../utilities/timeUtilities";
 import useAuth from "./useAuth";
 import { Event } from "../types/event";
+import { CustomUser } from "../types/customUser";
+import { IdTokenResult } from "firebase/auth";
 
 /**
  * Custom hook to manage events.
@@ -26,6 +28,7 @@ const useEvents = () => {
   const [allEvents, setAllEvents] = useState<Event[]>([]);
   const [registeredEvents, setRegisteredEvents] = useState<Event[]>([]);
   const [arrangedEvents, setArrangedEvents] = useState<Event[]>([]);
+  const [invitedEvents, setInvitedEvents] = useState<Event[]>([]);
   const [eventLoading, setEventLoading] = useState(true);
   const [event, setEvent] = useState<Event | null>(null);
   const { user } = useAuth();
@@ -50,6 +53,8 @@ const useEvents = () => {
               owner = "Unknown",
               isExclusive = false,
               invitedUsers = [],
+              declinedUsers = [],
+              participants = [],
             } = eventData;
 
             const timestamp = eventData.date;
@@ -77,9 +82,10 @@ const useEvents = () => {
               time,
               ownerName,
               ownerEmail,
+              invitedUsers: eventData.invitedUsers || [],
+              declinedUsers: eventData.declinedUsers || [],
               participants: eventData.participants || [],
               isExclusive,
-              invitedUsers,
             };
           })
         );
@@ -130,7 +136,6 @@ const useEvents = () => {
                   owner = "Unknown",
                   date = null,
                   isExclusive = false,
-                  invitedUsers = [],
                 } = eventData;
                 const { date: eventDate, time: eventTime } = date
                   ? formatFirestoreTimestamp(date)
@@ -154,9 +159,10 @@ const useEvents = () => {
                   time: eventTime,
                   ownerName,
                   ownerEmail,
+                  invitedUsers: eventData.invitedUsers || [],
+                  declinedUsers: eventData.declinedUsers || [],
                   participants: eventData.participants || [],
                   isExclusive,
-                  invitedUsers,
                 };
               }
               return null;
@@ -196,7 +202,6 @@ const useEvents = () => {
                   owner = "Unknown",
                   date = null,
                   isExclusive = false,
-                  invitedUsers = [],
                 } = eventData;
                 const { date: eventDate, time: eventTime } = date
                   ? formatFirestoreTimestamp(date)
@@ -220,9 +225,10 @@ const useEvents = () => {
                   time: eventTime,
                   ownerName,
                   ownerEmail,
-                  participants: eventData.participants || [],
                   isExclusive,
-                  invitedUsers,
+                  invitedUsers: eventData.invitedUsers || [],
+                  declinedUsers: eventData.declinedUsers || [],
+                  participants: eventData.participants || [],
                 };
               }
               return null;
@@ -231,6 +237,72 @@ const useEvents = () => {
         );
         const filteredEvents = events.filter((event) => event !== null);
         setArrangedEvents(filteredEvents);
+        setEventLoading(false);
+      }
+    );
+    return () => unsubscribe();
+  }, [user, db]);
+
+  /**
+   * Fetches all events the current user has been invited to and updates the state.
+   */
+  useEffect(() => {
+    if (!user || !user.uid) return;
+    const unsubscribe = onSnapshot(
+      doc(db, "users", user.uid),
+      async (userDoc) => {
+        setEventLoading(true);
+        const userData = userDoc.data();
+        const arrangedEventsIds = userData?.invitedEvents || [];
+        const events = await Promise.all(
+          arrangedEventsIds.map(
+            async (eventRef: DocumentReference<any, any>) => {
+              const eventDoc = await getDoc(eventRef);
+              if (eventDoc.exists()) {
+                const eventData = eventDoc.data();
+                const {
+                  title = "Unknown",
+                  type = "Unknown",
+                  description = "No description",
+                  location = "Unknown",
+                  owner = "Unknown",
+                  date = null,
+                  isExclusive = false,
+                } = eventData;
+                const { date: eventDate, time: eventTime } = date
+                  ? formatFirestoreTimestamp(date)
+                  : { date: "Unknown", time: "Unknown" };
+                const ownerRef = doc(db, "users", owner);
+                const ownerSnap = await getDoc(ownerRef);
+                const ownerName = ownerSnap.exists()
+                  ? ownerSnap.data().name
+                  : "Unknown";
+                const ownerEmail = ownerSnap.exists()
+                  ? ownerSnap.data().email
+                  : "Unknown";
+                return {
+                  id: eventDoc.id,
+                  title,
+                  type,
+                  description,
+                  location,
+                  owner,
+                  date: eventDate,
+                  time: eventTime,
+                  ownerName,
+                  ownerEmail,
+                  isExclusive,
+                  invitedUsers: eventData.invitedUsers || [],
+                  declinedUsers: eventData.declinedUsers || [],
+                  participants: eventData.participants || [],
+                };
+              }
+              return null;
+            }
+          )
+        );
+        const filteredEvents = events.filter((event) => event !== null);
+        setInvitedEvents(filteredEvents);
         setEventLoading(false);
       }
     );
@@ -263,7 +335,7 @@ const useEvents = () => {
       const isRegistered = registeredEventIds.some(
         (eventRef: { id: string }) => eventRef.id === eventId
       );
-     
+
       if (isRegistered) {
         return {
           success: false,
@@ -273,14 +345,12 @@ const useEvents = () => {
       const eventData = eventDocSnap.data();
       const isExclusive = eventData.isExclusive || false;
       const invitedUsers = eventData.invitedUsers || [];
-      // checks if user is not invited to event
       if (isExclusive && !invitedUsers.includes(user.uid)) {
         return {
           success: false,
           message: "You are not invited to this exclusive event",
         };
       }
-
 
       await updateDoc(userDocRef, {
         registeredEvents: arrayUnion(eventDocRef),
@@ -389,7 +459,7 @@ const useEvents = () => {
         invitedUsers,
         declinedUsers: declinedUsers || [],
       });
-  
+
       const eventId = eventDocRef.id;
       await updateDoc(userDocRef, {
         arrangedEvents: arrayUnion(eventDocRef),
@@ -404,8 +474,12 @@ const useEvents = () => {
           })
         );
       }
-  
-      return { success: true, id: eventId, message: "Successfully created event" };
+
+      return {
+        success: true,
+        id: eventId,
+        message: "Successfully created event",
+      };
     } catch (error: any) {
       return { success: false, message: error.message };
     } finally {
@@ -413,80 +487,43 @@ const useEvents = () => {
     }
   };
 
-  /** 
- * Method for updating (editing) an event in Firestore.
- * Ensures the user is authenticated and is the owner of the event before updating.
- * 
- * @param eventId - The ID of the event to update.
- * @param updatedData - An object containing the fields to be updated.
- * @returns An object indicating success or failure with a message.
- */
-const updateEvent = async (
-  eventId: string,
-  updatedData: Partial<Event>
-) => {
-  setEventLoading(true);
-  if (!user || !user.uid) {
-    return { success: false, message: "User is not logged in" };
-  }
-
-  try {
-    const eventRef = doc(db, "events", eventId);
-    const eventSnap = await getDoc(eventRef);
-
-    if (!eventSnap.exists()) {
-      return { success: false, message: "Event does not exist" };
+  /**
+   * Method for updating (editing) an event in Firestore.
+   * Ensures the user is authenticated and is the owner of the event before updating.
+   *
+   * @param eventId - The ID of the event to update.
+   * @param updatedData - An object containing the fields to be updated.
+   * @returns An object indicating success or failure with a message.
+   */
+  const updateEvent = async (eventId: string, updatedData: Partial<Event>) => {
+    setEventLoading(true);
+    if (!user || !user.uid) {
+      return { success: false, message: "User is not logged in" };
     }
+    try {
+      const eventRef = doc(db, "events", eventId);
+      const eventSnap = await getDoc(eventRef);
+      if (!eventSnap.exists()) {
+        return { success: false, message: "Event does not exist" };
+      }
+      const eventData = eventSnap.data();
 
-    const eventData = eventSnap.data();
-    if (eventData.owner !== user.uid) {
-      return { success: false, message: "You are not the owner of this event" };
+      if (eventData.owner !== user.uid) {
+        return {
+          success: false,
+          message: "You are not the owner of this event",
+        };
+      }
+      await updateDoc(eventRef, updatedData);
+      return { success: true, message: "Event updated successfully" };
+    } catch (error: any) {
+      return { success: false, message: error.message };
+    } finally {
+      setEventLoading(false);
     }
+  };
 
-    const updatePayload: Partial<Event> = { ...updatedData };
-    if ("isExclusive" in updatedData) {
-      updatePayload.isExclusive = updatedData.isExclusive;
-    }
-
-    if ("invitedUsers" in updatedData) {
-
-      const newInvitedUsers: string[] = Array.isArray(updatedData.invitedUsers) ? updatedData.invitedUsers : [];
-      const currentInvitedUsers: string[] = Array.isArray(eventData.invitedUsers) ? eventData.invitedUsers : [];
-
-      const removedUsers = currentInvitedUsers.filter((userId) => !newInvitedUsers.includes(userId));
-
-      updatePayload.invitedUsers = newInvitedUsers;
-
-      await Promise.all(
-        removedUsers.map(async (userId) => {
-          const userRef = doc(db, "users", userId);
-          await updateDoc(userRef, {
-            invitedEvents: arrayRemove(eventRef),
-          });
-        })
-      );
-
-      await Promise.all(
-        newInvitedUsers.map(async (userId) => {
-          const userRef = doc(db, "users", userId);
-          await updateDoc(userRef, {
-            invitedEvents: arrayUnion(eventRef),
-          });
-        })
-      );
-    }
-
-    await updateDoc(eventRef, updatePayload);
-    return { success: true, message: "Event updated successfully" };
-  } catch (error: any) {
-    console.error("Error updating event:", error);
-    return { success: false, message: error.message };
-  } finally {
-    setEventLoading(false);
-  }
-};
-
-/**
+  /**
    * Method to fetch an event by its ID.
    * @param eventId The ID of the event to fetch.
    * @returns     An object with the event data.
@@ -567,6 +604,7 @@ const updateEvent = async (
       setEventLoading(false);
     }
   };
+
   
 /**
  * 
@@ -635,12 +673,14 @@ const fetchRegisteredNames = async (eventId: string) => {
 };
 
   
+  
 
 
   return {
     allEvents,
     registeredEvents,
     arrangedEvents,
+    invitedEvents,
     eventLoading,
     event,
     register,
@@ -649,7 +689,9 @@ const fetchRegisteredNames = async (eventId: string) => {
     fetchEvent,
     deleteEvent,
     updateEvent,
-    fetchRegisteredNames
+    fetchRegisteredUsers,
+    acceptInvite,
+    declineInvite,
   };
 };
 export default useEvents;

@@ -1,9 +1,13 @@
 "use client";
-import Header from "../components/header";
+import Header from "../components/navbar";
 import { useRouter } from "next/navigation";
 import useAuth from "../hooks/useAuth";
 import { useEffect } from "react";
 
+/**
+ * Profile view component
+ * @returns {JSX.Element}
+ */
 const Profile = () => {
   const { user, userLoading, logout } = useAuth();
   const router = useRouter();
@@ -14,6 +18,10 @@ const Profile = () => {
     }
   }, [user, userLoading, router]);
 
+  /**
+   * Function to handle logout
+   * @returns {Promise<void>}
+   */
   const handleLogout = async () => {
     logout();
   };

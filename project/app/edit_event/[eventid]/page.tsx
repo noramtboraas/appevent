@@ -4,7 +4,7 @@ import { useRouter, useParams } from "next/navigation";
 import { getDoc, doc, updateDoc } from "firebase/firestore";
 import { db } from "../../config/firebase";
 import { Event } from "../../types/event";
-import Header from "../../components/header";
+import Header from "../../components/navbar";
 import useEvents from "../../hooks/useEvents";
 import { AlertTriangle } from "lucide-react";
 import {
@@ -13,8 +13,8 @@ import {
 } from "../../utilities/timeUtilities";
 import { FormErrors } from "../../types/formErrors";
 import { CustomUser } from "../../types/customUser";
-import InviteUserList from "../../components/inviteUserList";
-import { collection, getDocs, arrayRemove, arrayUnion } from "firebase/firestore";
+import InviteUserList from "../../components/invitePopupUserList";
+import { collection, getDocs } from "firebase/firestore";
 
 const EditEventPage: React.FC = () => {
   const router = useRouter();
@@ -249,7 +249,6 @@ const EditEventPage: React.FC = () => {
     <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 p-8">
       <Header />
       <div className="w-full max-w-3xl p-8 bg-white shadow-2xl rounded-3xl mt-11">
-
         <h1 className="text-4xl font-semibold text-blue-600 mb-6 text-center">
           Edit Event
         </h1>
@@ -523,7 +522,6 @@ const EditEventPage: React.FC = () => {
                   }));
                 }
               }}
-
             >
               <option value="" disabled>
                 Select Event Location
@@ -588,8 +586,8 @@ const EditEventPage: React.FC = () => {
           </div>
         )}
 
-         {/* Success message */}
-         {success && (
+        {/* Success message */}
+        {success && (
           <p className="text-green-500 text-sm font-semibold mb-4">{success}</p>
         )}
 

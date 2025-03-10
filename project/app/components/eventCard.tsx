@@ -11,10 +11,13 @@ import {
 import useAuth from "../hooks/useAuth";
 import useEvents from "../hooks/useEvents";
 import { Event } from "../types/event";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { MdDelete, MdEdit } from "react-icons/md";
 import { IoMdGlobe, IoMdLock } from "react-icons/io";
 import { useState } from "react";
+import RegiseredUserPopupList from "./registeredUserPopupList";
+import { CustomUser } from "../types/customUser";
 
 type EventProps = {
   event: Event;
@@ -23,22 +26,45 @@ type EventProps = {
 /**
  * EventCard component displays event details and allows users to register/unregister for an event.
  * @param param - The props object.
- * @returns {JSX.Element} The rendered EventCard component.
+ * @returns {React.JSX.Element} The rendered EventCard component.
  */
 const EventCard = ({ event }: EventProps) => {
   // Register and unregister event functions
-  const { register, unregister, deleteEvent} = useEvents();
+  const { register, unregister, deleteEvent, fetchRegisteredUsers } =
+    useEvents();
   const { user } = useAuth();
   const router = useRouter();
 
   // State variables
   const [isRegistered, setIsRegistered] = React.useState(false);
   const [isOwner, setIsOwner] = React.useState(false);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [registeredUsers, setRegisteredUsers] = useState<CustomUser[]>([]);
 
-  // Check if user is registered or owner of the event
-  React.useEffect(() => {
+  useEffect(() => {
+    const fetchRegisteredUsersList = async (id: string) => {
+      try {
+        const result = await fetchRegisteredUsers(id);
+        if (result && Array.isArray(result)) {
+          setRegisteredUsers(result);
+        } else {
+          setRegisteredUsers([]);
+        }
+      } catch (error) {
+        setRegisteredUsers([]);
+      }
+    };
+
+    if (event?.id) {
+      fetchRegisteredUsersList(event.id);
+    }
+  }, [event.id, fetchRegisteredUsers]);
+
+  useEffect(() => {
     if (!user || !event.participants) return;
-    const participantIds = event.participants.map((ref: any) => ref.id);
+    const participantIds = event.participants.map((ref: any) =>
+      typeof ref === "string" ? ref : ref.id
+    );
     setIsRegistered(participantIds.includes(user.uid));
     setIsOwner(user.uid === event.owner);
   }, [event, user]);
@@ -83,17 +109,18 @@ const EventCard = ({ event }: EventProps) => {
    * Function to handle editing an event
    */
   const handleEditEvent = () => {
-      router.push(`/edit_event/${event.id}`);
+    router.push(`/edit_event/${event.id}`);
   };
 
   return (
     <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-lg p-8 space-y-4">
       <div className="flex justify-between items-center">
-      <h2 className="text-3xl font-bold text-blue-600">{event.title}</h2>
-      {event.isExclusive ? (
-        <IoMdLock className="mr-2 w-6 h-6 text-gray-500"/> ) : (
-        <IoMdGlobe className="mr-2 w-6 h-6 text-gray-500"/>
-      )} 
+        <h2 className="text-3xl font-bold text-blue-600">{event.title}</h2>
+        {event.isExclusive ? (
+          <IoMdLock className="mr-2 w-6 h-6 text-gray-500" />
+        ) : (
+          <IoMdGlobe className="mr-2 w-6 h-6 text-gray-500" />
+        )}
       </div>
       {/* Event date */}
       <p className="text-gray-600 text-xl flex items-center">
@@ -140,16 +167,27 @@ const EventCard = ({ event }: EventProps) => {
         {user && !isOwner && (
           <button
             onClick={isRegistered ? handleUnregister : handleRegister}
-            className={`px-6 py-3 rounded-lg text-lg ${
+            className={`w-52 px-6 py-3 rounded-lg text-lg ${
               isRegistered
                 ? "bg-red-500 hover:bg-red-700"
-                : "bg-blue-500 hover:bg-blue-700"
+                : "bg-green-500 hover:bg-green-700"
             } text-white`}
           >
             {isRegistered ? "Unregister" : "Register"}
           </button>
         )}
+        {/* Button to show attendee popup */}
+        <button
+          className={`${
+            user && isOwner ? "w-full" : "w-56"
+          } px-6 py-3 rounded-lg text-lg bg-blue-500 hover:bg-blue-700 text-white`}
+          onClick={() => setIsPopupOpen(true)}
+        >
+          Show Attendees
+        </button>
+      </div>
 
+      <div className="flex justify-end gap-2">
         {/* If user is an admin and not the owner, show Delete button */}
         {user && user.isAdmin && !isOwner && (
           <button
@@ -160,33 +198,40 @@ const EventCard = ({ event }: EventProps) => {
             <MdDelete className="text-2xl" />
           </button>
         )}
-
-        {/* If user is the owner, show Edit and Delete buttons */}
-        {user && isOwner && (
-          <div className="flex gap-2 ml-auto">
-            <button
-              onClick={handleDeleteEvent}
-              className="p-3 rounded-full bg-red-500 hover:bg-red-700 text-white"
-              data-testid="delete-event"
-            >
-              <MdDelete className="text-2xl" />
-            </button>
-            <button
-              className="p-3 rounded-full bg-blue-500 hover:bg-blue-700 text-white"
-              onClick={handleEditEvent}
-              data-testid="edit-event"
-            >
-              <MdEdit className="text-2xl" />
-            </button>
-          </div>
-        )}
       </div>
+
+      {/* If user is the owner, show Edit and Delete buttons */}
+      {user && isOwner && (
+        <div className="flex justify-end gap-2">
+          <button
+            onClick={handleDeleteEvent}
+            className="p-3 rounded-full bg-red-500 hover:bg-red-700 text-white"
+            data-testid="delete-event"
+          >
+            <MdDelete className="text-2xl" />
+          </button>
+          <button
+            className="p-3 rounded-full bg-blue-500 hover:bg-blue-700 text-white"
+            onClick={handleEditEvent}
+            data-testid="edit-event"
+          >
+            <MdEdit className="text-2xl" />
+          </button>
+        </div>
+      )}
+
+      {/* Attendee Popup */}
+      {isPopupOpen && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+          <RegiseredUserPopupList
+            users={registeredUsers}
+            onClose={() => setIsPopupOpen(false)}
+            buttonText="Attendees"
+          />
+        </div>
+      )}
     </div>
   );
 };
 
 export default EventCard;
-
-
-
-
