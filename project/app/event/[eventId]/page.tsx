@@ -6,6 +6,8 @@ import Header from "../../components/navbar";
 import EventCard from "../../components/eventCard";
 import useAuth from "../../hooks/useAuth";
 import { useRouter } from "next/navigation";
+import React from "react";
+import { Event } from "../../types/event";
 
 /**
  * EventPage component fetches event data and renders the EventCard component.
@@ -13,9 +15,25 @@ import { useRouter } from "next/navigation";
  */
 const EventPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
-  const { fetchEvent, event } = useEvents();
+  const { fetchEvent } = useEvents();
+  const [event, setEvent] = React.useState<Event | null>(null);
   const { user, userLoading } = useAuth();
   const router = useRouter();
+
+  useEffect(() => {
+    const fetchAndSetEvent = async () => {
+      if (!eventId) return;
+
+      const result = await fetchEvent(eventId);
+      if (result.success) {
+        if (result.event) {
+          setEvent(result.event as unknown as Event);
+        }
+      }
+    };
+
+    fetchAndSetEvent();
+  }, [eventId]);
 
   useEffect(() => {
     if (!userLoading && !user) {

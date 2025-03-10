@@ -17,7 +17,6 @@ import { formatFirestoreTimestamp } from "../utilities/timeUtilities";
 import useAuth from "./useAuth";
 import { Event } from "../types/event";
 import { CustomUser } from "../types/customUser";
-import { IdTokenResult } from "firebase/auth";
 
 /**
  * Custom hook to manage events.
@@ -34,7 +33,7 @@ const useEvents = () => {
   const { user } = useAuth();
 
   /**
-   * Fetches all events from the Firestore database and updates the state.
+   * Fetches all events from the Firestore database and updates the state and filters out uninvited events.
    */
   useEffect(() => {
     const unsubscribe = onSnapshot(
@@ -342,10 +341,16 @@ const useEvents = () => {
           message: "User is already registered for this event",
         };
       }
+      
       const eventData = eventDocSnap.data();
       const isExclusive = eventData.isExclusive || false;
       const invitedUsers = eventData.invitedUsers || [];
-      if (isExclusive && !invitedUsers.includes(user.uid)) {
+
+      const invitedUserIds = invitedUsers.map(
+        (invitedUser: { id: any }) => invitedUser.id
+      );
+
+      if (isExclusive && !invitedUserIds.includes(user.uid)) {
         return {
           success: false,
           message: "You are not invited to this exclusive event",
@@ -398,6 +403,22 @@ const useEvents = () => {
           message: "User is not registered for this event",
         };
       }
+
+      const eventData = eventDocSnap.data();
+      const isExclusive = eventData.isExclusive || false;
+      const invitedUsers = eventData.invitedUsers || [];
+
+      const invitedUserIds = invitedUsers.map(
+        (invitedUser: { id: any }) => invitedUser.id
+      );
+
+      if (isExclusive && !invitedUserIds.includes(user.uid)) {
+        return {
+          success: false,
+          message: "You are not invited to this exclusive event",
+        };
+      }
+
       await updateDoc(userDocRef, {
         registeredEvents: arrayRemove(eventDocRef),
       });
@@ -431,8 +452,7 @@ const useEvents = () => {
     title: string,
     type: string,
     isExclusive: boolean,
-    invitedUsers: string[],
-    declinedUsers: string[]
+    invitedUsers: string[]
   ) => {
     setEventLoading(true);
     if (!user || !user.uid) {
@@ -447,6 +467,10 @@ const useEvents = () => {
         return { success: false, message: "User does not exist" };
       }
 
+      const invitedUserRefs = invitedUsers.map(
+        (userId) => doc(db, "users", userId) as DocumentReference
+      );
+
       const eventDocRef = await addDoc(collection(db, "events"), {
         title,
         type,
@@ -456,8 +480,8 @@ const useEvents = () => {
         location,
         owner: user.uid,
         isExclusive,
-        invitedUsers,
-        declinedUsers: declinedUsers || [],
+        invitedUsers: invitedUserRefs,
+        declinedUsers: [],
       });
 
       const eventId = eventDocRef.id;
@@ -495,7 +519,16 @@ const useEvents = () => {
    * @param updatedData - An object containing the fields to be updated.
    * @returns An object indicating success or failure with a message.
    */
-  const updateEvent = async (eventId: string, updatedData: Partial<Event>) => {
+  const updateEvent = async (
+    eventId: string,
+    title: string,
+    type: string,
+    description: string,
+    date: Date,
+    location: string,
+    isExclusive: boolean,
+    invitedUsers: string[]
+  ) => {
     setEventLoading(true);
     if (!user || !user.uid) {
       return { success: false, message: "User is not logged in" };
@@ -514,7 +547,19 @@ const useEvents = () => {
           message: "You are not the owner of this event",
         };
       }
-      await updateDoc(eventRef, updatedData);
+
+      console.log("Here is invited users", invitedUsers);
+      await updateDoc(eventRef, {
+        title,
+        type,
+        description,
+        date,
+        location,
+        isExclusive,
+        invitedUsers: invitedUsers.map(
+          (userId) => doc(db, "users", userId) as DocumentReference
+        ),
+      });
       return { success: true, message: "Event updated successfully" };
     } catch (error: any) {
       return { success: false, message: error.message };
@@ -546,35 +591,36 @@ const useEvents = () => {
         ? formatFirestoreTimestamp(eventData.date)
         : { date: "Unknown", time: "Unknown" };
 
-      setEvent({
-        id: eventSnap.id,
-        title: eventData.title,
-        type: eventData.type,
-        description: eventData.description,
-        location: eventData.location,
-        owner: eventData.owner,
-        date,
-        time,
-        ownerName: "Unknown",
-        ownerEmail: "Unknown",
-        participants: eventData.participants || [],
-        isExclusive: eventData.isExclusive || false,
-        invitedUsers: eventData.invitedUsers || [],
-      });
+      let ownerName = "Unknown";
+      let ownerEmail = "Unknown";
 
       if (eventData.owner) {
         const ownerRef = doc(db, "users", eventData.owner);
         const ownerSnap = await getDoc(ownerRef);
         if (ownerSnap.exists()) {
-          setEvent((prevEvent) => ({
-            ...prevEvent!,
-            ownerName: ownerSnap.data().name,
-            ownerEmail: ownerSnap.data().email,
-          }));
+          ownerName = ownerSnap.data().name;
+          ownerEmail = ownerSnap.data().email;
         }
       }
 
-      return { success: true, message: "Event fetched successfully" };
+      const event: Event = {
+        id: eventSnap.id,
+        title: eventData.title,
+        type: eventData.type,
+        description: eventData.description || "",
+        location: eventData.location,
+        owner: eventData.owner,
+        ownerName,
+        ownerEmail,
+        date,
+        time,
+        participants: eventData.participants || [],
+        isExclusive: eventData.isExclusive || false,
+        invitedUsers: eventData.invitedUsers || [],
+        declinedUsers: eventData.declinedUsers || [],
+      };
+
+      return { success: true, message: "Event fetched successfully", event };
     } catch (error) {
       return { success: false, message: "Failed to fetch event" };
     } finally {
@@ -605,76 +651,270 @@ const useEvents = () => {
     }
   };
 
-  
-/**
- * 
- * @param eventId id of event
- * @returns array of the names (string) of all registered users of the event given
- */
-const fetchRegisteredNames = async (eventId: string) => {
-  try {
+  /**
+   * Method to fetch all registered users of an event.
+   * @param eventId id of event
+   * @returns array of the users as CustomUser objects
+   */
+  const fetchRegisteredUsers = async (
+    eventId: string
+  ): Promise<CustomUser[]> => {
+    try {
+      setEventLoading(true);
+
+      const eventDocRef = doc(db, "events", eventId);
+      const eventDocSnap = await getDoc(eventDocRef);
+      if (!eventDocSnap.exists()) {
+        return [];
+      }
+
+      const eventData = eventDocSnap.data();
+      const participants = eventData?.participants || [];
+
+      const userInfo = await Promise.all(
+        participants.map(async (participant: DocumentReference) => {
+          if (participant instanceof DocumentReference) {
+            const participantDocSnap = await getDoc(participant);
+            if (participantDocSnap.exists()) {
+              const userData = participantDocSnap.data();
+              return {
+                uid: participantDocSnap.id,
+                name: userData?.name || "Unknown User",
+                email: userData?.email || null,
+                registeredEvents: userData?.registeredEvents || [],
+                invitedEvents: userData?.invitedEvents || [],
+                declinedEvents: userData?.declinedEvents || [],
+                arrangedEvents: userData?.arrangedEvents || [],
+                isAdmin: userData?.isAdmin || false,
+                isSuperAdmin: userData?.isSuperAdmin || false,
+              } as CustomUser;
+            }
+          }
+
+          return {
+            uid: "Unknown",
+            name: "Unknown User",
+            email: null,
+            registeredEvents: [],
+            invitedEvents: [],
+            declinedEvents: [],
+            arrangedEvents: [],
+            isAdmin: false,
+            isSuperAdmin: false,
+          } as unknown as CustomUser;
+        })
+      );
+
+      return userInfo;
+    } catch (error) {
+      console.error("Error fetching registered users:", error);
+      return [];
+    } finally {
+      setEventLoading(false);
+    }
+  };
+
+  /**
+   * Method to fetch all invited users of an event.
+   * @param eventId id of event
+   * @returns array of the users as CustomUser objects
+   */
+  const fetchInvitedUsers = async (eventId: string): Promise<CustomUser[]> => {
+    try {
+      setEventLoading(true);
+
+      const eventDocRef = doc(db, "events", eventId);
+      const eventDocSnap = await getDoc(eventDocRef);
+      if (!eventDocSnap.exists()) {
+        return [];
+      }
+
+      const eventData = eventDocSnap.data();
+      const invitedUsers = eventData?.invitedUsers || [];
+
+      const userInfo = await Promise.all(
+        invitedUsers.map(async (invitedUser: DocumentReference) => {
+          if (invitedUser instanceof DocumentReference) {
+            const participantDocSnap = await getDoc(invitedUser);
+            if (participantDocSnap.exists()) {
+              const userData = participantDocSnap.data();
+              return {
+                uid: participantDocSnap.id,
+                name: userData?.name || "Unknown User",
+                email: userData?.email || null,
+                registeredEvents: userData?.registeredEvents || [],
+                invitedEvents: userData?.invitedEvents || [],
+                declinedEvents: userData?.declinedEvents || [],
+                arrangedEvents: userData?.arrangedEvents || [],
+                isAdmin: userData?.isAdmin || false,
+                isSuperAdmin: userData?.isSuperAdmin || false,
+              } as CustomUser;
+            }
+          }
+
+          return {
+            uid: "Unknown",
+            name: "Unknown User",
+            email: null,
+            registeredEvents: [],
+            invitedEvents: [],
+            declinedEvents: [],
+            arrangedEvents: [],
+            isAdmin: false,
+            isSuperAdmin: false,
+          } as unknown as CustomUser;
+        })
+      );
+
+      return userInfo;
+    } catch (error) {
+      console.error("Error fetching registered users:", error);
+      return [];
+    } finally {
+      setEventLoading(false);
+    }
+  };
+
+  /**
+   * Method to fetch all declined users of an event.
+   * @param eventId ID of the event
+   * @returns array of the users as CustomUser objects
+   */
+  const fetchDeclinedUsers = async (eventId: string): Promise<CustomUser[]> => {
+    try {
+      setEventLoading(true);
+
+      const eventDocRef = doc(db, "events", eventId);
+      const eventDocSnap = await getDoc(eventDocRef);
+      if (!eventDocSnap.exists()) {
+        return [];
+      }
+
+      const eventData = eventDocSnap.data();
+      const declinedUsers = eventData?.declinedUsers || [];
+
+      const userInfo = await Promise.all(
+        declinedUsers.map(async (declinedUser: DocumentReference) => {
+          if (declinedUser instanceof DocumentReference) {
+            const participantDocSnap = await getDoc(declinedUser);
+            if (participantDocSnap.exists()) {
+              const userData = participantDocSnap.data();
+              return {
+                uid: participantDocSnap.id,
+                name: userData?.name || "Unknown User",
+                email: userData?.email || null,
+                registeredEvents: userData?.registeredEvents || [],
+                invitedEvents: userData?.invitedEvents || [],
+                declinedEvents: userData?.declinedEvents || [],
+                arrangedEvents: userData?.arrangedEvents || [],
+                isAdmin: userData?.isAdmin || false,
+                isSuperAdmin: userData?.isSuperAdmin || false,
+              } as CustomUser;
+            }
+          }
+
+          return {
+            uid: "Unknown",
+            name: "Unknown User",
+            email: null,
+            registeredEvents: [],
+            invitedEvents: [],
+            declinedEvents: [],
+            arrangedEvents: [],
+            isAdmin: false,
+            isSuperAdmin: false,
+          } as unknown as CustomUser;
+        })
+      );
+
+      return userInfo;
+    } catch (error) {
+      console.error("Error fetching event users:", error);
+      return [];
+    } finally {
+      setEventLoading(false);
+    }
+  };
+
+  /**
+   * Method to accept an invite to an event.
+   * @param eventId The ID of the event to accept.
+   * @returns An object with a success flag and a message.
+   */
+  const acceptInvite = async (eventId: string) => {
     setEventLoading(true);
-    if (!eventId) return { success: false, message: "No event ID provided" };
-
-    const eventRef = doc(db, "events", eventId);
-    const eventSnap = await getDoc(eventRef);
-
-    if (!eventSnap.exists()) {
-      return { success: false, message: "Event not found" };
+    if (!user || !user.uid) {
+      return { success: false, message: "User is not logged in" };
     }
+    try {
+      const eventDocRef = doc(db, "events", eventId);
+      const eventDocSnap = await getDoc(eventDocRef);
+      const userDocRef = doc(db, "users", user.uid);
+      const userDocSnap = await getDoc(userDocRef);
 
-    const eventData = eventSnap.data();
-    const participants = eventData?.participants || [];
-
-    // Check if participants is an array
-    if (!Array.isArray(participants)) {
-      return { success: false, message: "Participants data is not an array" };
-    }
-
-    // Fetch user names for each participant (either user ID or document path)
-    const registeredNamesPromises = participants.map(async (participant) => {
-      let userRef;
-
-      // If participant is a string (userId), create a document reference
-      if (typeof participant === "string") {
-        // Check if the string is a valid document path (e.g., /users/userId)
-        if (participant.startsWith("/users/")) {
-          // If it is a document path, use it to create a reference
-          userRef = doc(db, participant); // Create reference from path
-        } else {
-          // If it's just a user ID (without a path), assume it's the user ID
-          userRef = doc(db, "users", participant); // Create reference from user ID
-        }
-      } else if (participant instanceof DocumentReference) {
-        // If it's already a DocumentReference, use it directly
-        userRef = participant;
-      } else {
-        return "Unknown"; // If it's neither, return "Unknown"
+      if (!eventDocSnap.exists()) {
+        return { success: false, message: "Event does not exist" };
       }
 
-      const userSnap = await getDoc(userRef); // Fetch the user document
-
-      if (userSnap.exists()) {
-        return userSnap.data()?.name || "Unknown"; // Return the user's name or "Unknown"
+      if (!userDocSnap.exists()) {
+        return { success: false, message: "User does not exist" };
       }
 
-      return "Unknown"; // If user not found, return "Unknown"
-    });
+      await updateDoc(userDocRef, {
+        registeredEvents: arrayUnion(eventDocRef),
+        declinedEvents: arrayRemove(eventDocRef),
+      });
 
-    const registeredNames = await Promise.all(registeredNamesPromises); // Wait for all promises to resolve
+      await updateDoc(eventDocRef, {
+        participants: arrayUnion(userDocRef),
+        declinedUsers: arrayRemove(userDocRef),
+      });
+    } catch (error: any) {
+      return { success: false, message: error.message };
+    } finally {
+      setEventLoading(false);
+    }
+  };
 
-    return { success: true, registeredNames };
-  } catch (error) {
-    console.error("Error fetching registered users:", error);
-    return { success: false, message: "Failed to fetch registered users" };
-  } finally {
-    setEventLoading(false);
-  }
-};
+  /**
+   * Method to decline an invite to an event.
+   * @param eventId The ID of the event to decline.
+   * @returns An object with a success flag and a message.
+   */
+  const declineInvite = async (eventId: string) => {
+    setEventLoading(true);
+    if (!user || !user.uid) {
+      return { success: false, message: "User is not logged in" };
+    }
+    try {
+      const eventDocRef = doc(db, "events", eventId);
+      const eventDocSnap = await getDoc(eventDocRef);
+      const userDocRef = doc(db, "users", user.uid);
+      const userDocSnap = await getDoc(userDocRef);
 
-  
-  
+      if (!eventDocSnap.exists()) {
+        return { success: false, message: "Event does not exist" };
+      }
 
+      if (!userDocSnap.exists()) {
+        return { success: false, message: "User does not exist" };
+      }
+
+      await updateDoc(userDocRef, {
+        declinedEvents: arrayUnion(eventDocRef),
+        registeredEvents: arrayRemove(eventDocRef),
+      });
+
+      await updateDoc(eventDocRef, {
+        declinedUsers: arrayUnion(userDocRef),
+        participants: arrayRemove(userDocRef),
+      });
+    } catch (error: any) {
+      return { success: false, message: error.message };
+    } finally {
+      setEventLoading(false);
+    }
+  };
 
   return {
     allEvents,
@@ -690,6 +930,8 @@ const fetchRegisteredNames = async (eventId: string) => {
     deleteEvent,
     updateEvent,
     fetchRegisteredUsers,
+    fetchInvitedUsers,
+    fetchDeclinedUsers,
     acceptInvite,
     declineInvite,
   };

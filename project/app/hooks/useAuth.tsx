@@ -13,6 +13,7 @@ import {
   updateDoc,
   onSnapshot,
   collection,
+  getDocs,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
 import { CustomUser } from "../types/customUser";
@@ -24,7 +25,7 @@ import { CustomUser } from "../types/customUser";
 const useAuth = () => {
   const [user, setUser] = useState<CustomUser | null>(null);
   const [userLoading, setUserLoading] = useState<boolean>(true);
-  const [users, setUsers] = useState<CustomUser[]>([]);
+  const [allUsers, setAllUsers] = useState<CustomUser[]>([]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -215,13 +216,15 @@ const useAuth = () => {
         } as unknown as CustomUser;
       });
 
-      setUsers(usersList);
+      setAllUsers(usersList);
     });
 
     return () => unsubscribe();
   }, [db]);
 
-  return { user, login, register, logout, setAdmin, userLoading, users, setUsers };
+
+
+  return { user, login, register, logout, setAdmin, userLoading, allUsers};
 };
 
 export default useAuth;

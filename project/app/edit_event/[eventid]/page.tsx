@@ -1,84 +1,81 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { useRouter, useParams } from "next/navigation";
-import { getDoc, doc, updateDoc } from "firebase/firestore";
-import { db } from "../../config/firebase";
-import { Event } from "../../types/event";
+import { useParams } from "next/navigation";
 import Header from "../../components/navbar";
 import useEvents from "../../hooks/useEvents";
 import { AlertTriangle } from "lucide-react";
-import {
-  convertFirestoreTimestamp,
-  formatFirestoreTimestamp,
-} from "../../utilities/timeUtilities";
+import { convertFirestoreTimestamp } from "../../utilities/timeUtilities";
 import { FormErrors } from "../../types/formErrors";
 import { CustomUser } from "../../types/customUser";
 import InviteUserList from "../../components/invitePopupUserList";
-import { collection, getDocs } from "firebase/firestore";
+import useAuth from "../../hooks/useAuth";
+import { useRouter } from "next/navigation";
 
 const EditEventPage: React.FC = () => {
+  const { eventId } = useParams<{ eventId: string }>();
   const router = useRouter();
-  const { eventid } = useParams();
-  const [eventData, setEventData] = useState<Event | null>(null);
-  const [loading, setLoading] = useState(true);
-  const { updateEvent } = useEvents();
+  const {
+    fetchEvent,
+    updateEvent,
+    fetchRegisteredUsers,
+    fetchInvitedUsers,
+    fetchDeclinedUsers,
+  } = useEvents();
+  const { allUsers, user, userLoading } = useAuth();
 
   useEffect(() => {
-    if (!eventid) return;
-
-    const fetchEvent = async () => {
-      try {
-        const eventRef = doc(db, "events", eventid as string);
-        const eventSnap = await getDoc(eventRef);
-    
-        if (eventSnap.exists()) {
-          const eventData = eventSnap.data() as Event;
-          const formatted = formatFirestoreTimestamp(eventData.date);
-    
-          setEventData({
-            ...eventData,
-            date: formatted.date,
-            time: formatted.time,
-          });
-    
-          setTitle(eventData.title || "");
-          setDescription(eventData.description || "");
-          setType(eventData.type || "");
-          setDate(formatted.date || "");
-          setTime(formatted.time || "");
-          setLocation(eventData.location || "");
-          setIsExclusive(eventData.isExclusive || false);
-    
-          // Konverter bruker-IDer til CustomUser-objekter
-          const invitedUserObjects = users.filter(user => eventData.invitedUsers?.includes(user.uid));
-          setInvitedUsers(invitedUserObjects);
-        } else {
-          alert("Event not found!");
-          router.push("/my_events");
-        }
-      } catch (error) {
-        console.error("Error fetching event:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    fetchEvent();
-  }, [eventid]); // Runs when eventid changes
+    if (!userLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, userLoading, router]);
 
   const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
   const [type, setType] = useState("");
-  const [customType, setCustomType] = useState("");
+  const [description, setDescription] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
-  const [success, setSuccess] = useState("");
   const [location, setLocation] = useState("");
-  const [customLocation, setCustomLocation] = useState("");
+  const [participants, setParticipants] = useState<CustomUser[]>([]);
   const [isExclusive, setIsExclusive] = useState(false);
-  const [showPopup, setShowPopup] = useState(false);
-  const [users, setUsers] = useState<CustomUser[]>([]);
   const [invitedUsers, setInvitedUsers] = useState<CustomUser[]>([]);
+  const [declinedUsers, setDeclinedUsers] = useState<CustomUser[]>([]);
+
+  useEffect(() => {
+    const fetchAndSetEvent = async () => {
+      if (!eventId) return;
+
+      const result = await fetchEvent(eventId);
+      if (result.success && result.event) {
+        const fetchedEvent = result.event;
+
+        setTitle(fetchedEvent.title);
+        setType(fetchedEvent.type);
+        setDescription(fetchedEvent.description ?? "");
+        setDate(fetchedEvent.date);
+        setTime(fetchedEvent.time);
+        setLocation(fetchedEvent.location);
+
+        const fetchedParticipants = await fetchRegisteredUsers(eventId);
+        const fetchedInvitedUsers = await fetchInvitedUsers(eventId);
+        const fetchedDeclinedUsers = await fetchDeclinedUsers(eventId);
+        setParticipants(fetchedParticipants);
+        setInvitedUsers(fetchedInvitedUsers);
+        setDeclinedUsers(fetchedDeclinedUsers);
+
+        setIsExclusive(fetchedEvent.isExclusive ?? false);
+      }
+    };
+
+    fetchAndSetEvent();
+  }, [eventId]);
+
+  const [customLocation, setCustomLocation] = useState("");
+  const [customType, setCustomType] = useState("");
+
+  const [isPopUpOpen, setIsPopupOpen] = useState(false);
+  const [success, setSuccess] = useState("");
+
+  const [users, setUsers] = useState<CustomUser[]>([]);
 
   const [errors, setErrors] = useState<FormErrors>({
     title: "",
@@ -111,41 +108,30 @@ const EditEventPage: React.FC = () => {
     "Other",
   ];
 
-  const fetchUsers = async () => {
-    try {
-      const usersCollection = collection(db, "users");
-      const snapshot = await getDocs(usersCollection);
-  
-      const userList: CustomUser[] = snapshot.docs.map((doc) => {
-        const data = doc.data();
-        return {
-          uid: doc.id,
-          name: data.name ?? "Unknown",
-        } as CustomUser;
-      });
-  
-      setUsers(userList);
-    } catch (error) {
-      console.error("Error fetching users:", error);
+  useEffect(() => {
+    if (!isExclusive) {
+      setInvitedUsers([]);
     }
-  };
+  }, [isExclusive]);
 
   /**
    * Toggles the invite status of a user.
    * @param {string} userId - The user id.
    */
-  const toggleInvite = (userId: string) => {
-    setInvitedUsers((prev) => {
-      const alreadyInvited = prev.some((u) => u.uid === userId);
-      return alreadyInvited
-        ? prev.filter((u) => u.uid !== userId)
-        : [...prev, users.find((u) => u.uid === userId)!];
+  const toggleInvite = (uid: string) => {
+    setInvitedUsers((prevInvitedUsers) => {
+      if (prevInvitedUsers.some((user) => user.uid === uid)) {
+        return prevInvitedUsers.filter((user) => user.uid !== uid);
+      } else {
+        const invitedUser = allUsers.find((user) => user.uid === uid);
+        return invitedUser
+          ? [...prevInvitedUsers, invitedUser]
+          : prevInvitedUsers;
+      }
     });
   };
 
-  const handleUpdate = async () => {
-    if (!eventData) return;
-
+  const handleUpdateEvent = async () => {
     const newErrors: FormErrors = {
       title: "",
       description: "",
@@ -159,7 +145,8 @@ const EditEventPage: React.FC = () => {
     };
 
     if (isExclusive && invitedUsers.length === 0) {
-      newErrors.invitedUsers = "At least one user must be invited for exclusive events";
+      newErrors.invitedUsers =
+        "At least one user must be invited for exclusive events";
       setErrors(newErrors);
     }
 
@@ -205,43 +192,33 @@ const EditEventPage: React.FC = () => {
 
     const finalType = type === "Other" ? customType : type;
     const finalLocation = location === "Other" ? customLocation : location;
-    const newInvitedUserIds = invitedUsers.map(user => user.uid);
-    const currentInvitedUserIds = eventData.invitedUsers || [];
 
-    const removedUsers = currentInvitedUserIds.filter(uid => !newInvitedUserIds.includes(uid));
-
-    await Promise.all(
-      removedUsers.map(async (userId) => {
-        const userRef = doc(db, "users", userId);
-        await updateDoc(userRef, {
-          invitedEvents: arrayRemove(doc(db, "events", eventid as string)),
-        });
-      })
-    );
-
-    await Promise.all(
-      newInvitedUserIds.map(async (userId) => {
-        const userRef = doc(db, "users", userId);
-        await updateDoc(userRef, {
-          invitedEvents: arrayUnion(doc(db, "events", eventid as string)),
-        });
-      })
-    );
-
-    const response = await updateEvent(eventid as string, {
-      date: timestamp,
-      description,
-      location: finalLocation,
+    const response = await updateEvent(
+      eventId,
       title,
-      type: finalType,
+      finalType,
+      description,
+      timestamp,
+      finalLocation,
       isExclusive,
-      invitedUsers: newInvitedUserIds,
-    });
+      invitedUsers.map((user) => user.uid)
+    );
 
     if (response.success) {
-      setSuccess("Event updated successfully!");
+      setSuccess("Event updated successfully");
+      setErrors({
+        title: "",
+        description: "",
+        type: "",
+        customType: "",
+        date: "",
+        location: "",
+        customLocation: "",
+        time: "",
+        invitedUsers: "",
+      });
     } else {
-      alert("Failed to update event: " + response.message);
+      alert("Failed to update event");
     }
   };
 
@@ -423,16 +400,21 @@ const EditEventPage: React.FC = () => {
 
         {/* Invite friends button */}
         {isExclusive && (
-          <button
-            type="button"
-            className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-4"
-            onClick={() => {
-              fetchUsers();
-              setShowPopup(true);
-            }}
-          >
-            Invite friends
-          </button>
+          <>
+            <button
+              type="button"
+              data-testid="invite-users-button"
+              className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
+              onClick={() => {
+                setIsPopupOpen(true);
+              }}
+            >
+              Invite friends
+            </button>
+            {errors.invitedUsers && (
+              <p className="text-red-500 text-sm mt-1">{errors.invitedUsers}</p>
+            )}
+          </>
         )}
 
         {/* Date input */}
@@ -592,7 +574,7 @@ const EditEventPage: React.FC = () => {
         )}
 
         <button
-          onClick={handleUpdate}
+          onClick={handleUpdateEvent}
           className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full"
         >
           Save Changes
@@ -600,10 +582,16 @@ const EditEventPage: React.FC = () => {
       </div>
 
       {/* Invite user popup */}
-      {showPopup && (
+      {isPopUpOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-            <InviteUserList users={users} invitedUsers={invitedUsers} toggleInvite={toggleInvite} onClose={() => setShowPopup(false)} />
-            </div>
+          <InviteUserList
+            users={allUsers}
+            invitedUsers={invitedUsers}
+            toggleInvite={toggleInvite}
+            onClose={() => setIsPopupOpen(false)}
+            buttonText={"Attendees"}
+          />
+        </div>
       )}
     </div>
   );

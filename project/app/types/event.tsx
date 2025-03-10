@@ -1,3 +1,4 @@
+import { CustomUser } from "../types/customUser";
 export interface Event {
   id: string;
   title: string;
@@ -9,8 +10,8 @@ export interface Event {
   owner: string;
   ownerName: string;
   ownerEmail: string;
-  participants: Array<string>;
+  participants: Array<CustomUser>;
   isExclusive?: boolean;
-  invitedUsers?: Array<string>;
-  declinedUsers?: Array<string>;
+  invitedUsers?: Array<CustomUser>;
+  declinedUsers?: Array<CustomUser>;
 }

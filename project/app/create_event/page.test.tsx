@@ -131,7 +131,7 @@ describe("CreateEvent Component", () => {
   test("Shows invite friend popup list when invited friends button is clicked after selecting private event", async () => {
     // Arrange
     render(<CreateEvent />);
-    (useAuth as jest.Mock).mockReturnValue({ users: [{}] });
+    (useAuth as jest.Mock).mockReturnValue({ allUsers: [{}] });
 
     // Act
     const privateEventCheckbox = await screen.findByTestId(

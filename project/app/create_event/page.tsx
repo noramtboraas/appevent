@@ -8,8 +8,6 @@ import { convertFirestoreTimestamp } from "../utilities/timeUtilities";
 import { useRouter } from "next/navigation";
 import { FormErrors } from "../types/formErrors";
 import InviteUserList from "../components/invitePopupUserList";
-import { db } from "../config/firebase";
-import { collection, getDocs } from "firebase/firestore";
 import { CustomUser } from "../types/customUser";
 
 /**
@@ -17,7 +15,7 @@ import { CustomUser } from "../types/customUser";
  * @returns {JSX.Element} The rendered CreateEvent component.
  */
 const CreateEvent: React.FC = () => {
-  const { user, userLoading } = useAuth();
+  const { user, userLoading, allUsers } = useAuth();
   const router = useRouter();
   const { createEvent } = useEvents();
 
@@ -39,7 +37,6 @@ const CreateEvent: React.FC = () => {
   const [success, setSuccess] = useState("");
   const [isExclusive, setIsExclusive] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [users, setUsers] = useState<CustomUser[]>([]);
   const [invitedUsers, setInvitedUsers] = useState<CustomUser[]>([]);
   const [errors, setErrors] = useState<FormErrors>({
     title: "",
@@ -74,39 +71,20 @@ const CreateEvent: React.FC = () => {
   ];
 
   /**
-   * Fetches users from the database.
-   */
-  const fetchUsers = async () => {
-    try {
-      const usersCollection = collection(db, "users");
-      const snapshot = await getDocs(usersCollection);
-
-      const userList: CustomUser[] = snapshot.docs.map((doc) => {
-        const data = doc.data();
-        return {
-          uid: doc.id,
-          name: data.name ?? "Unknown",
-        } as CustomUser;
-      });
-      setUsers(userList);
-    } catch (error) {
-      console.error("Error fetching users:", error);
-    }
-  };
-
-  /**
    * Toggles the invite status of a user.
    * @param {string} userId - The user id.
    */
-  const toggleInvite = (userId: string) => {
-    setInvitedUsers((prev) => {
-      const alreadyInvited = prev.some((u) => u.uid === userId);
-      return alreadyInvited
-        ? prev.filter((u) => u.uid !== userId)
-        : [...prev, users.find((u) => u.uid === userId)!];
+  const toggleInvite = (uid: string) => {
+    setInvitedUsers((prevInvitedUsers) => {
+      if (prevInvitedUsers.some((user) => user.uid === uid)) {
+        return prevInvitedUsers.filter((user) => user.uid !== uid);
+      } else {
+        const invitedUser = allUsers.find((user) => user.uid === uid);
+        return invitedUser ? [...prevInvitedUsers, invitedUser] : prevInvitedUsers;
+      }
     });
   };
-
+  
   /**
    * Function to handle creating an event
    * @returns {Promise<void>}
@@ -184,8 +162,7 @@ const CreateEvent: React.FC = () => {
       title,
       finalType,
       isExclusive,
-      invitedUsers.map((user) => user.uid),
-      declinedUsers
+      invitedUsers.map((user) => user.uid)
     );
 
     if (response.success) {
@@ -410,7 +387,6 @@ const CreateEvent: React.FC = () => {
               data-testid="invite-users-button"
               className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
               onClick={() => {
-                fetchUsers();
                 setIsPopupOpen(true);
               }}
             >
@@ -595,7 +571,7 @@ const CreateEvent: React.FC = () => {
       {isPopupOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
           <InviteUserList
-            users={users}
+            users={allUsers}
             invitedUsers={invitedUsers}
             toggleInvite={toggleInvite}
             onClose={() => setIsPopupOpen(false)}
