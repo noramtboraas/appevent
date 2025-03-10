@@ -341,7 +341,7 @@ const useEvents = () => {
           message: "User is already registered for this event",
         };
       }
-      
+
       const eventData = eventDocSnap.data();
       const isExclusive = eventData.isExclusive || false;
       const invitedUsers = eventData.invitedUsers || [];
@@ -527,7 +527,8 @@ const useEvents = () => {
     date: Date,
     location: string,
     isExclusive: boolean,
-    invitedUsers: string[]
+    invitedUsers: string[],
+    participants: string[]
   ) => {
     setEventLoading(true);
     if (!user || !user.uid) {
@@ -548,7 +549,26 @@ const useEvents = () => {
         };
       }
 
-      console.log("Here is invited users", invitedUsers);
+      let newParticipants = participants;
+
+      if (isExclusive) {
+        newParticipants = participants.filter((participant) =>
+          invitedUsers.some((invitedUser) => invitedUser === participant)
+        );
+      }
+
+      const removedParticipants = participants.filter(
+        (participant) => !newParticipants.includes(participant)
+      );
+
+      removedParticipants.forEach(async (userID) => {
+        const userRef = doc(db, "users", userID);
+
+        await updateDoc(userRef, {
+          invitedEvents: arrayRemove(eventRef),
+        });
+      });
+
       await updateDoc(eventRef, {
         title,
         type,
@@ -557,6 +577,9 @@ const useEvents = () => {
         location,
         isExclusive,
         invitedUsers: invitedUsers.map(
+          (userId) => doc(db, "users", userId) as DocumentReference
+        ),
+        participants: newParticipants.map(
           (userId) => doc(db, "users", userId) as DocumentReference
         ),
       });

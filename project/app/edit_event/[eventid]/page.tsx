@@ -201,7 +201,8 @@ const EditEventPage: React.FC = () => {
       timestamp,
       finalLocation,
       isExclusive,
-      invitedUsers.map((user) => user.uid)
+      invitedUsers.map((user) => user.uid),
+      participants.map((user) => user.uid)
     );
 
     if (response.success) {
