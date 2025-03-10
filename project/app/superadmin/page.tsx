@@ -1,21 +1,15 @@
 "use client";
 import * as React from "react";
-import Header from "../components/header";
+import Header from "../components/navbar";
 import { useState } from "react";
-import BasicList from "../components/basicList";
-import PopupUserList from "../components/popupUserList";
+import BasicList from "../components/adminUserList";
+import AdminUserList from "../components/adminPopupUserList";
 import { CustomUser } from "../types/customUser";
 import useAuth from "../hooks/useAuth";
 import { MdAdd } from "react-icons/md";
 
 /**
- * The `Administrate` component manages user administration, allowing fetching users from Firestore,
- * displaying a list of admins, and adding/removing admin privileges.
- *
- * @component
- * @example
- * return <Administrate />
- *
+ * Profile view component
  * @returns {JSX.Element} The rendered component.
  */
 const Administrate = () => {
@@ -97,11 +91,12 @@ const Administrate = () => {
         {isPopupOpen && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
             {users && users.length > 0 && (
-              <PopupUserList
+              <AdminUserList
                 users={users.filter((user) => !user.isAdmin)}
                 onClose={() => setIsPopupOpen(false)}
-                buttonText="Make admin"
-                onClickUser={handleMakeAdmin}
+                buttonText="Manage Admins"
+                toggleAdmin={handleMakeAdmin}
+                adminUsers={[]}
               />
             )}
           </div>

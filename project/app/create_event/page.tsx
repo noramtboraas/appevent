@@ -1,14 +1,14 @@
 "use client";
-import { useState, useEffect} from "react";
-import Header from "../components/header";
+import { useState, useEffect } from "react";
+import Header from "../components/navbar";
 import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import { AlertTriangle } from "lucide-react";
 import { convertFirestoreTimestamp } from "../utilities/timeUtilities";
 import { useRouter } from "next/navigation";
 import { FormErrors } from "../types/formErrors";
-import InviteUserList from "../components/inviteUserList";
-import { db } from "../config/firebase"; 
+import InviteUserList from "../components/invitePopupUserList";
+import { db } from "../config/firebase";
 import { collection, getDocs } from "firebase/firestore";
 import { CustomUser } from "../types/customUser";
 
@@ -20,13 +20,14 @@ const CreateEvent: React.FC = () => {
   const { user, userLoading } = useAuth();
   const router = useRouter();
   const { createEvent } = useEvents();
+
   useEffect(() => {
-      if (!userLoading && !user) {
-        router.push("/login");
-      }
-    }, [user, userLoading, router]);
-  
-    // State variables
+    if (!userLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, userLoading, router]);
+
+  // State variables
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [type, setType] = useState("");
@@ -37,7 +38,7 @@ const CreateEvent: React.FC = () => {
   const [customLocation, setCustomLocation] = useState("");
   const [success, setSuccess] = useState("");
   const [isExclusive, setIsExclusive] = useState(false);
-  const [showPopup, setShowPopup] = useState(false);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [users, setUsers] = useState<CustomUser[]>([]);
   const [invitedUsers, setInvitedUsers] = useState<CustomUser[]>([]);
   const [errors, setErrors] = useState<FormErrors>({
@@ -51,7 +52,7 @@ const CreateEvent: React.FC = () => {
     customLocation: "",
     invitedUsers: "",
   });
-  
+
   // Predefined options for event type and location
   const eventTypeOptions = [
     "Conference",
@@ -61,7 +62,7 @@ const CreateEvent: React.FC = () => {
     "Comedy",
     "Other",
   ];
-  
+
   const locationOptions = [
     "Trondheim",
     "Oslo",
@@ -71,7 +72,7 @@ const CreateEvent: React.FC = () => {
     "Tromsø",
     "Other",
   ];
-  
+
   /**
    * Fetches users from the database.
    */
@@ -79,7 +80,7 @@ const CreateEvent: React.FC = () => {
     try {
       const usersCollection = collection(db, "users");
       const snapshot = await getDocs(usersCollection);
-      
+
       const userList: CustomUser[] = snapshot.docs.map((doc) => {
         const data = doc.data();
         return {
@@ -92,7 +93,7 @@ const CreateEvent: React.FC = () => {
       console.error("Error fetching users:", error);
     }
   };
-  
+
   /**
    * Toggles the invite status of a user.
    * @param {string} userId - The user id.
@@ -100,10 +101,12 @@ const CreateEvent: React.FC = () => {
   const toggleInvite = (userId: string) => {
     setInvitedUsers((prev) => {
       const alreadyInvited = prev.some((u) => u.uid === userId);
-      return alreadyInvited ? prev.filter((u) => u.uid !== userId) : [...prev, users.find((u) => u.uid === userId)!];
+      return alreadyInvited
+        ? prev.filter((u) => u.uid !== userId)
+        : [...prev, users.find((u) => u.uid === userId)!];
     });
   };
-  
+
   /**
    * Function to handle creating an event
    * @returns {Promise<void>}
@@ -120,30 +123,31 @@ const CreateEvent: React.FC = () => {
       time: "",
       invitedUsers: "",
     };
-    
+
     if (isExclusive && invitedUsers.length === 0) {
-      newErrors.invitedUsers = "At least one user must be invited for exclusive events";
+      newErrors.invitedUsers =
+        "At least one user must be invited for exclusive events";
       setErrors(newErrors);
     }
-    
+
     if (!title.trim()) {
       newErrors.title = "Title is required";
     }
-    
+
     if (!description.trim()) {
       newErrors.description = "Description is required";
     }
-    
+
     if (!type) {
       newErrors.type = "Event type is required";
     } else if (type === "Other" && !customType.trim()) {
       newErrors.customType = "Custom event type is required";
     }
-    
+
     if (!date) {
       newErrors.date = "Date is required";
     }
-    
+
     if (!time) {
       newErrors.time = "Time is required";
     }
@@ -153,22 +157,22 @@ const CreateEvent: React.FC = () => {
     } else if (location === "Other" && !customLocation.trim()) {
       newErrors.customLocation = "Custom location is required";
     }
-    
+
     setErrors(newErrors);
-    
+
     if (Object.values(newErrors).some((errMsg) => errMsg)) return;
-    
+
     const timestamp = convertFirestoreTimestamp(date, time);
-    
+
     if (timestamp < new Date()) {
       newErrors.date = "Date and time must be in the future";
       newErrors.time = "Date and time must be in the future";
     }
-    
+
     setErrors(newErrors);
-    
+
     if (Object.values(newErrors).some((errMsg) => errMsg)) return;
-    
+
     const finalType = type === "Other" ? customType : type;
     const finalLocation = location === "Other" ? customLocation : location;
     const declinedUsers: string[] = [];
@@ -180,10 +184,10 @@ const CreateEvent: React.FC = () => {
       title,
       finalType,
       isExclusive,
-      invitedUsers.map(user => user.uid),
-      declinedUsers,
+      invitedUsers.map((user) => user.uid),
+      declinedUsers
     );
-    
+
     if (response.success) {
       setSuccess("Event created successfully!");
       setTitle("");
@@ -210,7 +214,7 @@ const CreateEvent: React.FC = () => {
       alert("Failed to create event");
     }
   };
-  
+
   return (
     <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 p-8">
       <Header />
@@ -218,7 +222,7 @@ const CreateEvent: React.FC = () => {
         <h1 className="text-4xl font-semibold text-blue-600 mb-6 text-center">
           Create Event
         </h1>
-  
+
         {/* Title input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Title</label>
@@ -254,7 +258,7 @@ const CreateEvent: React.FC = () => {
             <p className="text-red-500 text-sm mt-1">{errors.title}</p>
           )}
         </div>
-  
+
         {/* Description input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Description</label>
@@ -292,7 +296,7 @@ const CreateEvent: React.FC = () => {
             <p className="text-red-500 text-sm mt-1">{errors.description}</p>
           )}
         </div>
-  
+
         {/* Type input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Event Type</label>
@@ -342,7 +346,7 @@ const CreateEvent: React.FC = () => {
             <p className="text-red-500 text-sm mt-1">{errors.type}</p>
           )}
         </div>
-  
+
         {/* Custom type */}
         {type === "Other" && (
           <div className="mb-4 relative">
@@ -382,40 +386,42 @@ const CreateEvent: React.FC = () => {
             )}
           </div>
         )}
-  
+
         {/* Private event checkbox */}
         <div className="mb-4">
-            <label className="flex items-center text-gray-700">
-              <input
-                type="checkbox"
-                style={{ transform: "scale(1.3)", margin: "10px" }}
-                checked={isExclusive}
-                onChange={(e) => setIsExclusive(e.target.checked)}
-                className="mr-2"
-              />
-              Private Event
-            </label>
+          <label className="flex items-center text-gray-700">
+            <input
+              type="checkbox"
+              style={{ transform: "scale(1.3)", margin: "10px" }}
+              checked={isExclusive}
+              onChange={(e) => setIsExclusive(e.target.checked)}
+              className="mr-2"
+              data-testid="private-event-checkbox"
+            />
+            Private Event
+          </label>
         </div>
-  
+
         {/* Invite friends button */}
         {isExclusive && (
-        <>
-          <button 
-            type="button" 
-            className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
-            onClick={() => {
-              fetchUsers();
-              setShowPopup(true);
-            }}
-          >
-            Invite friends
-          </button>
-          {errors.invitedUsers && (
-            <p className="text-red-500 text-sm mt-1">{errors.invitedUsers}</p>
-          )}
-        </>
-      )}
-        
+          <>
+            <button
+              type="button"
+              data-testid="invite-users-button"
+              className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
+              onClick={() => {
+                fetchUsers();
+                setIsPopupOpen(true);
+              }}
+            >
+              Invite friends
+            </button>
+            {errors.invitedUsers && (
+              <p className="text-red-500 text-sm mt-1">{errors.invitedUsers}</p>
+            )}
+          </>
+        )}
+
         {/* Date input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Date</label>
@@ -446,9 +452,8 @@ const CreateEvent: React.FC = () => {
               <p className="text-red-500 text-sm mt-1">{errors.date}</p>
             )}
           </div>
-          
         </div>
-  
+
         {/* Time input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Time</label>
@@ -480,7 +485,7 @@ const CreateEvent: React.FC = () => {
             <p className="text-red-500 text-sm mt-1">{errors.time}</p>
           )}
         </div>
-  
+
         {/* Location input */}
         <div className="mb-4 relative">
           <label className="block text-gray-700">Location</label>
@@ -528,7 +533,7 @@ const CreateEvent: React.FC = () => {
             <p className="text-red-500 text-sm mt-1">{errors.location}</p>
           )}
         </div>
-  
+
         {/* Custom location */}
         {location === "Other" && (
           <div className="mb-4 relative">
@@ -570,12 +575,12 @@ const CreateEvent: React.FC = () => {
             )}
           </div>
         )}
-  
+
         {/* Success message */}
         {success && (
           <p className="text-green-500 text-sm font-semibold mb-4">{success}</p>
         )}
-  
+
         {/* Create event button */}
         <button
           type="button"
@@ -585,19 +590,21 @@ const CreateEvent: React.FC = () => {
           Register Event
         </button>
       </div>
-  
+
       {/* Invite user popup */}
-      {showPopup && (
-          <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-            <InviteUserList users={users} invitedUsers={invitedUsers} toggleInvite={toggleInvite} onClose={() => setShowPopup(false)} />
-          </div>
-        )}
+      {isPopupOpen && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+          <InviteUserList
+            users={users}
+            invitedUsers={invitedUsers}
+            toggleInvite={toggleInvite}
+            onClose={() => setIsPopupOpen(false)}
+            buttonText="Invite Users"
+          />
+        </div>
+      )}
     </div>
   );
 };
 
 export default CreateEvent;
-function declineEvent(eventId: string, userId: string) {
-  throw new Error("Function not implemented.");
-}
-

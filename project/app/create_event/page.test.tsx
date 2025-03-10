@@ -8,7 +8,10 @@ import useEvents from "../hooks/useEvents";
 // Mock lucide-react icons
 jest.mock("lucide-react", () => ({
   AlertTriangle: () => <svg data-testid="alert-triangle" />,
+  X: jest.fn(),
+  Plus: jest.fn(),
 }));
+
 
 // Mock next/router
 const mockPush = jest.fn();
@@ -58,9 +61,9 @@ describe("CreateEvent Component", () => {
   /**
    * Tests if the create event form renders correctly.
    * - Arrange: Render the CreateEvent component
-   * - Assert: Ensures that the page title, form fields (Title, Description, Event Type, Date, Location) and the submit button are present
+   * - Assert: Ensures that the page title, form fields (Title, Description, Event Type, Date, Location) and the submit button are present and private event checkbox is rendered.
    */
-  test("Renders create event form", () => {
+  test("Renders create event form", async () => {
     // Arrange
     const { container } = render(<CreateEvent />);
 
@@ -78,6 +81,12 @@ describe("CreateEvent Component", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Select Event Type")).toBeInTheDocument();
 
+    expect(screen.getByText("Private Event")).toBeInTheDocument();
+    const privateEventCheckbox = await screen.findByTestId(
+      "private-event-checkbox"
+    );
+    expect(privateEventCheckbox).toBeInTheDocument();
+
     const dateInput = container.querySelector('input[type="date"]');
     expect(dateInput).toBeInTheDocument();
 
@@ -88,6 +97,57 @@ describe("CreateEvent Component", () => {
     expect(
       screen.getByRole("button", { name: /Register Event/i })
     ).toBeInTheDocument();
+  });
+
+  /**
+   * Test: Displays invite friend button when private event checkbox is checked
+   * - Arrange: Render the createEvent component and check the private event checkbox
+   * - Act: Check the private event checkbox
+   * - Assert: Verify that the invite friend button is displayed
+   */
+  test("Shows invite friend button when private event checkbox is checked", async () => {
+    // Arrange
+    render(<CreateEvent />);
+    (useAuth as jest.Mock).mockReturnValue({ users: [{}] });
+
+    // Act
+    const privateEventCheckbox = await screen.findByTestId(
+      "private-event-checkbox"
+    );
+    fireEvent.click(privateEventCheckbox);
+
+    // Assert
+    expect(
+      screen.getByRole("button", { name: /Invite Friends/i })
+    ).toBeInTheDocument();
+  });
+
+  /**
+   * Test: Displays invite friend popup list when invited friends button is clicked after selecting private event
+   * - Arrange: Render the createEvent component and check the private event checkbox
+   * - Act: Check the private event checkbox and click the invite friends button
+   * - Assert: Verify that the invite friend popup list is displayed
+   */
+  test("Shows invite friend popup list when invited friends button is clicked after selecting private event", async () => {
+    // Arrange
+    render(<CreateEvent />);
+    (useAuth as jest.Mock).mockReturnValue({ users: [{}] });
+
+    // Act
+    const privateEventCheckbox = await screen.findByTestId(
+      "private-event-checkbox"
+    );
+    fireEvent.click(privateEventCheckbox);
+
+    const inviteFriendsButton = screen.getByTestId("invite-users-button");
+    fireEvent.click(inviteFriendsButton);
+
+    // Assert
+    expect(
+      screen.getByText("Invite Users")
+    ).toBeInTheDocument();
+    
+  
   });
 
   /**

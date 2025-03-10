@@ -22,6 +22,7 @@ const mockEvents = [
     ownerEmail: "alice@example.com",
     type: "Conference",
     location: "Trondheim",
+    isExclusive: true,
   },
   {
     id: "2",
@@ -33,6 +34,7 @@ const mockEvents = [
     ownerEmail: "bob@example.com",
     type: "Festival",
     location: "Oslo",
+    isExclusive: false,
   },
 ];
 
@@ -68,7 +70,7 @@ describe("Events Page", () => {
   /**
    * Tests if the events page renders correctly.
    * Arrange: Renders the events page.
-   * Assert: Ensures that the events are rendered with the correct data.
+   * Assert: Ensures that the events are rendered with the correct data and icons.
    */
   test("Renders a list of events with correct data", async () => {
     // Arrange
@@ -84,6 +86,12 @@ describe("Events Page", () => {
     expect(await screen.findByText("Bob Smith")).toBeInTheDocument();
     expect(await screen.findByText("Festival")).toBeInTheDocument();
     expect(await screen.findByText("2025-08-22 14:00")).toBeInTheDocument();
+
+    const exclusiveIcon = await screen.findByTestId("exclusive-icon");
+    const publicIcon = await screen.findByTestId("public-icon");
+
+    expect(exclusiveIcon).toBeInTheDocument();
+    expect(publicIcon).toBeInTheDocument();
   });
 
   /**

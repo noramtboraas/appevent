@@ -18,6 +18,11 @@ jest.mock("../hooks/useAuth", () => ({
   default: jest.fn(),
 }));
 
+// Mocking lucide-react icons
+jest.mock("lucide-react", () => ({
+  X: jest.fn(),
+}));
+
 // Mocking the useEvents hook
 jest.mock("../hooks/useEvents", () => ({
   __esModule: true,

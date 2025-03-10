@@ -10,7 +10,7 @@ jest.mock("next/navigation", () => ({
   })),
 }));
 
-//Mock event data (only arranged events to match the component's logic)
+// Mock event data (only arranged events to match the component's logic)
 const mockArrangedEvents = [
   {
     id: "1",
