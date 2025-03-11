@@ -18,6 +18,7 @@ import { IoMdGlobe, IoMdLock } from "react-icons/io";
 import { useState } from "react";
 import RegiseredUserPopupList from "./registeredUserPopupList";
 import { CustomUser } from "../types/customUser";
+import EventComments from "./eventComments";
 
 type EventProps = {
   event: Event;
@@ -113,7 +114,7 @@ const EventCard = ({ event }: EventProps) => {
   };
 
   return (
-    <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-lg p-8 space-y-4">
+    <div className="max-w-lg mx-auto bg-white rounded-2xl shadow-lg p-8 space-y-4 mt-20">
       <div className="flex justify-between items-center">
         <h2 className="text-3xl font-bold text-blue-600">{event.title}</h2>
         {event.isExclusive ? (
@@ -230,6 +231,9 @@ const EventCard = ({ event }: EventProps) => {
           />
         </div>
       )}
+      <div>
+          <EventComments eventId= {event.id} eventOwnerId= {event.owner} />
+    </div>
     </div>
   );
 };
