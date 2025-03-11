@@ -40,9 +40,9 @@ const EventComments: React.FC<EventCommentsProps> = ({ eventId, eventOwnerId }) 
   };
 
   // Handle deleting a comment
-  const handleDeleteComment = async (commentText: string) => {
+  const handleDeleteComment = async (commentText: string, id: string) => {
     if (user) {
-      await deleteComment(commentText, user.uid);
+      await deleteComment(commentText, id);
     }
   };
 
@@ -78,8 +78,9 @@ const EventComments: React.FC<EventCommentsProps> = ({ eventId, eventOwnerId }) 
     key={index}
     className={`p-4 rounded-md border border-t-gray-200 border-b-gray-200 border-r-gray-200 flex items-start justify-between space-y-2 ${
       
-        (console.log(`comment.userId: ${String(comment.userId) === String(user?.uid)}, user.uid: ${String(comment.userId) === String(user?.uid)}`), String(comment.userId) === String(user?.uid)) ? "border-l-4 border-blue-500" : 
-        (console.log(`comment.userId: ${comment.userId}, user.uid: ${user?.uid}`), String(comment.userId) === String(user?.uid)) ? "border-l-4 border-black-500" : ""
+        (String(comment.userId) === String(user?.uid)) ? "border-l-4 border-blue-500" : 
+        "border-l-4 border-grey-500"
+
 
     }`}
   >
@@ -112,17 +113,15 @@ const EventComments: React.FC<EventCommentsProps> = ({ eventId, eventOwnerId }) 
       <p className="text-xs text-gray-500">{formatTime(comment.timestamp)}</p>
     </div>
 
-    {/* Delete button */}
-    {comment.userId === user?.uid && (
-     
-      <button
-      onClick={() => handleDeleteComment(comment.text)}
-      className="p-2 rounded-full bg-red-500 hover:bg-red-700 text-white ml-2"
-      data-testid="delete-event"
-    >
-      <MdDelete className="text-s" />
-    </button>
-    )}
+    {(comment.userId === user?.uid || (user != null && user.isAdmin)) && (
+  <button
+    onClick={() => handleDeleteComment(comment.text,comment.userId)}
+    className="p-2 rounded-full bg-red-500 hover:bg-red-700 text-white ml-2"
+    data-testid="delete-event"
+  >
+    <MdDelete className="text-s" />
+  </button>
+)}
   </li>
 ))}
 
