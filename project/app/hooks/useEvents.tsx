@@ -555,27 +555,37 @@ const useEvents = () => {
         newParticipants = participants.filter((participant) =>
           invitedUsers.some((invitedUser) => invitedUser === participant)
         );
+
+        const removedParticipants = participants.filter(
+          (participant) => !newParticipants.includes(participant)
+        );
+
+        removedParticipants.forEach(async (userID) => {
+          const userRef = doc(db, "users", userID);
+
+          await updateDoc(userRef, {
+            registeredEvents: arrayRemove(eventRef),
+            invitedEvents: arrayRemove(eventRef),
+          });
+        });
+
+        newParticipants.forEach(async (userID) => {
+          const userRef = doc(db, "users", userID);
+
+          await updateDoc(userRef, {
+            registeredEvents: arrayUnion(eventRef),
+            invitedEvents: arrayUnion(eventRef),
+          });
+        });
+
+        invitedUsers.forEach(async (userID) => {
+          const userRef = doc(db, "users", userID);
+
+          await updateDoc(userRef, {
+            invitedEvents: arrayUnion(eventRef),
+          });
+        });
       }
-
-      const removedParticipants = participants.filter(
-        (participant) => !newParticipants.includes(participant)
-      );
-
-      removedParticipants.forEach(async (userID) => {
-        const userRef = doc(db, "users", userID);
-
-        await updateDoc(userRef, {
-          registeredEvents: arrayRemove(eventRef),
-        });
-      });
-
-      newParticipants.forEach(async (userID) => {
-        const userRef = doc(db, "users", userID);
-
-        await updateDoc(userRef, {
-          invitedEvents: arrayUnion(eventRef),
-        });
-      });
 
       await updateDoc(eventRef, {
         title,
