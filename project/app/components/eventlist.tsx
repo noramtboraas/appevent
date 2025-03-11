@@ -31,10 +31,12 @@ const EventList: React.FC<EventListProps> = ({
   );
   const [searchQuery, setSearchQuery] = React.useState<string>("");
   const [filteredEvents, setFilteredEvents] = React.useState<Event[]>(events);
+  const [startDate, setStartDate] = React.useState<string | undefined>();
+  const [endDate, setEndDate] = React.useState<string | undefined>();
 
   const eventCounts = countEventsByLocation(events);
 
-  // Filter events by location and search query
+  // Filter events based on search, location, and date
   React.useEffect(() => {
     let updatedEvents = filterEventsByLocation(events, selectedLocations);
 
@@ -44,8 +46,22 @@ const EventList: React.FC<EventListProps> = ({
       );
     }
 
+    // Konverter start- og sluttdato til Date-objekter for sammenligning
+    const start = startDate ? new Date(startDate) : null;
+    const end = endDate ? new Date(endDate) : null;
+
+    if (start || end) {
+      updatedEvents = updatedEvents.filter((event) => {
+        const eventDate = new Date(event.date);
+        return (
+          (!start || eventDate >= start) &&
+          (!end || eventDate <= end)
+        );
+      });
+    }
+
     setFilteredEvents(updatedEvents);
-  }, [events, selectedLocations, searchQuery]);
+  }, [events, selectedLocations, searchQuery, startDate, endDate]);
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -103,24 +119,21 @@ const EventList: React.FC<EventListProps> = ({
 
   return (
     <div className="flex justify-center gap-6">
-      {/* Sidebar with search bar and location filters (on the left) */}
+      {/* Sidebar med søk, lokasjonsfilter og datovelgere */}
       <div className="w-1/6 p-6 bg-white shadow-2xl rounded-xl">
         <h3 className="text-xl font-semibold text-blue-600 mb-4">Search</h3>
-          <input
-            type="text"
-            placeholder="Search for an event..."
-            value={searchQuery}
-            onChange={handleSearch}
-            className="w-full p-2 border rounded-lg text-gray-700 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+        <input
+          type="text"
+          placeholder="Search for an event..."
+          value={searchQuery}
+          onChange={handleSearch}
+          className="w-full p-2 border rounded-lg text-gray-700 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
 
         <h3 className="text-xl font-semibold text-blue-600 mb-4">Location</h3>
         <div className="space-y-2">
           {locations.map((location, index) => (
-            <label
-              key={index}
-              className="flex items-center text-gray-700 text-lg"
-            >
+            <label key={index} className="flex items-center text-gray-700 text-lg">
               <input
                 type="checkbox"
                 className="mr-2 accent-blue-500 transform scale-125"
@@ -131,10 +144,25 @@ const EventList: React.FC<EventListProps> = ({
             </label>
           ))}
         </div>
+
+        {/* Date Filtering */}
+        <h3 className="text-xl font-semibold text-blue-600 mt-4 mb-2">Date Range</h3>
+        <input
+          type="date"
+          value={startDate || ""}
+          onChange={(e) => setStartDate(e.target.value)}
+          className="border p-2 rounded w-full mb-2"
+        />
+        <input
+          type="date"
+          value={endDate || ""}
+          onChange={(e) => setEndDate(e.target.value)}
+          className="border p-2 rounded w-full"
+        />
       </div>
 
-      {/* Main event list (on the right) */}
-      <ul className="w-1/2 space-y-6">
+{/* Main event list (on the right) */}
+<ul className="w-1/2 space-y-6">
         {filteredEvents.map((event) => {
           const isParticipant = event.participants?.some((ref) =>
             typeof ref === "string"
