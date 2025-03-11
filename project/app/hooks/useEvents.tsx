@@ -565,7 +565,15 @@ const useEvents = () => {
         const userRef = doc(db, "users", userID);
 
         await updateDoc(userRef, {
-          invitedEvents: arrayRemove(eventRef),
+          registeredEvents: arrayRemove(eventRef),
+        });
+      });
+
+      newParticipants.forEach(async (userID) => {
+        const userRef = doc(db, "users", userID);
+
+        await updateDoc(userRef, {
+          invitedEvents: arrayUnion(eventRef),
         });
       });
 
