@@ -29,14 +29,27 @@ const EventList: React.FC<EventListProps> = ({
   const [selectedLocations, setSelectedLocations] = React.useState<Set<string>>(
     new Set()
   );
+  const [searchQuery, setSearchQuery] = React.useState<string>("");
   const [filteredEvents, setFilteredEvents] = React.useState<Event[]>(events);
 
   const eventCounts = countEventsByLocation(events);
 
-  // Filter events by location
+  // Filter events by location and search query
   React.useEffect(() => {
-    setFilteredEvents(filterEventsByLocation(events, selectedLocations));
-  }, [events, selectedLocations]);
+    let updatedEvents = filterEventsByLocation(events, selectedLocations);
+
+    if (searchQuery.trim() !== "") {
+      updatedEvents = updatedEvents.filter((event) =>
+        event.title.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    setFilteredEvents(updatedEvents);
+  }, [events, selectedLocations, searchQuery]);
+
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  };
 
   const handleLocationFilter = (location: string) => {
     setSelectedLocations((prevLocations) => {
@@ -90,8 +103,17 @@ const EventList: React.FC<EventListProps> = ({
 
   return (
     <div className="flex justify-center gap-6">
-      {/* Sidebar with location filters (on the left) */}
+      {/* Sidebar with search bar and location filters (on the left) */}
       <div className="w-1/6 p-6 bg-white shadow-2xl rounded-xl">
+        <h3 className="text-xl font-semibold text-blue-600 mb-4">Search</h3>
+          <input
+            type="text"
+            placeholder="Search for an event..."
+            value={searchQuery}
+            onChange={handleSearch}
+            className="w-full p-2 border rounded-lg text-gray-700 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+
         <h3 className="text-xl font-semibold text-blue-600 mb-4">Location</h3>
         <div className="space-y-2">
           {locations.map((location, index) => (
