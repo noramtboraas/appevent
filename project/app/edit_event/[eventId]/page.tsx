@@ -193,6 +193,22 @@ const EditEventPage: React.FC = () => {
     const finalType = type === "Other" ? customType : type;
     const finalLocation = location === "Other" ? customLocation : location;
 
+    console.log("Old participants", participants);
+
+    let newParticipants = participants;
+    let removedParticipants = participants;
+
+    // Filter out the users that are not invited if the event is exclusive
+    if (isExclusive) { 
+      newParticipants = participants.filter((participant) =>
+        invitedUsers.includes(participant)
+      );
+
+      removedParticipants = participants.filter(
+        (participant) => !invitedUsers.includes(participant)
+      );
+    }
+
     const response = await updateEvent(
       eventId,
       title,
@@ -202,7 +218,8 @@ const EditEventPage: React.FC = () => {
       finalLocation,
       isExclusive,
       invitedUsers.map((user) => user.uid),
-      participants.map((user) => user.uid)
+      newParticipants.map((user) => user.uid),
+      removedParticipants.map((user) => user.uid)
     );
 
     if (response.success) {

@@ -11,6 +11,9 @@ import {
   deleteDoc,
   arrayUnion,
   addDoc,
+  getDocs,
+  where,
+  query,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
 import { formatFirestoreTimestamp } from "../utilities/timeUtilities";
@@ -528,7 +531,8 @@ const useEvents = () => {
     location: string,
     isExclusive: boolean,
     invitedUsers: string[],
-    participants: string[]
+    participants: string[],
+    removedParticipants: string[]
   ) => {
     setEventLoading(true);
     if (!user || !user.uid) {
@@ -549,43 +553,62 @@ const useEvents = () => {
         };
       }
 
-      let newParticipants = participants;
+      console.log("Current participants", participants);
+      console.log("Removed participants", removedParticipants);
 
-      if (isExclusive) {
-        newParticipants = participants.filter((participant) =>
-          invitedUsers.some((invitedUser) => invitedUser === participant)
-        );
-
-        const removedParticipants = participants.filter(
-          (participant) => !newParticipants.includes(participant)
-        );
-
-        removedParticipants.forEach(async (userID) => {
+      // Remove the event from the registeredEvents and invitedEvents of the removed participants
+      await Promise.all(
+        removedParticipants.map(async (userID) => {
           const userRef = doc(db, "users", userID);
-
           await updateDoc(userRef, {
             registeredEvents: arrayRemove(eventRef),
             invitedEvents: arrayRemove(eventRef),
           });
-        });
+        })
+      );
 
-        newParticipants.forEach(async (userID) => {
+      // Add the event to the registeredEvents and invitedEvents of the participants
+      await Promise.all(
+        participants.map(async (userID) => {
           const userRef = doc(db, "users", userID);
-
           await updateDoc(userRef, {
             registeredEvents: arrayUnion(eventRef),
             invitedEvents: arrayUnion(eventRef),
           });
-        });
+        })
+      );
 
-        invitedUsers.forEach(async (userID) => {
+      // Add the event to the invitedEvents of the invited users
+      await Promise.all(
+        invitedUsers.map(async (userID) => {
           const userRef = doc(db, "users", userID);
-
+          console.log("User ref", userRef);
           await updateDoc(userRef, {
             invitedEvents: arrayUnion(eventRef),
           });
-        });
-      }
+        })
+      );
+
+      const usersSnapshot = await getDocs(
+        query(
+          collection(db, "users"),
+          where("invitedEvents", "array-contains", eventRef)
+        )
+      );
+
+      // Remove the event from the invitedEvents of users who are no longer invited
+      await Promise.all(
+        usersSnapshot.docs.map(async (userDoc: { id: any }) => {
+          const userId = userDoc.id;
+
+          if (!invitedUsers.includes(userId)) {
+            const userRef = doc(db, "users", userId);
+            await updateDoc(userRef, {
+              invitedEvents: arrayRemove(eventRef),
+            });
+          }
+        })
+      );
 
       await updateDoc(eventRef, {
         title,
@@ -597,7 +620,7 @@ const useEvents = () => {
         invitedUsers: invitedUsers.map(
           (userId) => doc(db, "users", userId) as DocumentReference
         ),
-        participants: newParticipants.map(
+        participants: participants.map(
           (userId) => doc(db, "users", userId) as DocumentReference
         ),
       });
