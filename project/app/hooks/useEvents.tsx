@@ -605,6 +605,7 @@ const useEvents = () => {
             const userRef = doc(db, "users", userId);
             await updateDoc(userRef, {
               invitedEvents: arrayRemove(eventRef),
+              registeredEvents: arrayRemove(eventRef),
             });
           }
         })
