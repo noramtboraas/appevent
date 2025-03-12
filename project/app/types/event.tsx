@@ -14,4 +14,5 @@ export interface Event {
   isExclusive?: boolean;
   invitedUsers?: Array<CustomUser>;
   declinedUsers?: Array<CustomUser>;
+  comments: Array<Comment>;
 }

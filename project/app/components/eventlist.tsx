@@ -1,4 +1,3 @@
-"use client";
 import * as React from "react";
 import { MdPerson, MdCalendarToday, MdCategory } from "react-icons/md";
 import { Event } from "../types/event";
@@ -29,14 +28,48 @@ const EventList: React.FC<EventListProps> = ({
   const [selectedLocations, setSelectedLocations] = React.useState<Set<string>>(
     new Set()
   );
+  const [searchQuery, setSearchQuery] = React.useState<string>("");
   const [filteredEvents, setFilteredEvents] = React.useState<Event[]>(events);
+  const [startDate, setStartDate] = React.useState<string | undefined>();
+  const [endDate, setEndDate] = React.useState<string | undefined>();
 
-  const eventCounts = countEventsByLocation(events);
+  // Function to count events by location for filtered events
+  const countFilteredEventsByLocation = (events: Event[]) => {
+    return countEventsByLocation(events);
+  };
 
-  // Filter events by location
+  const [eventCounts, setEventCounts] = React.useState(
+    countFilteredEventsByLocation(events)
+  );
+
+  // Filter events based on search, location, and date
   React.useEffect(() => {
-    setFilteredEvents(filterEventsByLocation(events, selectedLocations));
-  }, [events, selectedLocations]);
+    let updatedEvents = filterEventsByLocation(events, selectedLocations);
+
+    if (searchQuery.trim() !== "") {
+      updatedEvents = updatedEvents.filter((event) =>
+        event.title.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    // Convert start and end date to Date objects for comparison
+    const start = startDate ? new Date(startDate) : null;
+    const end = endDate ? new Date(endDate) : null;
+
+    if (start || end) {
+      updatedEvents = updatedEvents.filter((event) => {
+        const eventDate = new Date(event.date);
+        return (!start || eventDate >= start) && (!end || eventDate <= end);
+      });
+    }
+
+    setFilteredEvents(updatedEvents);
+    setEventCounts(countFilteredEventsByLocation(updatedEvents)); // Update event counts after filtering
+  }, [events, selectedLocations, searchQuery, startDate, endDate]);
+
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  };
 
   const handleLocationFilter = (location: string) => {
     setSelectedLocations((prevLocations) => {
@@ -90,8 +123,17 @@ const EventList: React.FC<EventListProps> = ({
 
   return (
     <div className="flex justify-center gap-6">
-      {/* Sidebar with location filters (on the left) */}
+      {/* Sidebar with search, location filter, and date pickers */}
       <div className="w-1/6 p-6 bg-white shadow-2xl rounded-xl">
+        <h3 className="text-xl font-semibold text-blue-600 mb-4">Search</h3>
+        <input
+          type="text"
+          placeholder="Search for an event..."
+          value={searchQuery}
+          onChange={handleSearch}
+          className="w-full p-2 border rounded-lg text-gray-700 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+
         <h3 className="text-xl font-semibold text-blue-600 mb-4">Location</h3>
         <div className="space-y-2">
           {locations.map((location, index) => (
@@ -109,6 +151,23 @@ const EventList: React.FC<EventListProps> = ({
             </label>
           ))}
         </div>
+
+        {/* Date Filtering */}
+        <h3 className="text-xl font-semibold text-blue-600 mt-4 mb-2">
+          Date Range
+        </h3>
+        <input
+          type="date"
+          value={startDate || ""}
+          onChange={(e) => setStartDate(e.target.value)}
+          className="w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 mb-2"
+        />
+        <input
+          type="date"
+          value={endDate || ""}
+          onChange={(e) => setEndDate(e.target.value)}
+          className="w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2"
+        />
       </div>
 
       {/* Main event list (on the right) */}
@@ -214,3 +273,4 @@ const EventList: React.FC<EventListProps> = ({
 };
 
 export default EventList;
+
