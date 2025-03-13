@@ -10,6 +10,15 @@ export const locations = [
   "Other",
 ];
 
+export const types = [
+  "Conference",
+  "Workshop",
+  "Concert",
+  "Club Party",
+  "Comedy",
+  "Other",
+];
+
 /**
  * Filters events by location.
  * @param events  - List of events

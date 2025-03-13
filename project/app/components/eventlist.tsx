@@ -1,10 +1,10 @@
 import * as React from "react";
-import { MdPerson, MdCalendarToday, MdCategory } from "react-icons/md";
+import { MdPerson, MdCalendarToday, MdCategory, MdLocationOn } from "react-icons/md";
 import { Event } from "../types/event";
 import {
   filterEventsByLocation,
   countEventsByLocation,
-  locations,
+  locations, types
 } from "../utilities/filterUtilities";
 import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { IoMdGlobe, IoMdLock } from "react-icons/io";
@@ -26,6 +26,9 @@ const EventList: React.FC<EventListProps> = ({
   const { acceptInvite, declineInvite } = useEvents();
 
   const [selectedLocations, setSelectedLocations] = React.useState<Set<string>>(
+    new Set()
+  );
+  const [selectedTypes, setSelectedTypes] = React.useState<Set<string>>(
     new Set()
   );
   const [searchQuery, setSearchQuery] = React.useState<string>("");
@@ -80,6 +83,18 @@ const EventList: React.FC<EventListProps> = ({
         updatedLocations.add(location);
       }
       return new Set(updatedLocations);
+    });
+  };
+
+  const handleTypeFilter = (type: string) => {
+    setSelectedTypes((prevTypes) => {
+      const updatedTypes = new Set(prevTypes);
+      if (updatedTypes.has(type)) {
+        updatedTypes.delete(type);
+      } else {
+        updatedTypes.add(type);
+      }
+      return new Set(updatedTypes);
     });
   };
 
@@ -152,6 +167,25 @@ const EventList: React.FC<EventListProps> = ({
           ))}
         </div>
 
+        {/* Type filtering */}
+        <h3 className="text-xl font-semibold text-blue-600 mb-4 pt-4">Type</h3>
+        <div className="space-y-2">
+          {types.map((type, index) => (
+            <label
+              key={index}
+              className="flex items-center text-gray-700 text-lg"
+            >
+              <input
+                type="checkbox"
+                className="mr-2 accent-blue-500 transform scale-125"
+                checked={selectedTypes.has(type)}
+                onChange={() => handleTypeFilter(type)}
+              />
+              {type} ({eventCounts[type] || 0})
+            </label>
+          ))}
+        </div>
+
         {/* Date Filtering */}
         <h3 className="text-xl font-semibold text-blue-600 mt-4 mb-2">
           Date Range
@@ -168,6 +202,11 @@ const EventList: React.FC<EventListProps> = ({
           onChange={(e) => setEndDate(e.target.value)}
           className="w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2"
         />
+
+
+        
+
+
       </div>
 
       {/* Main event list (on the right) */}
@@ -220,6 +259,10 @@ const EventList: React.FC<EventListProps> = ({
                 <p className="text-gray-600 text-xl flex items-center mt-1">
                   <MdCategory className="mr-2 text-gray-600 text-lg" />{" "}
                   {event.type}
+                </p>
+                <p className="text-gray-600 text-xl flex items-center mt-1">
+                  <MdLocationOn className="mr-2 text-gray-600 text-lg" />{" "}
+                  {event.location}
                 </p>
                 <p className="text-gray-600 text-xl flex items-center mt-1">
                   <MdCalendarToday className="mr-2 text-gray-600 text-lg" />{" "}
