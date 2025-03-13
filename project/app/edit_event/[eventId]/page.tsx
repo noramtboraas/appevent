@@ -10,6 +10,7 @@ import { CustomUser } from "../../types/customUser";
 import InviteUserList from "../../components/invitePopupUserList";
 import useAuth from "../../hooks/useAuth";
 import { useRouter } from "next/navigation";
+import TagPopUpList from "../../components/tagPopUpList";
 
 const EditEventPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
@@ -39,6 +40,8 @@ const EditEventPage: React.FC = () => {
   const [isExclusive, setIsExclusive] = useState(false);
   const [invitedUsers, setInvitedUsers] = useState<CustomUser[]>([]);
   const [declinedUsers, setDeclinedUsers] = useState<CustomUser[]>([]);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [isTagsPopUpOpen, setIsTagsPopUpOpen] = useState(false);
 
   useEffect(() => {
     const fetchAndSetEvent = async () => {
@@ -54,6 +57,9 @@ const EditEventPage: React.FC = () => {
         setDate(fetchedEvent.date);
         setTime(fetchedEvent.time);
         setLocation(fetchedEvent.location);
+        setSelectedTags(fetchedEvent.tags ?? []);
+
+        // console.log(fetchEvent.tags);
 
         const fetchedParticipants = await fetchRegisteredUsers(eventId);
         const fetchedInvitedUsers = await fetchInvitedUsers(eventId);
@@ -88,6 +94,24 @@ const EditEventPage: React.FC = () => {
     time: "",
     invitedUsers: "",
   });
+
+  const [tags, setTags] = useState<string[]>([
+    "Workouts",
+    "Board games",
+    "Comedy",
+    "Case competitions",
+    "Concerts",
+    "Club parties",
+    "Movies",
+    "Theatre",
+  ]);
+ 
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+  };
 
   // Predefined options for event type and location
   const eventTypeOptions = [
@@ -219,7 +243,8 @@ const EditEventPage: React.FC = () => {
       isExclusive,
       invitedUsers.map((user) => user.uid),
       newParticipants.map((user) => user.uid),
-      removedParticipants.map((user) => user.uid)
+      removedParticipants.map((user) => user.uid),
+      selectedTags
     );
 
     if (response.success) {
@@ -544,6 +569,20 @@ const EditEventPage: React.FC = () => {
           )}
         </div>
 
+         {/* Tags input */}
+         <div className="mb-4 relative">
+          <button
+            type="button"
+            data-testid="invite-users-button"
+            className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
+            onClick={() => {
+              setIsTagsPopUpOpen(true);
+            }}
+          >
+            Select tags
+          </button>
+        </div>
+
         {/* Custom location */}
         {location === "Other" && (
           <div className="mb-4 relative">
@@ -608,6 +647,18 @@ const EditEventPage: React.FC = () => {
             toggleInvite={toggleInvite}
             onClose={() => setIsPopupOpen(false)}
             buttonText={"Attendees"}
+          />
+        </div>
+      )}
+
+       {/* Tag pop up list*/}
+       {isTagsPopUpOpen && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+          <TagPopUpList
+            tags={tags}
+            selectedTags={selectedTags}
+            toggleTag={toggleTag}
+            onClose={() => setIsTagsPopUpOpen(false)}
           />
         </div>
       )}

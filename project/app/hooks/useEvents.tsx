@@ -536,7 +536,8 @@ const useEvents = () => {
     isExclusive: boolean,
     invitedUsers: string[],
     participants: string[],
-    removedParticipants: string[]
+    removedParticipants: string[],
+    tags: string[]
   ) => {
     setEventLoading(true);
     if (!user || !user.uid) {
@@ -628,6 +629,7 @@ const useEvents = () => {
         participants: participants.map(
           (userId) => doc(db, "users", userId) as DocumentReference
         ),
+        tags
       });
       return { success: true, message: "Event updated successfully" };
     } catch (error: any) {

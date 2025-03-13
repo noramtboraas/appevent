@@ -534,7 +534,6 @@ const CreateEvent: React.FC = () => {
 
         {/* Tags input */}
         <div className="mb-4 relative">
-          <label className="block text-gray-700">Tags</label>
           <button
             type="button"
             data-testid="invite-users-button"
