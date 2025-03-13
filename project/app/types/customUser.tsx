@@ -6,6 +6,8 @@ export interface CustomUser extends User {
   invitedEvents?: string[];
   declinedEvents?: string[];
   arrangedEvents?: string[];
+  selectedInterests?: string[];
+  favoriteLocations?: string[];
   isAdmin?: boolean;
   isSuperAdmin?: boolean;
 }

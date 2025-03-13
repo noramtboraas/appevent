@@ -3,40 +3,26 @@ import Header from "../components/navbar";
 import { useRouter } from "next/navigation";
 import useAuth from "../hooks/useAuth";
 import { useEffect, useState } from "react";
-import { Check } from "lucide-react"; // Import the Check icon
+import { Check } from "lucide-react";
+import { db } from "../config/firebase";
+import { doc, updateDoc, getDoc } from "firebase/firestore";
 
 const Profile = () => {
   const { user, userLoading, logout } = useAuth();
   const router = useRouter();
 
-  // Explicitly type selectedInterests as an array of strings
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
-  
-  // Predefined list of interests
+  const [favoriteLocations, setFavoriteLocations] = useState<string[]>([]);
+
+  // Predefined options
   const favoriteInterestsOptions = [
-    "Sports",
-    "Hiking",
-    "Workouts",
-    "Board Games",
-    "Comedy",
-    "Case Competitions",
-    "Music", 
-    "Movies",
-    "Painting",
-    "Fashion",
-    "Food"
+    "Sports", "Hiking", "Workouts", "Board Games", "Comedy",
+    "Case Competitions", "Music", "Movies", "Painting", "Fashion", "Food"
   ];
 
-  // Predfined list of locations
-  const favoriteLocations = [
-    "Trondheim",
-  "Oslo",
-  "Bergen",
-  "Stavanger",
-  "Fredrikstad",
-  "Tromsø",
-  ]
-  
+  const favoriteLocationsOptions = [
+    "Trondheim", "Oslo", "Bergen", "Stavanger", "Fredrikstad", "Tromsø"
+  ];
 
   useEffect(() => {
     if (!userLoading && !user) {
@@ -44,60 +30,77 @@ const Profile = () => {
     }
   }, [user, userLoading, router]);
 
-  /**
-   * Toggles the selection state of an interest tag.
-   * @param {string} interest - The interest to toggle.
-   */
-  const toggleInterest = (interest: string) => {
-    if (selectedInterests.includes(interest)) {
-      setSelectedInterests(selectedInterests.filter((i) => i !== interest));
-    } else {
-      setSelectedInterests([...selectedInterests, interest]);
+  useEffect(() => {
+    if (user) {
+      fetchUserPreferences();
+    }
+  }, [user]);
+
+  //Fetch user preferences
+  const fetchUserPreferences = async () => {
+    if (!user) return;
+    const userRef = doc(db, "users", user.uid);
+    const docSnap = await getDoc(userRef);
+    if (docSnap.exists()) {
+      const data = docSnap.data();
+      setSelectedInterests(data.selectedInterests || []);
+      setFavoriteLocations(data.favoriteLocations || []);
     }
   };
 
-  // /**
-  //  * Toggles the selection state of an interest tag.
-  //  * @param {string} interest - The interest to toggle.
-  //  */
-  // const toggleLocations = (locations: string) => {
-  //   if (selectedInterests.includes(locations)) {
-  //     setSelectedInterests(selectedInterests.filter((i) => i !== locations));
-  //   } else {
-  //     setSelectedInterests([...selectedInterests, locations]);
-  //   }
-  // };
+  //Update user preferences
+  const updateUserPreferences = async (field: string, values: string[]) => {
+    if (!user) return;
+    const userRef = doc(db, "users", user.uid);
+    await updateDoc(userRef, { [field]: values });
+  };
 
+  //Toggle interest
+  const toggleInterest = async (interest: string) => {
+    let updatedInterests;
+    if (selectedInterests.includes(interest)) {
+      updatedInterests = selectedInterests.filter(i => i !== interest);
+    } else {
+      updatedInterests = [...selectedInterests, interest];
+    }
+    setSelectedInterests(updatedInterests);
+    await updateUserPreferences("selectedInterests", updatedInterests);
+  };
 
-  /**
-   * Handles user logout.
-   */
-  const handleLogout = async () => {
-    logout();
+  //Toggle location
+  const toggleLocation = async (location: string) => {
+    let updatedLocations;
+    if (favoriteLocations.includes(location)) {
+      updatedLocations = favoriteLocations.filter(l => l !== location);
+    } else {
+      updatedLocations = [...favoriteLocations, location];
+    }
+    setFavoriteLocations(updatedLocations);
+    await updateUserPreferences("favoriteLocations", updatedLocations);
   };
 
   return (
-    <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 p-8">
+    <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 p-8 pt-20">
       <Header />
       <div className="w-full max-w-3xl p-10 bg-white shadow-xl rounded-3xl text-center">
         <h1 className="text-5xl font-extrabold text-blue-600">Welcome</h1>
         <h2 className="text-3xl font-semibold text-gray-700 mt-6">
-          {user?.name || "no name"}
+          {user?.name || "No Name"}
         </h2>
         <p className="text-lg text-gray-600 mt-2">
-          {user?.email || "no email"}
+          {user?.email || "No Email"}
         </p>
 
         <div className="mt-10 space-y-6 flex flex-col items-center">
           <button
             className="bg-blue-500 hover:bg-blue-700 text-white p-4 rounded-lg w-64"
-            onClick={handleLogout}
+            onClick={logout}
           >
             Log out
           </button>
         </div>
 
-        {/* Favorite Interests Section */}
+        {/* Favorite Interests */}
         <div className="mt-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-4">
             Select Your Favorite Interests
@@ -122,24 +125,24 @@ const Profile = () => {
           </div>
         </div>
 
-        {/* Favorite locations Section */}
+        {/* Favorite Locations */}
         <div className="mt-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-4">
             Select Your Favorite Locations
           </h3>
           <div className="flex flex-wrap justify-center gap-4">
-            {favoriteLocations.map((interest) => (
+            {favoriteLocationsOptions.map((location) => (
               <button
-                key={interest}
-                onClick={() => toggleInterest(interest)}
+                key={location}
+                onClick={() => toggleLocation(location)}
                 className={`px-4 py-2 border rounded-full transition-colors duration-200 flex items-center ${
-                  selectedInterests.includes(interest)
+                  favoriteLocations.includes(location)
                     ? "bg-blue-500 text-white border-blue-500"
                     : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
                 }`}
               >
-                {interest}
-                {selectedInterests.includes(interest) && (
+                {location}
+                {favoriteLocations.includes(location) && (
                   <Check className="ml-2" size={16} />
                 )}
               </button>
