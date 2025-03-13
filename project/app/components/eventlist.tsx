@@ -1,4 +1,3 @@
-"use client";
 import * as React from "react";
 import { MdPerson, MdCalendarToday, MdCategory } from "react-icons/md";
 import { Event } from "../types/event";
@@ -34,7 +33,14 @@ const EventList: React.FC<EventListProps> = ({
   const [startDate, setStartDate] = React.useState<string | undefined>();
   const [endDate, setEndDate] = React.useState<string | undefined>();
 
-  const eventCounts = countEventsByLocation(events);
+  // Function to count events by location for filtered events
+  const countFilteredEventsByLocation = (events: Event[]) => {
+    return countEventsByLocation(events);
+  };
+
+  const [eventCounts, setEventCounts] = React.useState(
+    countFilteredEventsByLocation(events)
+  );
 
   // Filter events based on search, location, and date
   React.useEffect(() => {
@@ -46,21 +52,19 @@ const EventList: React.FC<EventListProps> = ({
       );
     }
 
-    // Konverter start- og sluttdato til Date-objekter for sammenligning
+    // Convert start and end date to Date objects for comparison
     const start = startDate ? new Date(startDate) : null;
     const end = endDate ? new Date(endDate) : null;
 
     if (start || end) {
       updatedEvents = updatedEvents.filter((event) => {
         const eventDate = new Date(event.date);
-        return (
-          (!start || eventDate >= start) &&
-          (!end || eventDate <= end)
-        );
+        return (!start || eventDate >= start) && (!end || eventDate <= end);
       });
     }
 
     setFilteredEvents(updatedEvents);
+    setEventCounts(countFilteredEventsByLocation(updatedEvents)); // Update event counts after filtering
   }, [events, selectedLocations, searchQuery, startDate, endDate]);
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -119,7 +123,7 @@ const EventList: React.FC<EventListProps> = ({
 
   return (
     <div className="flex justify-center gap-6">
-      {/* Sidebar med søk, lokasjonsfilter og datovelgere */}
+      {/* Sidebar with search, location filter, and date pickers */}
       <div className="w-1/6 p-6 bg-white shadow-2xl rounded-xl">
         <h3 className="text-xl font-semibold text-blue-600 mb-4">Search</h3>
         <input
@@ -133,7 +137,10 @@ const EventList: React.FC<EventListProps> = ({
         <h3 className="text-xl font-semibold text-blue-600 mb-4">Location</h3>
         <div className="space-y-2">
           {locations.map((location, index) => (
-            <label key={index} className="flex items-center text-gray-700 text-lg">
+            <label
+              key={index}
+              className="flex items-center text-gray-700 text-lg"
+            >
               <input
                 type="checkbox"
                 className="mr-2 accent-blue-500 transform scale-125"
@@ -146,23 +153,25 @@ const EventList: React.FC<EventListProps> = ({
         </div>
 
         {/* Date Filtering */}
-        <h3 className="text-xl font-semibold text-blue-600 mt-4 mb-2">Date Range</h3>
+        <h3 className="text-xl font-semibold text-blue-600 mt-4 mb-2">
+          Date Range
+        </h3>
         <input
           type="date"
           value={startDate || ""}
           onChange={(e) => setStartDate(e.target.value)}
-          className="border p-2 rounded w-full mb-2"
+          className="w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 mb-2"
         />
         <input
           type="date"
           value={endDate || ""}
           onChange={(e) => setEndDate(e.target.value)}
-          className="border p-2 rounded w-full"
+          className="w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2"
         />
       </div>
 
-{/* Main event list (on the right) */}
-<ul className="w-1/2 space-y-6">
+      {/* Main event list (on the right) */}
+      <ul className="w-1/2 space-y-6">
         {filteredEvents.map((event) => {
           const isParticipant = event.participants?.some((ref) =>
             typeof ref === "string"
@@ -264,3 +273,4 @@ const EventList: React.FC<EventListProps> = ({
 };
 
 export default EventList;
+

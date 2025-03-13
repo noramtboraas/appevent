@@ -6,20 +6,20 @@ import { MdVerifiedUser } from "react-icons/md";
 import { MdBorderColor } from "react-icons/md";
 import useAuth from "../hooks/useAuth";
 
-
-
 interface EventCommentsProps {
   eventId: string;
   eventOwnerId: string;
 }
 
-const EventComments: React.FC<EventCommentsProps> = ({ eventId, eventOwnerId }) => {
-  const { comments, loading, error, addComment, adding, deleteComment } = useEventComments(eventId);
+const EventComments: React.FC<EventCommentsProps> = ({
+  eventId,
+  eventOwnerId,
+}) => {
+  const { comments, loading, error, addComment, adding, deleteComment } =
+    useEventComments(eventId);
   const [newComment, setNewComment] = useState("");
   const { user } = useAuth();
-  const { users } = useAuth();
-
-
+  const { allUsers } = useAuth();
 
   // Handle adding a comment
   const handleSubmit = async () => {
@@ -30,12 +30,12 @@ const EventComments: React.FC<EventCommentsProps> = ({ eventId, eventOwnerId }) 
   };
 
   const getUserNameById = (uid: string) => {
-    const user = users.find((user) => user.uid === uid);
+    const user = allUsers.find((user: { uid: string }) => user.uid === uid);
     return user ? user.name : "Unknown";
   };
 
   const getAdminById = (uid: string) => {
-    const user = users.find((user) => user.uid === uid);
+    const user = allUsers.find((user: { uid: string }) => user.uid === uid);
     return user ? user.isAdmin : false;
   };
 
@@ -65,8 +65,9 @@ const EventComments: React.FC<EventCommentsProps> = ({ eventId, eventOwnerId }) 
   if (error) return <p>{error}</p>;
 
   return (
-<div className="p-4 bg-white  border-t border-gray-200">
-<h3 className="text-lg font-semibold mb-4">Comments</h3>
+    <div className="p-4 bg-white  border-t border-gray-200">
+      <h3 className="text-lg font-semibold mb-4 text-blue-600">Comments</h3>
+
 
       {/* Display comments */}
       {comments.length === 0 ? (
@@ -74,57 +75,56 @@ const EventComments: React.FC<EventCommentsProps> = ({ eventId, eventOwnerId }) 
       ) : (
         <ul className="space-y-2">
           {comments.map((comment, index) => (
-  <li
-    key={index}
-    className={`p-4 rounded-md border border-t-gray-200 border-b-gray-200 border-r-gray-200 flex items-start justify-between space-y-2 ${
-      
-        (String(comment.userId) === String(user?.uid)) ? "border-l-4 border-blue-500" : 
-        "border-l-4 border-grey-500"
+            <li
+              key={index}
+              className={`p-4 rounded-md border border-t-gray-200 border-b-gray-200 border-r-gray-200 flex items-start justify-between space-y-2 ${
+                String(comment.userId) === String(user?.uid)
+                  ? "border-l-4 border-blue-500"
+                  : "border-l-4 border-grey-500"
+              }`}
+            >
+              <div className="flex flex-col space-y-1 w-full">
+                {/* Name and status at the top left */}
+                <div className="flex justify-between items-center">
+                  <p className="text-gray-700">
+                    {/*logic for determining badges and names:*/}
+                    {getUserNameById(comment.userId) || "Anonymous"}
+                    {comment.userId === eventOwnerId && (
+                      <span className="ml-2 inline-block px-2 py-1 text-xs font-medium text-gray-700 bg-gray-200 rounded-md">
+                        <MdBorderColor />
+                      </span>
+                    )}
+                    {getAdminById(comment.userId) && (
+                      <span className="ml-2 inline-block px-2 py-1 text-xs font-medium text-gray-700 bg-gray-300 rounded-md">
+                        <MdVerifiedUser />
+                      </span>
+                    )}
+                  </p>
+                </div>
 
+                {/* Comment text */}
+                <p className="text-sm text-gray-600">{comment.text}</p>
 
-    }`}
-  >
-    <div className="flex flex-col space-y-1 w-full">
-      {/* Name and status at the top left */}
-      <div className="flex justify-between items-center">
-        <p className="font-semibold">
+                {/* Comment timestamp */}
+                <p className="text-xs text-gray-500">
+                  {formatTime(comment.timestamp)}
+                </p>
+              </div>
 
-            {/*logic for determining badges and names:*/}
-            {getUserNameById(comment.userId) || "Anonymous"} 
-            {comment.userId === eventOwnerId && (
-                <span className="ml-2 inline-block px-2 py-1 text-xs font-medium text-gray-700 bg-gray-200 rounded-md">
-                <MdBorderColor />
-                </span>
-                
-
-            )}
-            {getAdminById(comment.userId) && (
-                <span className="ml-2 inline-block px-2 py-1 text-xs font-medium text-gray-700 bg-gray-300 rounded-md">
-                    <MdVerifiedUser/>
-                </span>
-            )}
-        </p>
-      </div>
-
-      {/* Comment text */}
-      <p className="text-sm text-gray-700">{comment.text}</p>
-
-      {/* Comment timestamp */}
-      <p className="text-xs text-gray-500">{formatTime(comment.timestamp)}</p>
-    </div>
-
-    {(comment.userId === user?.uid || (user != null && user.isAdmin)) && (
-  <button
-    onClick={() => handleDeleteComment(comment.text,comment.userId)}
-    className="p-2 rounded-full bg-red-500 hover:bg-red-700 text-white ml-2"
-    data-testid="delete-event"
-  >
-    <MdDelete className="text-s" />
-  </button>
-)}
-  </li>
-))}
-
+              {(comment.userId === user?.uid ||
+                (user != null && user.isAdmin)) && (
+                <button
+                  onClick={() =>
+                    handleDeleteComment(comment.text, comment.userId)
+                  }
+                  className="p-2 rounded-full bg-red-500 hover:bg-red-700 text-white ml-2"
+                  data-testid="delete-event"
+                >
+                  <MdDelete className="text-s" />
+                </button>
+              )}
+            </li>
+          ))}
         </ul>
       )}
 
@@ -136,9 +136,8 @@ const EventComments: React.FC<EventCommentsProps> = ({ eventId, eventOwnerId }) 
             onChange={(e) => setNewComment(e.target.value)}
             onKeyDown={handleKeyDown} // Listen for Enter key press
             placeholder="Add a comment..."
-            className="w-full p-2 border rounded-md"
-            rows={3} // Optional: gives the textarea a bit more height
-
+            className="w-full p-2 border rounded-md text-gray-500"
+            rows={3} // Optional: gives the textarea a bit more heigh
           />
           <button
             onClick={handleSubmit}
@@ -152,7 +151,6 @@ const EventComments: React.FC<EventCommentsProps> = ({ eventId, eventOwnerId }) 
         <p className="text-gray-500 mt-2">Log in to add a comment.</p>
       )}
     </div>
-    
   );
 };
 
