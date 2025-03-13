@@ -187,6 +187,8 @@ const useAuth = () => {
                 declinedEvents: data.declinedEvents || [],
                 isAdmin: data.isAdmin || false,
                 isSuperAdmin: data.isSuperAdmin || false,
+                favoriteLocations: data.favoriteLocations || [],
+                selectedInterests: data.selectedInterests || [],
               }
             : (data as CustomUser)
         );
@@ -222,9 +224,7 @@ const useAuth = () => {
     return () => unsubscribe();
   }, [db]);
 
-
-
-  return { user, login, register, logout, setAdmin, userLoading, allUsers};
+  return { user, login, register, logout, setAdmin, userLoading, allUsers };
 };
 
 export default useAuth;
