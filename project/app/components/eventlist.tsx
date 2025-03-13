@@ -3,8 +3,10 @@ import { MdPerson, MdCalendarToday, MdCategory, MdLocationOn } from "react-icons
 import { Event } from "../types/event";
 import {
   filterEventsByLocation,
-  countEventsByLocation, countEventsByType
-  ,locations, types
+  countEventsByLocation,
+  countEventsByType,
+  locations,
+  types,
 } from "../utilities/filterUtilities";
 import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { IoMdGlobe, IoMdLock } from "react-icons/io";
@@ -36,61 +38,97 @@ const EventList: React.FC<EventListProps> = ({
   const [startDate, setStartDate] = React.useState<string | undefined>();
   const [endDate, setEndDate] = React.useState<string | undefined>();
 
-  // Function to count events by location for filtered events
-  const countFilteredEventsByLocation = (events: Event[]) => {
-    return countEventsByLocation(events);
-  };
-
+  // Initialize counts from the full list
   const [eventCountsLocation, setEventCountsLocation] = React.useState(
-    countFilteredEventsByLocation(events)
+    countEventsByLocation(events)
   );
-
-  // Function to count events by type for filtered events
-  const countFilteredEventsByType= (events: Event[]) => {
-    return countEventsByType(events);
-  };
-
   const [eventCountsType, setEventCountsType] = React.useState(
-    countFilteredEventsByType(events)
+    countEventsByType(events)
   );
 
- // Filter events based on search, location, type and date
-React.useEffect(() => {
-  // First filter by location
-  let updatedEvents = filterEventsByLocation(events, selectedLocations);
+  // Filter events based on search, location, type and date
+  React.useEffect(() => {
+    // --- Compute display events with all filters ---
+    let displayEvents = events;
 
-  // Then filter by event type if any types are selected
-  if (selectedTypes.size > 0) {
-    updatedEvents = updatedEvents.filter((event) =>
-      selectedTypes.has(event.type)
-    );
-  }
+    // Apply location filter
+    displayEvents = filterEventsByLocation(displayEvents, selectedLocations);
 
-  // Filter by search query
-  if (searchQuery.trim() !== "") {
-    updatedEvents = updatedEvents.filter((event) =>
-      event.title.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }
+    // Apply type filter if any types are selected
+    if (selectedTypes.size > 0) {
+      displayEvents = displayEvents.filter((event) =>
+        selectedTypes.has(event.type)
+      );
+    }
 
-  // Convert start and end dates to Date objects for comparison
-  const start = startDate ? new Date(startDate) : null;
-  const end = endDate ? new Date(endDate) : null;
+    // Apply search filter
+    if (searchQuery.trim() !== "") {
+      displayEvents = displayEvents.filter((event) =>
+        event.title.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
 
-  // Filter by date range if start or end is provided
-  if (start || end) {
-    updatedEvents = updatedEvents.filter((event) => {
-      const eventDate = new Date(event.date);
-      return (!start || eventDate >= start) && (!end || eventDate <= end);
-    });
-  }
+    // Convert dates
+    const start = startDate ? new Date(startDate) : null;
+    const end = endDate ? new Date(endDate) : null;
 
-  // Update the state with the filtered events
-  setFilteredEvents(updatedEvents);
-  // Update event counts based on the filtered events
-  setEventCountsLocation(countFilteredEventsByLocation(updatedEvents));
-  setEventCountsType(countFilteredEventsByType(updatedEvents));
-}, [events, selectedLocations, selectedTypes, searchQuery, startDate, endDate]);
+    // Apply date filtering
+    if (start || end) {
+      displayEvents = displayEvents.filter((event) => {
+        const eventDate = new Date(event.date);
+        return (!start || eventDate >= start) && (!end || eventDate <= end);
+      });
+    }
+
+    // Update filtered events for display
+    setFilteredEvents(displayEvents);
+
+    // --- Compute counts for Locations ---
+    // Use all filters EXCEPT the location filter.
+    let baseForLocation = events;
+    // Apply type filter if selected
+    if (selectedTypes.size > 0) {
+      baseForLocation = baseForLocation.filter((event) =>
+        selectedTypes.has(event.type)
+      );
+    }
+    // Apply search filter
+    if (searchQuery.trim() !== "") {
+      baseForLocation = baseForLocation.filter((event) =>
+        event.title.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    // Apply date filtering
+    if (start || end) {
+      baseForLocation = baseForLocation.filter((event) => {
+        const eventDate = new Date(event.date);
+        return (!start || eventDate >= start) && (!end || eventDate <= end);
+      });
+    }
+    setEventCountsLocation(countEventsByLocation(baseForLocation));
+
+    // Compute counts for Types
+    // Use all filters EXCEPT the type filter
+    let baseForType = events;
+    // Apply location filter if selected
+    if (selectedLocations.size > 0) {
+      baseForType = filterEventsByLocation(baseForType, selectedLocations);
+    }
+    // Apply search filter
+    if (searchQuery.trim() !== "") {
+      baseForType = baseForType.filter((event) =>
+        event.title.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    // Apply date filtering
+    if (start || end) {
+      baseForType = baseForType.filter((event) => {
+        const eventDate = new Date(event.date);
+        return (!start || eventDate >= start) && (!end || eventDate <= end);
+      });
+    }
+    setEventCountsType(countEventsByType(baseForType));
+  }, [events, selectedLocations, selectedTypes, searchQuery, startDate, endDate]);
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -160,7 +198,7 @@ React.useEffect(() => {
 
   return (
     <div className="flex justify-center gap-6">
-      {/* Sidebar with search, location filter, and date pickers */}
+      {/* Sidebar with search, location filter, type filter, and date pickers */}
       <div className="w-1/6 p-6 bg-white shadow-2xl rounded-xl">
         <h3 className="text-xl font-semibold text-blue-600 mb-4">Search</h3>
         <input
@@ -175,9 +213,9 @@ React.useEffect(() => {
         <div className="space-y-2">
           {locations.map((location, index) => (
             <label
-              key={index}
+             key={index}
               className="flex items-center text-gray-700 text-lg"
-            >
+              >
               <input
                 type="checkbox"
                 className="mr-2 accent-blue-500 transform scale-125"
@@ -194,9 +232,9 @@ React.useEffect(() => {
         <div className="space-y-2">
           {types.map((type, index) => (
             <label
-              key={index}
-              className="flex items-center text-gray-700 text-lg"
-            >
+            key={index}
+             className="flex items-center text-gray-700 text-lg"
+             >
               <input
                 type="checkbox"
                 className="mr-2 accent-blue-500 transform scale-125"
@@ -211,7 +249,7 @@ React.useEffect(() => {
         {/* Date Filtering */}
         <h3 className="text-xl font-semibold text-blue-600 mt-4 mb-2">
           Date Range
-        </h3>
+          </h3>
         <input
           type="date"
           value={startDate || ""}
@@ -226,7 +264,7 @@ React.useEffect(() => {
         />
 
 
-        
+
 
 
       </div>
@@ -236,14 +274,13 @@ React.useEffect(() => {
         {filteredEvents.map((event) => {
           const isParticipant = event.participants?.some((ref) =>
             typeof ref === "string"
-              ? ref === user?.uid
-              : (ref as { id: string }).id === user?.uid
+           ? ref === user?.uid
+            : (ref as { id: string }).id === user?.uid
           );
-
           const hasDeclined = event.declinedUsers?.some((ref) =>
             typeof ref === "string"
-              ? ref === user?.uid
-              : (ref as { id: string }).id === user?.uid
+           ? ref === user?.uid
+            : (ref as { id: string }).id === user?.uid
           );
 
           return (
@@ -256,16 +293,16 @@ React.useEffect(() => {
               <div className="absolute top-3 right-3 text-2xl text-white p-2 rounded-lg flex items-center justify-center">
                 {event.isExclusive ? (
                   <IoMdLock
-                    className="text-gray-500"
+                   className="text-gray-500"
                     title="Exclusive"
-                    data-testid="exclusive-icon"
-                  />
+                     data-testid="exclusive-icon"
+                      />
                 ) : (
                   <IoMdGlobe
-                    className="text-gray-500"
+                   className="text-gray-500"
                     title="Public"
-                    data-testid="public-icon"
-                  />
+                     data-testid="public-icon"
+                    />
                 )}
               </div>
 
@@ -273,22 +310,22 @@ React.useEffect(() => {
               <div>
                 <h2 className="text-2xl font-semibold text-blue-600">
                   {event.title}
-                </h2>
+                  </h2>
                 <p className="text-gray-600 text-xl flex items-center mt-2">
-                  <MdPerson className="mr-2 text-gray-600 text-lg" />{" "}
+                  <MdPerson className="mr-2 text-gray-600 text-lg" />
                   {event.ownerName}
                 </p>
                 <p className="text-gray-600 text-xl flex items-center mt-1">
-                  <MdCategory className="mr-2 text-gray-600 text-lg" />{" "}
-                  {event.type}
+                  <MdCategory className="mr-2 text-gray-600 text-lg" />
+                   {event.type}
                 </p>
                 <p className="text-gray-600 text-xl flex items-center mt-1">
-                  <MdLocationOn className="mr-2 text-gray-600 text-lg" />{" "}
-                  {event.location}
+                  <MdLocationOn className="mr-2 text-gray-600 text-lg" />
+                   {event.location}
                 </p>
                 <p className="text-gray-600 text-xl flex items-center mt-1">
-                  <MdCalendarToday className="mr-2 text-gray-600 text-lg" />{" "}
-                  {event.date} {event.time}
+                  <MdCalendarToday className="mr-2 text-gray-600 text-lg" />
+                   {event.date} {event.time}
                 </p>
               </div>
 
