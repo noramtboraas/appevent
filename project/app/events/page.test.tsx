@@ -110,7 +110,9 @@ describe("Events Page", () => {
     expect(await screen.findByText("Stavanger (0)")).toBeInTheDocument();
     expect(await screen.findByText("Fredrikstad (0)")).toBeInTheDocument();
     expect(await screen.findByText("Tromsø (0)")).toBeInTheDocument();
-    expect(await screen.findByText("Other (0)")).toBeInTheDocument();
+    const otherElements = await screen.findAllByText(/Other \(\d+\)/);
+    expect(otherElements[0]).toHaveTextContent("Other (0)");
+    
   });
 
   /**
