@@ -9,10 +9,10 @@ export function formatFirestoreTimestamp(timestamp: {
   seconds: number;
   nanoseconds: number;
 }) {
-  const date = new Date(timestamp.seconds * 1000);
+  const date = new Date((timestamp.seconds + 3600) * 1000);
 
-  const dateString = date.toISOString().split("T")[0]; // "YYYY-MM-DD"
-  const timeString = date.toISOString().split("T")[1].slice(0, 5); // "HH:mm"
+  const dateString = date.toISOString().split("T")[0]; 
+  const timeString = date.toISOString().split("T")[1].slice(0, 5); 
 
   return { date: dateString, time: timeString };
 }
