@@ -15,4 +15,5 @@ export interface Event {
   invitedUsers?: Array<CustomUser>;
   declinedUsers?: Array<CustomUser>;
   comments: Array<Comment>;
+  tags?: Array<string>;
 }
