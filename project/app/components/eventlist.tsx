@@ -3,8 +3,8 @@ import { MdPerson, MdCalendarToday, MdCategory, MdLocationOn } from "react-icons
 import { Event } from "../types/event";
 import {
   filterEventsByLocation,
-  countEventsByLocation,
-  locations, types
+  countEventsByLocation, countEventsByType
+  ,locations, types
 } from "../utilities/filterUtilities";
 import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { IoMdGlobe, IoMdLock } from "react-icons/io";
@@ -41,34 +41,56 @@ const EventList: React.FC<EventListProps> = ({
     return countEventsByLocation(events);
   };
 
-  const [eventCounts, setEventCounts] = React.useState(
+  const [eventCountsLocation, setEventCountsLocation] = React.useState(
     countFilteredEventsByLocation(events)
   );
 
-  // Filter events based on search, location, and date
-  React.useEffect(() => {
-    let updatedEvents = filterEventsByLocation(events, selectedLocations);
+  // Function to count events by type for filtered events
+  const countFilteredEventsByType= (events: Event[]) => {
+    return countEventsByType(events);
+  };
 
-    if (searchQuery.trim() !== "") {
-      updatedEvents = updatedEvents.filter((event) =>
-        event.title.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
+  const [eventCountsType, setEventCountsType] = React.useState(
+    countFilteredEventsByType(events)
+  );
 
-    // Convert start and end date to Date objects for comparison
-    const start = startDate ? new Date(startDate) : null;
-    const end = endDate ? new Date(endDate) : null;
+ // Filter events based on search, location, type and date
+React.useEffect(() => {
+  // First filter by location
+  let updatedEvents = filterEventsByLocation(events, selectedLocations);
 
-    if (start || end) {
-      updatedEvents = updatedEvents.filter((event) => {
-        const eventDate = new Date(event.date);
-        return (!start || eventDate >= start) && (!end || eventDate <= end);
-      });
-    }
+  // Then filter by event type if any types are selected
+  if (selectedTypes.size > 0) {
+    updatedEvents = updatedEvents.filter((event) =>
+      selectedTypes.has(event.type)
+    );
+  }
 
-    setFilteredEvents(updatedEvents);
-    setEventCounts(countFilteredEventsByLocation(updatedEvents)); // Update event counts after filtering
-  }, [events, selectedLocations, searchQuery, startDate, endDate]);
+  // Filter by search query
+  if (searchQuery.trim() !== "") {
+    updatedEvents = updatedEvents.filter((event) =>
+      event.title.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }
+
+  // Convert start and end dates to Date objects for comparison
+  const start = startDate ? new Date(startDate) : null;
+  const end = endDate ? new Date(endDate) : null;
+
+  // Filter by date range if start or end is provided
+  if (start || end) {
+    updatedEvents = updatedEvents.filter((event) => {
+      const eventDate = new Date(event.date);
+      return (!start || eventDate >= start) && (!end || eventDate <= end);
+    });
+  }
+
+  // Update the state with the filtered events
+  setFilteredEvents(updatedEvents);
+  // Update event counts based on the filtered events
+  setEventCountsLocation(countFilteredEventsByLocation(updatedEvents));
+  setEventCountsType(countFilteredEventsByType(updatedEvents));
+}, [events, selectedLocations, selectedTypes, searchQuery, startDate, endDate]);
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -162,7 +184,7 @@ const EventList: React.FC<EventListProps> = ({
                 checked={selectedLocations.has(location)}
                 onChange={() => handleLocationFilter(location)}
               />
-              {location} ({eventCounts[location] || 0})
+              {location} ({eventCountsLocation[location] || 0})
             </label>
           ))}
         </div>
@@ -181,7 +203,7 @@ const EventList: React.FC<EventListProps> = ({
                 checked={selectedTypes.has(type)}
                 onChange={() => handleTypeFilter(type)}
               />
-              {type} ({eventCounts[type] || 0})
+              {type} ({eventCountsType[type] || 0})
             </label>
           ))}
         </div>
