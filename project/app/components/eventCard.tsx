@@ -162,6 +162,23 @@ const EventCard = ({ event }: EventProps) => {
       {/* Event description */}
       <p className="text-gray-700 text-xl">{event.description}</p>
 
+      {/* Event Tags */}
+      {event.tags && event.tags.length > 0 && (
+        <div className="mt-4">
+          <h3 className="text-lg font-semibold text-gray-800">Interests:</h3>
+          <div className="flex flex-wrap gap-2 mt-2">
+            {event.tags.map((tag, index) => (
+              <span
+                key={index}
+                className="px-3 py-1 text-sm font-medium bg-blue-100 text-blue-700 rounded-full"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Register/Unregister and Delete/Edit buttons */}
       <div className="flex items-center justify-between">
         {/* If user exists and is not the owner, show Register/Unregister button */}
