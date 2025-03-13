@@ -455,7 +455,8 @@ const useEvents = () => {
     title: string,
     type: string,
     isExclusive: boolean,
-    invitedUsers: string[]
+    invitedUsers: string[],
+    tags: string[]
   ) => {
     setEventLoading(true);
     if (!user || !user.uid) {
@@ -474,6 +475,8 @@ const useEvents = () => {
         (userId) => doc(db, "users", userId) as DocumentReference
       );
 
+      console.log("Tags", tags);
+
       const eventDocRef = await addDoc(collection(db, "events"), {
         title,
         type,
@@ -485,6 +488,7 @@ const useEvents = () => {
         isExclusive,
         invitedUsers: invitedUserRefs,
         declinedUsers: [],
+        tags,
       });
 
       const eventId = eventDocRef.id;
@@ -532,7 +536,8 @@ const useEvents = () => {
     isExclusive: boolean,
     invitedUsers: string[],
     participants: string[],
-    removedParticipants: string[]
+    removedParticipants: string[],
+    tags: string[]
   ) => {
     setEventLoading(true);
     if (!user || !user.uid) {
@@ -624,6 +629,7 @@ const useEvents = () => {
         participants: participants.map(
           (userId) => doc(db, "users", userId) as DocumentReference
         ),
+        tags
       });
       return { success: true, message: "Event updated successfully" };
     } catch (error: any) {
@@ -683,6 +689,8 @@ const useEvents = () => {
         isExclusive: eventData.isExclusive || false,
         invitedUsers: eventData.invitedUsers || [],
         declinedUsers: eventData.declinedUsers || [],
+        tags: eventData.tags || [],
+        comments: []
       };
 
       return { success: true, message: "Event fetched successfully", event };

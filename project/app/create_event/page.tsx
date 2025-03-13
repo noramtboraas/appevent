@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { FormErrors } from "../types/formErrors";
 import InviteUserList from "../components/invitePopupUserList";
 import { CustomUser } from "../types/customUser";
+import TagPopUpList from "../components/tagPopUpList";
 
 /**
  * CreateEvent component - Allows users to create an event.
@@ -36,7 +37,7 @@ const CreateEvent: React.FC = () => {
   const [customLocation, setCustomLocation] = useState("");
   const [success, setSuccess] = useState("");
   const [isExclusive, setIsExclusive] = useState(false);
-  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [isInvitedUserPopUpOpen, setIsInvitedUserPopUpOpen] = useState(false);
   const [invitedUsers, setInvitedUsers] = useState<CustomUser[]>([]);
   const [errors, setErrors] = useState<FormErrors>({
     title: "",
@@ -49,6 +50,25 @@ const CreateEvent: React.FC = () => {
     customLocation: "",
     invitedUsers: "",
   });
+
+  const [tags, setTags] = useState<string[]>([
+    "Workouts",
+    "Board games",
+    "Comedy",
+    "Case competitions",
+    "Concerts",
+    "Club parties",
+    "Movies",
+    "Theatre",
+  ]);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [isTagsPopUpOpen, setIsTagsPopUpOpen] = useState(false);
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+  };
 
   // Predefined options for event type and location
   const eventTypeOptions = [
@@ -80,11 +100,13 @@ const CreateEvent: React.FC = () => {
         return prevInvitedUsers.filter((user) => user.uid !== uid);
       } else {
         const invitedUser = allUsers.find((user) => user.uid === uid);
-        return invitedUser ? [...prevInvitedUsers, invitedUser] : prevInvitedUsers;
+        return invitedUser
+          ? [...prevInvitedUsers, invitedUser]
+          : prevInvitedUsers;
       }
     });
   };
-  
+
   /**
    * Function to handle creating an event
    * @returns {Promise<void>}
@@ -153,7 +175,6 @@ const CreateEvent: React.FC = () => {
 
     const finalType = type === "Other" ? customType : type;
     const finalLocation = location === "Other" ? customLocation : location;
-    const declinedUsers: string[] = [];
 
     const response = await createEvent(
       timestamp,
@@ -162,7 +183,8 @@ const CreateEvent: React.FC = () => {
       title,
       finalType,
       isExclusive,
-      invitedUsers.map((user) => user.uid)
+      invitedUsers.map((user) => user.uid),
+      selectedTags,
     );
 
     if (response.success) {
@@ -387,7 +409,7 @@ const CreateEvent: React.FC = () => {
               data-testid="invite-users-button"
               className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
               onClick={() => {
-                setIsPopupOpen(true);
+                setIsInvitedUserPopUpOpen(true);
               }}
             >
               Invite friends
@@ -510,6 +532,20 @@ const CreateEvent: React.FC = () => {
           )}
         </div>
 
+        {/* Tags input */}
+        <div className="mb-4 relative">
+          <button
+            type="button"
+            data-testid="invite-users-button"
+            className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
+            onClick={() => {
+              setIsTagsPopUpOpen(true);
+            }}
+          >
+            Select tags
+          </button>
+        </div>
+
         {/* Custom location */}
         {location === "Other" && (
           <div className="mb-4 relative">
@@ -568,14 +604,26 @@ const CreateEvent: React.FC = () => {
       </div>
 
       {/* Invite user popup */}
-      {isPopupOpen && (
+      {isInvitedUserPopUpOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
           <InviteUserList
             users={allUsers}
             invitedUsers={invitedUsers}
             toggleInvite={toggleInvite}
-            onClose={() => setIsPopupOpen(false)}
+            onClose={() => setIsInvitedUserPopUpOpen(false)}
             buttonText="Invite Users"
+          />
+        </div>
+      )}
+
+      {/* Tag pop up list*/}
+      {isTagsPopUpOpen && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
+          <TagPopUpList
+            tags={tags}
+            selectedTags={selectedTags}
+            toggleTag={toggleTag}
+            onClose={() => setIsTagsPopUpOpen(false)}
           />
         </div>
       )}
