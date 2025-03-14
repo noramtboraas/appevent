@@ -47,6 +47,7 @@ const mockEvent: Event = {
   ownerName: "John Doe",
   ownerEmail: "john@gmail.com",
   participants: [],
+  comments: []
 };
 
 describe("EventCard", () => {
@@ -321,7 +322,7 @@ describe("EventCard", () => {
 
     // Assert
     expect(mockDelete).toHaveBeenCalledWith(mockEvent.id);
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/my_events"));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/created_events"));
   });
 
   /**
