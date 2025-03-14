@@ -31,14 +31,15 @@ const useEvents = () => {
   const [registeredEvents, setRegisteredEvents] = useState<Event[]>([]);
   const [arrangedEvents, setArrangedEvents] = useState<Event[]>([]);
   const [invitedEvents, setInvitedEvents] = useState<Event[]>([]);
+  const [preferedEvents, setPreferedEvents] = useState<Event[]>([]);
   const [eventLoading, setEventLoading] = useState(true);
-  const [event, setEvent] = useState<Event | null>(null);
   const { user } = useAuth();
 
   /**
    * Fetches all events from the Firestore database and updates the state and filters out uninvited events.
    */
   useEffect(() => {
+    if (!user || !user.uid) return;
     const unsubscribe = onSnapshot(
       collection(db, "events"),
       async (snapshot) => {
@@ -88,6 +89,7 @@ const useEvents = () => {
               declinedUsers: eventData.declinedUsers || [],
               participants: eventData.participants || [],
               isExclusive,
+              comments: eventData.comments || [],
             };
           })
         );
@@ -312,6 +314,103 @@ const useEvents = () => {
   }, [user, db]);
 
   /**
+   * Fetches all events that match the user's preferences and updates the state.
+   */
+  useEffect(() => {
+    if (!user || !user.uid) return;
+  
+    const unsubscribe = onSnapshot(
+      collection(db, "events"),
+      async (snapshot) => {
+        setEventLoading(true);
+  
+        // Fetch and process all events
+        const events = await Promise.all(
+          snapshot.docs.map(async (document) => {
+            const eventData = document.data();
+  
+            const {
+              title = "Unknown",
+              type = "Unknown",
+              description = "No description",
+              location = "Unknown",
+              owner = "Unknown",
+              isExclusive = false,
+              invitedUsers = [],
+              declinedUsers = [],
+              participants = [],
+              tags = [],
+            } = eventData;
+  
+            const timestamp = eventData.date;
+            const { date, time } = timestamp
+              ? formatFirestoreTimestamp(timestamp)
+              : { date: "Unknown", time: "Unknown" };
+  
+            const ownerRef = doc(db, "users", owner);
+            const ownerSnap = await getDoc(ownerRef);
+            const ownerName = ownerSnap.exists()
+              ? ownerSnap.data().name
+              : "Unknown";
+            const ownerEmail = ownerSnap.exists()
+              ? ownerSnap.data().email
+              : "Unknown";
+  
+            return {
+              id: document.id,
+              title,
+              type,
+              description,
+              location,
+              owner,
+              date,
+              time,
+              ownerName,
+              ownerEmail,
+              invitedUsers: eventData.invitedUsers || [],
+              declinedUsers: eventData.declinedUsers || [],
+              participants: eventData.participants || [],
+              isExclusive,
+              comments: eventData.comments || [],
+              tags,
+            };
+          })
+        );
+  
+        // Retrieve user preferences
+        const favoriteLocations = new Set(user.favoriteLocations || []);
+        const selectedInterests = new Set(user.selectedInterests || []);
+  
+        const filteredEvents = events
+          .map((event) => {
+            const matchesLocation = favoriteLocations.has(event.location);
+            const matchesInterests = event.tags.some((tag: string) =>
+              selectedInterests.has(tag)
+            );
+  
+            if (!matchesLocation && !matchesInterests) return null; 
+
+            if(event.owner === user.uid) return null; 
+  
+            const preferenceScore = (matchesLocation ? 1 : 0) + (matchesInterests ? 1 : 0);
+  
+            return { ...event, preferenceScore };
+          })
+          .filter((event) => event !== null); 
+  
+        const sortedEvents = filteredEvents.sort(
+          (a, b) => b.preferenceScore - a.preferenceScore
+        );
+  
+        setPreferedEvents(sortedEvents);
+        setEventLoading(false);
+      }
+    );
+  
+    return () => unsubscribe();
+  }, [user]);
+  
+  /**
    * Method to register for an event.
    * @param eventId  The ID of the event to register for.
    * @returns      An object with a success flag and a message.
@@ -475,8 +574,6 @@ const useEvents = () => {
         (userId) => doc(db, "users", userId) as DocumentReference
       );
 
-      console.log("Tags", tags);
-
       const eventDocRef = await addDoc(collection(db, "events"), {
         title,
         type,
@@ -558,9 +655,6 @@ const useEvents = () => {
         };
       }
 
-      console.log("Current participants", participants);
-      console.log("Removed participants", removedParticipants);
-
       // Remove the event from the registeredEvents and invitedEvents of the removed participants
       await Promise.all(
         removedParticipants.map(async (userID) => {
@@ -587,7 +681,6 @@ const useEvents = () => {
       await Promise.all(
         invitedUsers.map(async (userID) => {
           const userRef = doc(db, "users", userID);
-          console.log("User ref", userRef);
           await updateDoc(userRef, {
             invitedEvents: arrayUnion(eventRef),
           });
@@ -994,6 +1087,7 @@ const useEvents = () => {
     registeredEvents,
     arrangedEvents,
     invitedEvents,
+    preferedEvents,
     eventLoading,
     event,
     register,
