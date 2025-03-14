@@ -25,6 +25,12 @@ jest.mock("../hooks/useAuth", () => ({
   default: jest.fn(),
 }));
 
+// Mock lucide-react icons
+jest.mock("lucide-react", () => ({
+  AlertTriangle: () => <svg data-testid="alert-triangle" />,
+  Check: jest.fn(),
+}));
+
 describe("Profile Page", () => {
   const mockLogout = jest.fn();
 

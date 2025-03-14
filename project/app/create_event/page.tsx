@@ -532,6 +532,19 @@ const CreateEvent: React.FC = () => {
           )}
         </div>
 
+        {/* Tags input */}
+        <div className="mb-4 relative">
+          <button
+            type="button"
+            className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
+            onClick={() => {
+              setIsTagsPopUpOpen(true);
+            }}
+          >
+            Select tags
+          </button>
+        </div>
+
         {/* Custom location */}
         {location === "Other" && (
           <div className="mb-4 relative">
