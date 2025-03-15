@@ -8,6 +8,8 @@ import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import { useEffect } from "react";
 import { FaSpinner } from "react-icons/fa";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 /**
  * EventListPage Component - Displays a list of events with navigation capability.
@@ -22,6 +24,7 @@ const CreatedEvents = () => {
   const { arrangedEvents, eventLoading } = useEvents();
   const { user, userLoading } = useAuth();
   const router = useRouter();
+  const {language} = useLanguage();
 
   useEffect(() => {
     if (!userLoading && !user) {
@@ -41,7 +44,7 @@ const CreatedEvents = () => {
     <div className="min-h-screen pt-16 bg-gray-100">
       <Header />
       <div>
-        <Heading text="My created events" />
+        <Heading text={translations[language].createdevents} />
         <EventList
           events={arrangedEvents}
           onEventClick={handleEventClick}

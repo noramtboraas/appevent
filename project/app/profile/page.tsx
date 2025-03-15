@@ -6,10 +6,13 @@ import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { db } from "../config/firebase";
 import { doc, updateDoc, getDoc } from "firebase/firestore";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 const Profile = () => {
   const { user, userLoading, logout } = useAuth();
   const router = useRouter();
+  const {language} = useLanguage();
 
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [favoriteLocations, setFavoriteLocations] = useState<string[]>([]);
@@ -83,7 +86,7 @@ const Profile = () => {
     <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 p-8 pt-20">
       <Header />
       <div className="w-full max-w-3xl p-10 bg-white shadow-xl rounded-3xl text-center">
-        <h1 className="text-5xl font-extrabold text-blue-600">Welcome</h1>
+        <h1 className="text-5xl font-extrabold text-blue-600">{translations[language].welcome}</h1>
         <h2 className="text-3xl font-semibold text-gray-700 mt-6">
           {user?.name || "No Name"}
         </h2>
@@ -96,14 +99,14 @@ const Profile = () => {
             className="bg-blue-500 hover:bg-blue-700 text-white p-4 rounded-lg w-64"
             onClick={logout}
           >
-            Log out
+            {translations[language].logout}
           </button>
         </div>
 
         {/* Favorite Interests */}
         <div className="mt-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-4">
-            Select Your Favorite Interests
+          {translations[language].favinterests}
           </h3>
           <div className="flex flex-wrap justify-center gap-4">
             {favoriteInterestsOptions.map((interest) => (
@@ -128,7 +131,7 @@ const Profile = () => {
         {/* Favorite Locations */}
         <div className="mt-8">
           <h3 className="text-2xl font-semibold text-gray-800 mb-4">
-            Select Your Favorite Locations
+          {translations[language].favlocations}
           </h3>
           <div className="flex flex-wrap justify-center gap-4">
             {favoriteLocationsOptions.map((location) => (
