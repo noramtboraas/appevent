@@ -19,6 +19,8 @@ import { useState } from "react";
 import RegiseredUserPopupList from "./registeredUserPopupList";
 import { CustomUser } from "../types/customUser";
 import EventComments from "./eventComments";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 type EventProps = {
   event: Event;
@@ -35,6 +37,7 @@ const EventCard = ({ event }: EventProps) => {
     useEvents();
   const { user } = useAuth();
   const router = useRouter();
+  const {language} = useLanguage();
 
   // State variables
   const [isRegistered, setIsRegistered] = React.useState(false);
@@ -78,7 +81,7 @@ const EventCard = ({ event }: EventProps) => {
     if (response.success) {
       setIsRegistered(true);
     } else {
-      alert("Failed to register");
+      alert(translations[language].registerfail);
     }
   };
 
@@ -90,7 +93,7 @@ const EventCard = ({ event }: EventProps) => {
     if (response.success) {
       setIsRegistered(false);
     } else {
-      alert("Failed to unregister");
+      alert(translations[language].unregisterfail);
     }
   };
 
@@ -102,7 +105,7 @@ const EventCard = ({ event }: EventProps) => {
     if (response.success) {
       router.push("/my_events");
     } else {
-      alert("Failed to delete event");
+      alert(translations[language].deletefail);
     }
   };
 
@@ -165,7 +168,7 @@ const EventCard = ({ event }: EventProps) => {
       {/* Event Tags */}
       {event.tags && event.tags.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-lg font-semibold text-gray-800">Interests:</h3>
+          <h3 className="text-lg font-semibold text-gray-800">{translations[language].interests}</h3>
           <div className="flex flex-wrap gap-2 mt-2">
             {event.tags.map((tag, index) => (
               <span
@@ -191,7 +194,7 @@ const EventCard = ({ event }: EventProps) => {
                 : "bg-green-500 hover:bg-green-700"
             } text-white`}
           >
-            {isRegistered ? "Unregister" : "Register"}
+            {isRegistered ? translations[language].unregister : translations[language].register}
           </button>
         )}
         {/* Button to show attendee popup */}
@@ -201,7 +204,7 @@ const EventCard = ({ event }: EventProps) => {
           } px-6 py-3 rounded-lg text-lg bg-blue-500 hover:bg-blue-700 text-white`}
           onClick={() => setIsPopupOpen(true)}
         >
-          Show Attendees
+          {translations[language].showattendees}
         </button>
       </div>
 
@@ -244,7 +247,7 @@ const EventCard = ({ event }: EventProps) => {
           <RegiseredUserPopupList
             users={registeredUsers}
             onClose={() => setIsPopupOpen(false)}
-            buttonText="Attendees"
+            buttonText={translations[language].attendees}
           />
         </div>
       )}
