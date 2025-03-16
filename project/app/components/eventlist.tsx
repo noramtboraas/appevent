@@ -12,6 +12,8 @@ import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { IoMdGlobe, IoMdLock } from "react-icons/io";
 import useAuth from "../hooks/useAuth";
 import useEvents from "../hooks/useEvents";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 type EventListProps = {
   events: Event[];
@@ -37,6 +39,7 @@ const EventList: React.FC<EventListProps> = ({
   const [filteredEvents, setFilteredEvents] = React.useState<Event[]>(events);
   const [startDate, setStartDate] = React.useState<string | undefined>();
   const [endDate, setEndDate] = React.useState<string | undefined>();
+  const {language} = useLanguage();
 
   // Initialize counts from the full list
   const [eventCountsLocation, setEventCountsLocation] = React.useState(
@@ -200,16 +203,16 @@ const EventList: React.FC<EventListProps> = ({
     <div className="flex justify-center gap-6">
       {/* Sidebar with search, location filter, type filter, and date pickers */}
       <div className="w-1/6 p-6 bg-white shadow-2xl rounded-xl">
-        <h3 className="text-xl font-semibold text-blue-600 mb-4">Search</h3>
+        <h3 className="text-xl font-semibold text-blue-600 mb-4">{translations[language].search}</h3>
         <input
           type="text"
-          placeholder="Search for an event..."
+          placeholder={translations[language].searchevent}
           value={searchQuery}
           onChange={handleSearch}
           className="w-full p-2 border rounded-lg text-gray-700 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
 
-        <h3 className="text-xl font-semibold text-blue-600 mb-4">Location</h3>
+        <h3 className="text-xl font-semibold text-blue-600 mb-4">{translations[language].location}</h3>
         <div className="space-y-2">
           {locations.map((location, index) => (
             <label
@@ -228,7 +231,7 @@ const EventList: React.FC<EventListProps> = ({
         </div>
 
         {/* Type filtering */}
-        <h3 className="text-xl font-semibold text-blue-600 mb-4 pt-4">Type</h3>
+        <h3 className="text-xl font-semibold text-blue-600 mb-4 pt-4">{translations[language].type}</h3>
         <div className="space-y-2">
           {types.map((type, index) => (
             <label
@@ -248,7 +251,7 @@ const EventList: React.FC<EventListProps> = ({
 
         {/* Date Filtering */}
         <h3 className="text-xl font-semibold text-blue-600 mt-4 mb-2">
-          Date Range
+          {translations[language].daterange}
           </h3>
         <input
           type="date"

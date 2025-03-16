@@ -48,6 +48,7 @@ const translations = {
     location: "Location",
     type: "Type",
     daterange: "Date range",
+    searchevent: "Search for event...",
 
     //InvitePopupUserList
     searchuser: "Search for a user...",
@@ -74,8 +75,8 @@ const translations = {
     //Attending events
     attendingheading: "Attending events",
 
-    //Create event
-    atleastoneuser: "At least one user must be invited for exclusive events",
+    //Create event / edit event
+    atleastoneuser: "At least one user must be invited to exclusive events",
     titlereq: "Title is required",
     descriptionreq: "Description is required",
     typereq: "Event type is required",
@@ -102,10 +103,40 @@ const translations = {
     customlocation: "Custom location",
     registerevent: "Register event",
     entercustomtype: "Enter your custom event type",
+    editevent: "Event event",
+    savechanges: "Save changes",
+
 
     //Discover events
     discoverevents: "Discover events",
 
+    //All events
+    allevents: "Todos os eventos",
+
+    //Login
+    login: "Log in",
+    email: "Email",
+    password: "Password",
+    enteremail: "Enter your email",
+    enterpassword: "Enter your password",
+    emailreq: "Email is required",
+    passwordreq: "Password is required",
+    noaccount: "Don't have an account?",
+    registerhere: "Register here",
+    wrongpassword: "Wrong password",
+    invalidemail: "Invalid email",
+    usernotfound: "User not found",
+    loginfailed: "Login failed",
+
+    //Register
+    namereq: "Name is required",
+    emailregistered: "Email is already registered",
+    weakpassword: "Weak password",
+    regfail: "Registration failed",
+    name: "Name",
+    alreadyregistered: "Already have an account?",
+    loginhere: "Log in here",
+    entername: "Enter your full name",
   },
   portuguese: {
     welcome: "Bem-vindo",
@@ -153,6 +184,8 @@ const translations = {
     location: "Localização",
     type: "Tipo",
     daterange: "Intervalo de datas",
+    searchevent: "Procurar evento...",
+
 
     //InvitePopupUserList
     searchuser: "Procurar um utilizador...",
@@ -207,9 +240,41 @@ const translations = {
     customlocation: "Localização personalizada",
     registerevent: "Registar evento",
     entercustomtype: "Insira o seu tipo de evento personalizado",
+    editevent: "Editar evento",
+    savechanges: "Guardar alterações",
 
     //Discover events
     discoverevents: "Descobrir eventos",
+
+    //All events
+    allevents: "Todos os eventos",
+
+      //Login
+      login: "Entrar",
+      email: "Email",
+      password: "Senha",
+      enteremail: "Introduza o seu email",
+      enterpassword: "Introduza a sua senha",
+      emailreq: "O email é obrigatório",
+      passwordreq: "Senha é necessária",
+      noaccount: "Não tem conta?",
+      registerhere: "Criar nova conta",
+      wrongpassword: "Senha errada",
+      invalidemail: "Email inválido",
+      usernotfound: "Utilizador não encontrado",
+      loginfailed: "Falha no login",
+
+      //Register
+    namereq: "Nome é obrigatório",
+    emailregistered: "E-mail já está registado",
+    weakpassword: "Senha fraca",
+    regfail: "Falha no registo",
+    name: "Nome",
+    alreadyregistered: "Já tem conta?",
+    loginhere: "Entre aqui",
+    entername: "Introduza o seu nome",
+
+    
   },
 };
 
