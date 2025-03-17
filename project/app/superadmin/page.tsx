@@ -14,7 +14,7 @@ import { MdAdd } from "react-icons/md";
  */
 const Administrate = () => {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const { setAdmin, users } = useAuth();
+  const { setAdmin, allUsers } = useAuth();
 
   /**
    * Function that makes a user an admin.
@@ -78,9 +78,9 @@ const Administrate = () => {
 
         {/* List of admins */}
         <div className="max-h-80 overflow-y-auto">
-          {users && users.length > 0 && (
+          {allUsers && allUsers.length > 0 && (
             <BasicList
-              items={users.filter((user) => user.isAdmin)}
+              items={allUsers.filter((user) => user.isAdmin)}
               onClickFunction={handleRemoveAdmin}
               renderItem={(user) => `${user.name}`}
             />
@@ -90,9 +90,9 @@ const Administrate = () => {
         {/* Popup to invite new admins */}
         {isPopupOpen && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-            {users && users.length > 0 && (
+            {allUsers && allUsers.length > 0 && (
               <AdminUserList
-                users={users.filter((user) => !user.isAdmin)}
+                users={allUsers.filter((user) => !user.isAdmin)}
                 onClose={() => setIsPopupOpen(false)}
                 buttonText="Manage Admins"
                 toggleAdmin={handleMakeAdmin}

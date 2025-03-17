@@ -100,7 +100,7 @@ const EventCard = ({ event }: EventProps) => {
   const handleDeleteEvent = async () => {
     const response = await deleteEvent(event.id);
     if (response.success) {
-      router.push("/my_events");
+      router.push("/created_events");
     } else {
       alert("Failed to delete event");
     }

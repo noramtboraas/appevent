@@ -318,17 +318,17 @@ const useEvents = () => {
    */
   useEffect(() => {
     if (!user || !user.uid) return;
-  
+
     const unsubscribe = onSnapshot(
       collection(db, "events"),
       async (snapshot) => {
         setEventLoading(true);
-  
+
         // Fetch and process all events
         const events = await Promise.all(
           snapshot.docs.map(async (document) => {
             const eventData = document.data();
-  
+
             const {
               title = "Unknown",
               type = "Unknown",
@@ -341,12 +341,12 @@ const useEvents = () => {
               participants = [],
               tags = [],
             } = eventData;
-  
+
             const timestamp = eventData.date;
             const { date, time } = timestamp
               ? formatFirestoreTimestamp(timestamp)
               : { date: "Unknown", time: "Unknown" };
-  
+
             const ownerRef = doc(db, "users", owner);
             const ownerSnap = await getDoc(ownerRef);
             const ownerName = ownerSnap.exists()
@@ -355,7 +355,7 @@ const useEvents = () => {
             const ownerEmail = ownerSnap.exists()
               ? ownerSnap.data().email
               : "Unknown";
-  
+
             return {
               id: document.id,
               title,
@@ -376,40 +376,49 @@ const useEvents = () => {
             };
           })
         );
-  
-        // Retrieve user preferences
+
         const favoriteLocations = new Set(user.favoriteLocations || []);
         const selectedInterests = new Set(user.selectedInterests || []);
-  
+
         const filteredEvents = events
           .map((event) => {
             const matchesLocation = favoriteLocations.has(event.location);
             const matchesInterests = event.tags.some((tag: string) =>
               selectedInterests.has(tag)
             );
-  
-            if (!matchesLocation && !matchesInterests) return null; 
 
-            if(event.owner === user.uid) return null; 
-  
-            const preferenceScore = (matchesLocation ? 1 : 0) + (matchesInterests ? 1 : 0);
-  
+            if (!matchesLocation && !matchesInterests) return null;
+
+            if (event.owner === user.uid) return null;
+
+            if (
+              event.isExclusive &&
+              !event.invitedUsers
+                .map((invitedUser: { id: any }) => invitedUser.id)
+                .includes(user.uid)
+            ) {
+              return null;
+            }
+
+            const preferenceScore =
+              (matchesLocation ? 1 : 0) + (matchesInterests ? 1 : 0);
+
             return { ...event, preferenceScore };
           })
-          .filter((event) => event !== null); 
-  
+          .filter((event) => event !== null);
+
         const sortedEvents = filteredEvents.sort(
           (a, b) => b.preferenceScore - a.preferenceScore
         );
-  
+
         setPreferedEvents(sortedEvents);
         setEventLoading(false);
       }
     );
-  
+
     return () => unsubscribe();
   }, [user]);
-  
+
   /**
    * Method to register for an event.
    * @param eventId  The ID of the event to register for.
@@ -722,7 +731,7 @@ const useEvents = () => {
         participants: participants.map(
           (userId) => doc(db, "users", userId) as DocumentReference
         ),
-        tags
+        tags,
       });
       return { success: true, message: "Event updated successfully" };
     } catch (error: any) {
@@ -783,7 +792,7 @@ const useEvents = () => {
         invitedUsers: eventData.invitedUsers || [],
         declinedUsers: eventData.declinedUsers || [],
         tags: eventData.tags || [],
-        comments: []
+        comments: [],
       };
 
       return { success: true, message: "Event fetched successfully", event };
