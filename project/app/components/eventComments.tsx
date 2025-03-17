@@ -115,7 +115,7 @@ const EventComments: React.FC<EventCommentsProps> = ({
               </div>
 
               {(comment.userId === user?.uid ||
-                (user != null && user.isAdmin)) && (
+                (user != null && (user.isAdmin || user.isSuperAdmin))) && (
                 <button
                   onClick={() =>
                     handleDeleteComment(comment.text, comment.userId)

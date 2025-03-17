@@ -3,6 +3,8 @@ import { useState } from "react";
 import { MdPerson } from "react-icons/md";
 import { CustomUser } from "../types/customUser";
 import { X, Plus, Check } from "lucide-react";
+import { useLanguage } from "../context/LanguageContext";
+import translations from "../context/translations";
 
 type AdminUserListProps = {
   users: CustomUser[];
@@ -25,6 +27,7 @@ const AdminUserList: React.FC<AdminUserListProps> = ({
   buttonText,
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
+  const { language } = useLanguage();
 
   // Filter users based on search query
   const filteredUsers = users.filter((user) =>
@@ -48,7 +51,7 @@ const AdminUserList: React.FC<AdminUserListProps> = ({
       {/* Search bar */}
       <input
         type="text"
-        placeholder="Search for a user..."
+        placeholder={translations[language].searchuser}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
         className="w-full p-2 border rounded-lg text-gray-700 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"

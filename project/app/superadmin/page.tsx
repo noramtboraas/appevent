@@ -7,6 +7,8 @@ import AdminUserList from "../components/adminPopupUserList";
 import { CustomUser } from "../types/customUser";
 import useAuth from "../hooks/useAuth";
 import { MdAdd } from "react-icons/md";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 /**
  * Profile view component
@@ -14,7 +16,8 @@ import { MdAdd } from "react-icons/md";
  */
 const Administrate = () => {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const { setAdmin, users } = useAuth();
+  const { setAdmin, allUsers } = useAuth();
+  const {language} = useLanguage();
 
   /**
    * Function that makes a user an admin.
@@ -57,13 +60,13 @@ const Administrate = () => {
               max-h-[80vh] min-h-[500px] absolute top-24"
       >
         <h1 className="text-4xl font-semibold text-blue-600 mb-6 text-center w-full max-h-screen">
-          Administrate
+          {translations[language].administrate}
         </h1>
 
         {/* Section for the "Current admins" title and add button */}
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold text-gray-700">
-            Current admins
+            {translations[language].currentAdmins}
           </h2>
 
           {/* Button to add new admin */}
@@ -78,9 +81,9 @@ const Administrate = () => {
 
         {/* List of admins */}
         <div className="max-h-80 overflow-y-auto">
-          {users && users.length > 0 && (
+          {allUsers && allUsers.length > 0 && (
             <BasicList
-              items={users.filter((user) => user.isAdmin)}
+              items={allUsers.filter((user) => user.isAdmin)}
               onClickFunction={handleRemoveAdmin}
               renderItem={(user) => `${user.name}`}
             />
@@ -90,11 +93,11 @@ const Administrate = () => {
         {/* Popup to invite new admins */}
         {isPopupOpen && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-            {users && users.length > 0 && (
+            {allUsers && allUsers.length > 0 && (
               <AdminUserList
-                users={users.filter((user) => !user.isAdmin)}
+                users={allUsers.filter((user) => !user.isAdmin)}
                 onClose={() => setIsPopupOpen(false)}
-                buttonText="Manage Admins"
+                buttonText={translations[language].manageAdmins}
                 toggleAdmin={handleMakeAdmin}
                 adminUsers={[]}
               />

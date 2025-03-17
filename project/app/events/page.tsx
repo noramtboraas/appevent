@@ -40,6 +40,8 @@ const Events = () => {
     router.push(`/event/${eventId}`);
   };
 
+  console.log("All events", allEvents);
+
   return (
     <div className="min-h-screen pt-16 bg-gray-100">
       <Header />

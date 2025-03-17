@@ -225,7 +225,8 @@ const EventList: React.FC<EventListProps> = ({
                 checked={selectedLocations.has(location)}
                 onChange={() => handleLocationFilter(location)}
               />
-              {location} ({eventCountsLocation[location] || 0})
+              {location === "Other" ? translations[language].other : location} ({eventCountsLocation[location] || 0})
+
             </label>
           ))}
         </div>
@@ -244,7 +245,7 @@ const EventList: React.FC<EventListProps> = ({
                 checked={selectedTypes.has(type)}
                 onChange={() => handleTypeFilter(type)}
               />
-              {type} ({eventCountsType[type] || 0})
+              {translations[language].typeList.find((i) => i.id === type)?.label || "Not found"} ({eventCountsType[type] || 0})
             </label>
           ))}
         </div>
@@ -320,7 +321,7 @@ const EventList: React.FC<EventListProps> = ({
                 </p>
                 <p className="text-gray-600 text-xl flex items-center mt-1">
                   <MdCategory className="mr-2 text-gray-600 text-lg" />
-                   {event.type}
+                  {translations[language].typeList.find((i) => i.id === event.type)?.label || "Not found"}
                 </p>
                 <p className="text-gray-600 text-xl flex items-center mt-1">
                   <MdLocationOn className="mr-2 text-gray-600 text-lg" />

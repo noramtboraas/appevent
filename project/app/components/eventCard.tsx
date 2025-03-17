@@ -147,7 +147,7 @@ const EventCard = ({ event }: EventProps) => {
       {/* Event type */}
       <p className="text-gray-600 text-xl flex items-center">
         <MdCategory className="mr-2 text-xl" />
-        <span className="font-medium">{event.type}</span>
+        <span className="font-medium">{translations[language].typeList.find((i) => i.id === event.type)?.label || "Not found"}</span>
       </p>
 
       {/* Event owner */}
@@ -168,14 +168,13 @@ const EventCard = ({ event }: EventProps) => {
       {/* Event Tags */}
       {event.tags && event.tags.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-lg font-semibold text-gray-800">{translations[language].interests}</h3>
           <div className="flex flex-wrap gap-2 mt-2">
             {event.tags.map((tag, index) => (
               <span
                 key={index}
                 className="px-3 py-1 text-sm font-medium bg-blue-100 text-blue-700 rounded-full"
               >
-                {tag}
+                {translations[language].interestsList.find((i) => i.id === tag)?.label || "Not found"}
               </span>
             ))}
           </div>

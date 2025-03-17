@@ -57,7 +57,7 @@ const TagPopUpList: React.FC<{
                   }`}
                   onClick={() => toggleTag(tag)}
                 >
-                  {tag} {isSelected && <Check className="inline ml-1" size={16} />}
+                   {translations[language].interestsList.find((i) => i.id === tag)?.label || "Not found"} {isSelected && <Check className="inline ml-1" size={16} />}
                 </li>
               );
             })

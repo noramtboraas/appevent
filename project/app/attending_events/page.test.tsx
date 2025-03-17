@@ -3,6 +3,14 @@ import { useRouter } from "next/navigation";
 import AttendingEvents from "./page";
 import "@testing-library/jest-dom";
 
+// Mock the 'useLanguage' hook to avoid needing the LanguageProvider
+jest.mock("../context/LanguageContext", () => ({
+  useLanguage: jest.fn().mockReturnValue({
+    language: "english", 
+    toggleLanguage: jest.fn(), 
+  }),
+}));
+
 // Mocking Next.js useRouter:
 jest.mock("next/navigation", () => ({
   useRouter: jest.fn(() => ({

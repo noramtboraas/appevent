@@ -140,6 +140,7 @@ const Login = () => {
         <button
           className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full"
           onClick={handleLogin}
+          data-testid="login-button"
         >
           {translations[language].login}
         </button>

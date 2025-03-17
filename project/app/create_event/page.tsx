@@ -55,14 +55,17 @@ const CreateEvent: React.FC = () => {
   });
 
   const [tags, setTags] = useState<string[]>([
+    "Sports",
+    "Hiking",
     "Workouts",
     "Board games",
     "Comedy",
     "Case competitions",
-    "Concerts",
-    "Club parties",
+    "Music",
     "Movies",
-    "Theatre",
+    "Painting",
+    "Fashion",
+    "Food",
   ]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isTagsPopUpOpen, setIsTagsPopUpOpen] = useState(false);
@@ -304,6 +307,7 @@ const CreateEvent: React.FC = () => {
           <label className="block text-gray-700">{translations[language].eventtype}</label>
           <div className="relative">
             <select
+              data-testid="event-type-select"
               value={type}
               onChange={(e) => setType(e.target.value)}
               onBlur={() => {
@@ -333,7 +337,7 @@ const CreateEvent: React.FC = () => {
               </option>
               {eventTypeOptions.map((opt) => (
                 <option key={opt} value={opt}>
-                  {opt}
+                  {translations[language].typeList.find((i) => i.id === opt)?.label || "Not found"}
                 </option>
               ))}
             </select>
@@ -393,6 +397,7 @@ const CreateEvent: React.FC = () => {
         <div className="mb-4">
           <label className="flex items-center text-gray-700">
             <input
+              data-test-id="private-event-checkbox"
               type="checkbox"
               style={{ transform: "scale(1.3)", margin: "10px" }}
               checked={isExclusive}
@@ -492,6 +497,7 @@ const CreateEvent: React.FC = () => {
           <label className="block text-gray-700">{translations[language].location}</label>
           <div className="relative">
             <select
+              data-testid="event-location-select"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               onBlur={() => {
@@ -519,7 +525,7 @@ const CreateEvent: React.FC = () => {
               </option>
               {locationOptions.map((loc) => (
                 <option key={loc} value={loc}>
-                  {loc}
+                  {loc === "Other" ? translations[language].other : loc}
                 </option>
               ))}
             </select>
@@ -535,21 +541,8 @@ const CreateEvent: React.FC = () => {
           )}
         </div>
 
-        {/* Tags input */}
-        <div className="mb-4 relative">
-          <button
-            type="button"
-            className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
-            onClick={() => {
-              setIsTagsPopUpOpen(true);
-            }}
-          >
-            {translations[language].selecttags}
-          </button>
-        </div>
-
-        {/* Custom location */}
-        {location === "Other" && (
+          {/* Custom location */}
+          {location === "Other" && (
           <div className="mb-4 relative">
             <label className="block text-gray-700">{translations[language].customlocation}</label>
             <div className="relative">
@@ -594,7 +587,6 @@ const CreateEvent: React.FC = () => {
         <div className="mb-4 relative">
           <button
             type="button"
-            data-testid="invite-users-button"
             className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
             onClick={() => {
               setIsTagsPopUpOpen(true);
@@ -603,6 +595,7 @@ const CreateEvent: React.FC = () => {
             {translations[language].selecttags}
           </button>
         </div>
+
 
         {/* Success message */}
         {success && (
@@ -627,7 +620,7 @@ const CreateEvent: React.FC = () => {
             invitedUsers={invitedUsers}
             toggleInvite={toggleInvite}
             onClose={() => setIsInvitedUserPopUpOpen(false)}
-            buttonText="Invite Users"
+            buttonText={translations[language].inviteUsers}
           />
         </div>
       )}

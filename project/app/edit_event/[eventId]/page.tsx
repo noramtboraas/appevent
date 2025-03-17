@@ -99,14 +99,17 @@ const EditEventPage: React.FC = () => {
   });
 
   const [tags, setTags] = useState<string[]>([
+   "Sports",
+    "Hiking",
     "Workouts",
     "Board games",
     "Comedy",
     "Case competitions",
-    "Concerts",
-    "Club parties",
+    "Music",
     "Movies",
-    "Theatre",
+    "Painting",
+    "Fashion",
+    "Food",
   ]);
  
 
@@ -383,7 +386,7 @@ const EditEventPage: React.FC = () => {
               </option>
               {eventTypeOptions.map((opt) => (
                 <option key={opt} value={opt}>
-                  {opt}
+                  {translations[language].typeList.find((i) => i.id === opt)?.label || "Not found"}
                 </option>
               ))}
             </select>

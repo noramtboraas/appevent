@@ -55,7 +55,8 @@ const InviteUserList: React.FC<InviteUserListProps> = ({
       {/* Searchbar */}
       <input
         type="text"
-        placeholder="Search for a user..."
+        placeholder={translations[language].searchuser}
+        data-test-id="search-user"
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
         className="w-full p-2 border rounded-lg text-gray-700 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
