@@ -10,6 +10,8 @@ import { FormErrors } from "../types/formErrors";
 import InviteUserList from "../components/invitePopupUserList";
 import { CustomUser } from "../types/customUser";
 import TagPopUpList from "../components/tagPopUpList";
+import { eventTypeOptions, locationOptions, eventTags } from "../preDefinedLists/page";
+
 
 /**
  * CreateEvent component - Allows users to create an event.
@@ -51,16 +53,8 @@ const CreateEvent: React.FC = () => {
     invitedUsers: "",
   });
 
-  const [tags, setTags] = useState<string[]>([
-    "Workouts",
-    "Board games",
-    "Comedy",
-    "Case competitions",
-    "Concerts",
-    "Club parties",
-    "Movies",
-    "Theatre",
-  ]);
+  const [tags, setTags] = useState<string[]>(eventTags);
+
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isTagsPopUpOpen, setIsTagsPopUpOpen] = useState(false);
 
@@ -70,25 +64,6 @@ const CreateEvent: React.FC = () => {
     );
   };
 
-  // Predefined options for event type and location
-  const eventTypeOptions = [
-    "Conference",
-    "Workshop",
-    "Concert",
-    "Club Party",
-    "Comedy",
-    "Other",
-  ];
-
-  const locationOptions = [
-    "Trondheim",
-    "Oslo",
-    "Bergen",
-    "Stavanger",
-    "Fredrikstad",
-    "Tromsø",
-    "Other",
-  ];
 
   /**
    * Toggles the invite status of a user.
@@ -530,19 +505,6 @@ const CreateEvent: React.FC = () => {
           {errors.location && (
             <p className="text-red-500 text-sm mt-1">{errors.location}</p>
           )}
-        </div>
-
-        {/* Tags input */}
-        <div className="mb-4 relative">
-          <button
-            type="button"
-            className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full mb-2"
-            onClick={() => {
-              setIsTagsPopUpOpen(true);
-            }}
-          >
-            Select tags
-          </button>
         </div>
 
         {/* Custom location */}

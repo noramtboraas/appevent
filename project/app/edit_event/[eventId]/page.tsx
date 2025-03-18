@@ -11,6 +11,8 @@ import InviteUserList from "../../components/invitePopupUserList";
 import useAuth from "../../hooks/useAuth";
 import { useRouter } from "next/navigation";
 import TagPopUpList from "../../components/tagPopUpList";
+import { eventTypeOptions, locationOptions, eventTags } from "../../preDefinedLists/page";
+
 
 const EditEventPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
@@ -95,16 +97,7 @@ const EditEventPage: React.FC = () => {
     invitedUsers: "",
   });
 
-  const [tags, setTags] = useState<string[]>([
-    "Workouts",
-    "Board games",
-    "Comedy",
-    "Case competitions",
-    "Concerts",
-    "Club parties",
-    "Movies",
-    "Theatre",
-  ]);
+  const [tags, setTags] = useState<string[]>(eventTags);
  
 
   const toggleTag = (tag: string) => {
@@ -112,25 +105,6 @@ const EditEventPage: React.FC = () => {
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
     );
   };
-
-  // Predefined options for event type and location
-  const eventTypeOptions = [
-    "Conference",
-    "Workshop",
-    "Concert",
-    "Club Party",
-    "Comedy",
-    "Other",
-  ];
-  const locationOptions = [
-    "Trondheim",
-    "Oslo",
-    "Bergen",
-    "Stavanger",
-    "Fredrikstad",
-    "Tromsø",
-    "Other",
-  ];
 
   useEffect(() => {
     if (!isExclusive) {
