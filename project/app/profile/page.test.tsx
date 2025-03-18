@@ -87,7 +87,11 @@ describe("Profile Page", () => {
    */
   test("Redirects to login page if user logs out", async () => {
     // Arrange
-    mockLogout.mockResolvedValue({ success: true });
+    (useAuth as jest.Mock).mockReturnValue({
+      user: "test",
+      loading: false,
+      logout: mockLogout,
+    });
 
     // Act
     render(<Profile />);
