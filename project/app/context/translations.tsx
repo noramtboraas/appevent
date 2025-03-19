@@ -231,7 +231,7 @@ const translations = {
     attendingevents: "Participando",
     createevent: "Criar evento",
     discover: "Descobrir",
-    admin: "Administrador",
+    admin: "Admin",
     profile: "Perfil",
 
     // Admin page
