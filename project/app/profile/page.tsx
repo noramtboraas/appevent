@@ -8,6 +8,7 @@ import { db } from "../config/firebase";
 import { doc, updateDoc, getDoc } from "firebase/firestore";
 import translations from "../context/translations";
 import { useLanguage } from "../context/LanguageContext";
+import { favoriteInterestsOptions, favoriteLocationsOptions } from "../preDefinedLists/page"
 
 const Profile = () => {
   const { user, userLoading, logout } = useAuth();
@@ -17,29 +18,7 @@ const Profile = () => {
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [favoriteLocations, setFavoriteLocations] = useState<string[]>([]);
 
-  // Predefined options
-  const favoriteInterestsOptions = [
-    "Sports",
-    "Hiking",
-    "Workouts",
-    "Board games",
-    "Comedy",
-    "Case competitions",
-    "Music",
-    "Movies",
-    "Painting",
-    "Fashion",
-    "Food",
-  ];
 
-  const favoriteLocationsOptions = [
-    "Trondheim",
-    "Oslo",
-    "Bergen",
-    "Stavanger",
-    "Fredrikstad",
-    "Tromsø",
-  ];
 
   useEffect(() => {
     if (!userLoading && !user) {

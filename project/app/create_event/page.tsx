@@ -12,6 +12,8 @@ import { CustomUser } from "../types/customUser";
 import TagPopUpList from "../components/tagPopUpList";
 import translations from "../context/translations";
 import { useLanguage } from "../context/LanguageContext";
+import { eventTypeOptions, locationOptions, eventTags } from "../preDefinedLists/page";
+
 
 /**
  * CreateEvent component - Allows users to create an event.
@@ -54,19 +56,8 @@ const CreateEvent: React.FC = () => {
     invitedUsers: "",
   });
 
-  const [tags, setTags] = useState<string[]>([
-    "Sports",
-    "Hiking",
-    "Workouts",
-    "Board games",
-    "Comedy",
-    "Case competitions",
-    "Music",
-    "Movies",
-    "Painting",
-    "Fashion",
-    "Food",
-  ]);
+  const [tags, setTags] = useState<string[]>(eventTags);
+
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isTagsPopUpOpen, setIsTagsPopUpOpen] = useState(false);
 
@@ -76,25 +67,6 @@ const CreateEvent: React.FC = () => {
     );
   };
 
-  // Predefined options for event type and location
-  const eventTypeOptions = [
-    "Conference",
-    "Workshop",
-    "Concert",
-    "Club Party",
-    "Comedy",
-    "Other",
-  ];
-
-  const locationOptions = [
-    "Trondheim",
-    "Oslo",
-    "Bergen",
-    "Stavanger",
-    "Fredrikstad",
-    "Tromsø",
-    "Other",
-  ];
 
   /**
    * Toggles the invite status of a user.

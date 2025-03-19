@@ -13,6 +13,8 @@ import { useRouter } from "next/navigation";
 import TagPopUpList from "../../components/tagPopUpList";
 import translations from "@/app/context/translations";
 import { useLanguage } from "@/app/context/LanguageContext";
+import { eventTypeOptions, locationOptions, eventTags } from "../../preDefinedLists/page";
+
 
 const EditEventPage: React.FC = () => {
   const { eventId } = useParams<{ eventId: string }>();
@@ -98,19 +100,7 @@ const EditEventPage: React.FC = () => {
     invitedUsers: "",
   });
 
-  const [tags, setTags] = useState<string[]>([
-   "Sports",
-    "Hiking",
-    "Workouts",
-    "Board games",
-    "Comedy",
-    "Case competitions",
-    "Music",
-    "Movies",
-    "Painting",
-    "Fashion",
-    "Food",
-  ]);
+  const [tags, setTags] = useState<string[]>(eventTags);
  
 
   const toggleTag = (tag: string) => {
@@ -118,25 +108,6 @@ const EditEventPage: React.FC = () => {
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
     );
   };
-
-  // Predefined options for event type and location
-  const eventTypeOptions = [
-    "Conference",
-    "Workshop",
-    "Concert",
-    "Club Party",
-    "Comedy",
-    "Other",
-  ];
-  const locationOptions = [
-    "Trondheim",
-    "Oslo",
-    "Bergen",
-    "Stavanger",
-    "Fredrikstad",
-    "Tromsø",
-    "Other",
-  ];
 
   useEffect(() => {
     if (!isExclusive) {
