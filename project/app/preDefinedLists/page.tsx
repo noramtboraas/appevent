@@ -1,11 +1,16 @@
-  // Predefined options for event type and location
-export const eventTypeOptions = [
+export const eventTypeOptions = [ // Rember to update typeList in translations
     "Conference",
     "Workshop",
     "Concert",
-    "Club Party",
+    "Party",
     "Comedy",
     "Other",
+    "Festival",
+    "Hike", 
+    "Sports",
+    "Social", 
+    "Meeting",
+    "Competion"
 ];
 
 
@@ -19,22 +24,32 @@ export const locationOptions = [
     "Other",
 ];
 
-export const eventTags = [
-    "Workouts",
-    "Board games",
+export const eventTags = [ // Remember top update interestList in translations
+    "Sports", 
+    "Hiking", 
+    "Workouts", 
+    "Board games", 
     "Comedy",
-    "Case competitions",
-    "Concerts",
-    "Club parties",
-    "Movies",
-    "Theatre",
+    "Case competitions", 
+    "Music", 
+    "Movies", 
+    "Painting", 
+    "Fashion", 
+    "Food"
 ];
 
-
-// Predefined options
-export const favoriteInterestsOptions = [
-    "Sports", "Hiking", "Workouts", "Board Games", "Comedy",
-    "Case Competitions", "Music", "Movies", "Painting", "Fashion", "Food"
+export const favoriteInterestsOptions = [ // Remember to update interestsList in translations
+    "Sports", 
+    "Hiking", 
+    "Workouts", 
+    "Board games", 
+    "Comedy",
+    "Case competitions", 
+    "Music", 
+    "Movies", 
+    "Painting", 
+    "Fashion", 
+    "Food"
 ];
 
 export const favoriteLocationsOptions = [
