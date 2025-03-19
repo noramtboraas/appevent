@@ -7,6 +7,8 @@ import useEvents from "../hooks/useEvents";
 import useAuth from "../hooks/useAuth";
 import { useEffect } from "react";
 import Heading from "../components/eventlistHeader";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 /**
  * EventListPage Component - Displays a list of events with navigation capability.
@@ -21,6 +23,7 @@ const Events = () => {
   const { preferedEvents } = useEvents();
   const { user, userLoading } = useAuth();
   const router = useRouter();
+  const {language} = useLanguage();
 
   useEffect(() => {
     if (!userLoading && !user) {
@@ -40,7 +43,7 @@ const Events = () => {
     <div className="min-h-screen pt-16 bg-gray-100">
       <Header />
       <div>
-        <Heading text="Discover Events" />
+        <Heading text={translations[language].discoverevents} />
         <EventList
           events={preferedEvents}
           onEventClick={handleEventClick}

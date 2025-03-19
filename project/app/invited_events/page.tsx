@@ -8,6 +8,8 @@ import Heading from "../components/eventlistHeader";
 import { FaSpinner } from "react-icons/fa";
 import EventList from "../components/eventlist";
 import useEvents from "../hooks/useEvents";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 /**
  * EventListPage Component - Displays a list of events with navigation capability.
@@ -22,6 +24,7 @@ const InvitedEvents = () => {
   const { user, userLoading } = useAuth();
   const { invitedEvents } = useEvents();
   const router = useRouter();
+  const {language} = useLanguage();
 
   useEffect(() => {
     if (!userLoading && !user) {
@@ -41,7 +44,7 @@ const InvitedEvents = () => {
     <div className="min-h-screen pt-16 bg-gray-100">
       <Header />
       <div>
-        <Heading text="Invited Events" />
+        <Heading text={translations[language].invitations} />
         <EventList
           events={invitedEvents}
           showInvite={true}

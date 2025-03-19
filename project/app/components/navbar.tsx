@@ -14,10 +14,13 @@ import {
 import { RiAdminFill } from "react-icons/ri";
 import useAuth from "../hooks/useAuth";
 import { useState, useEffect } from "react";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 const Header = () => {
   const { user } = useAuth(); // Anta at useAuth() gir brukerens data
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const {language} = useLanguage();
 
   useEffect(() => {
     if (user && user.isSuperAdmin) {
@@ -36,7 +39,7 @@ const Header = () => {
           className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
         >
           <FaHome size={20} />
-          Home
+          {translations[language].home}
         </Link>
 
         {/* Created events */}
@@ -45,7 +48,7 @@ const Header = () => {
           className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
         >
           <FaClipboardList size={20} />
-          Created Events
+          {translations[language].createdevents}
         </Link>
 
         {/* Attending Events */}
@@ -54,7 +57,7 @@ const Header = () => {
           className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
         >
           <FaCalendarAlt size={20} />
-          Attending Events
+          {translations[language].attendingevents}
         </Link>
 
         {/* Create Event */}
@@ -63,7 +66,7 @@ const Header = () => {
           className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
         >
           <FaPlusCircle size={20} />
-          Create Event
+          {translations[language].createevent}
         </Link>
 
         {/* Discover Events */}
@@ -72,7 +75,7 @@ const Header = () => {
           className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
         >
           <FaSearch size={20} />
-          Discover
+          {translations[language].discover}
         </Link>
         {/* Admin and Profile in a separate div that is moved to the right */}
         <div className="ml-auto flex h-full">
@@ -82,22 +85,22 @@ const Header = () => {
               className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
             >
               <RiAdminFill size={20} />
-              Admin
-            </Link>
+              {translations[language].admin}
+              </Link>
           )}
           <Link
             href="/invited_events"
             className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
           >
             <FaEnvelopeOpenText size={20} />
-            Invitations
-          </Link>
+            {translations[language].invitations}
+            </Link>
           <Link
             href="/profile"
             className="h-full flex items-center px-6 gap-2 font-bold transition-colors duration-200 hover:bg-white hover:text-blue-600"
           >
             <FaUserAlt size={20} />
-            Profile
+            {translations[language].profile}
           </Link>
         </div>
       </nav>

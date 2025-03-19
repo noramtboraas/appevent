@@ -3,6 +3,14 @@ import { useRouter } from "next/navigation";
 import CreatedEvents from "./page";
 import "@testing-library/jest-dom";
 
+// Mock the 'useLanguage' hook to avoid needing the LanguageProvider
+jest.mock("../context/LanguageContext", () => ({
+  useLanguage: jest.fn().mockReturnValue({
+    language: "english", 
+    toggleLanguage: jest.fn(), 
+  }),
+}));
+
 // Mocking Next.js useRouter:
 jest.mock("next/navigation", () => ({
   useRouter: jest.fn(() => ({
@@ -73,8 +81,8 @@ describe("CreateEvents Page", () => {
 
   /**
    * Test: Renders a list of arranged events.
-   * Act: Render the CreatedEvents page.
-   * Assert: Expect both test events to be displayed.
+   * - Act: Render the CreatedEvents page.
+   * - Assert: Expect both test events to be displayed.
    */
   test("Renders a list of arranged events", async () => {
     // Act
@@ -87,8 +95,8 @@ describe("CreateEvents Page", () => {
 
   /**
    * Test: Navigates to event page when an event is clicked.
-   * Act: Render the CreatedEvents page and click the first event.
-   * Assert: Expect navigation to be triggered with the correct event ID.
+   * - Act: Render the CreatedEvents page and click the first event.
+   * - Assert: Expect navigation to be triggered with the correct event ID.
    */
   test("Navigates to event page when an event is clicked", () => {
     // Act

@@ -4,6 +4,8 @@ import { MdPerson, MdEmail, MdEvent } from "react-icons/md";
 import { CustomUser } from "../types/customUser";
 import { X, Plus } from "lucide-react";
 import useAuth from "../hooks/useAuth";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 type InviteUserListProps = {
   users: CustomUser[];
@@ -27,6 +29,7 @@ const InviteUserList: React.FC<InviteUserListProps> = ({
 }) => {
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
+  const {language} = useLanguage();
 
   // Filter users based on search query
   const filteredUsers = users
@@ -52,7 +55,8 @@ const InviteUserList: React.FC<InviteUserListProps> = ({
       {/* Searchbar */}
       <input
         type="text"
-        placeholder="Search for a user..."
+        placeholder={translations[language].searchuser}
+        data-test-id="search-user"
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
         className="w-full p-2 border rounded-lg text-gray-700 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -88,7 +92,7 @@ const InviteUserList: React.FC<InviteUserListProps> = ({
               );
             })
           ) : (
-            <p className="text-gray-600 text-lg text-center">No users found.</p>
+            <p className="text-gray-600 text-lg text-center">{translations[language].nousersfound}</p>
           )}
         </ul>
       </div>

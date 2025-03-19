@@ -5,6 +5,8 @@ import { MdDelete } from "react-icons/md";
 import { MdVerifiedUser } from "react-icons/md";
 import { MdBorderColor } from "react-icons/md";
 import useAuth from "../hooks/useAuth";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 interface EventCommentsProps {
   eventId: string;
@@ -20,6 +22,7 @@ const EventComments: React.FC<EventCommentsProps> = ({
   const [newComment, setNewComment] = useState("");
   const { user } = useAuth();
   const { allUsers } = useAuth();
+  const {language} = useLanguage();
 
   // Handle adding a comment
   const handleSubmit = async () => {
@@ -31,7 +34,7 @@ const EventComments: React.FC<EventCommentsProps> = ({
 
   const getUserNameById = (uid: string) => {
     const user = allUsers.find((user: { uid: string }) => user.uid === uid);
-    return user ? user.name : "Unknown";
+    return user ? user.name : translations[language].unknown;
   };
 
   const getAdminById = (uid: string) => {
@@ -61,17 +64,17 @@ const EventComments: React.FC<EventCommentsProps> = ({
   };
 
   // UI: Loading state or errors
-  if (loading) return <p>Loading comments...</p>;
+  if (loading) return <p>{translations[language].loadingcomments}...</p>;
   if (error) return <p>{error}</p>;
 
   return (
     <div className="p-4 bg-white  border-t border-gray-200">
-      <h3 className="text-lg font-semibold mb-4 text-blue-600">Comments</h3>
+      <h3 className="text-lg font-semibold mb-4 text-blue-600">{translations[language].comments}</h3>
 
 
       {/* Display comments */}
       {comments.length === 0 ? (
-        <p>No comments yet.</p>
+        <p>{translations[language].nocomments}</p>
       ) : (
         <ul className="space-y-2">
           {comments.map((comment, index) => (
@@ -88,7 +91,7 @@ const EventComments: React.FC<EventCommentsProps> = ({
                 <div className="flex justify-between items-center">
                   <p className="text-gray-700">
                     {/*logic for determining badges and names:*/}
-                    {getUserNameById(comment.userId) || "Anonymous"}
+                    {getUserNameById(comment.userId) || translations[language].anonymous}
                     {comment.userId === eventOwnerId && (
                       <span className="ml-2 inline-block px-2 py-1 text-xs font-medium text-gray-700 bg-gray-200 rounded-md">
                         <MdBorderColor />
@@ -112,7 +115,7 @@ const EventComments: React.FC<EventCommentsProps> = ({
               </div>
 
               {(comment.userId === user?.uid ||
-                (user != null && user.isAdmin)) && (
+                (user != null && (user.isAdmin || user.isSuperAdmin))) && (
                 <button
                   onClick={() =>
                     handleDeleteComment(comment.text, comment.userId)
@@ -135,7 +138,7 @@ const EventComments: React.FC<EventCommentsProps> = ({
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             onKeyDown={handleKeyDown} // Listen for Enter key press
-            placeholder="Add a comment..."
+            placeholder={translations[language].addcomment}
             className="w-full p-2 border rounded-md text-gray-500"
             rows={3} // Optional: gives the textarea a bit more heigh
           />
@@ -144,11 +147,11 @@ const EventComments: React.FC<EventCommentsProps> = ({
             disabled={adding}
             className="mt-2 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:opacity-50"
           >
-            {adding ? "Adding..." : "Submit"}
+            {adding ? translations[language].adding : translations[language].submit}
           </button>
         </div>
       ) : (
-        <p className="text-gray-500 mt-2">Log in to add a comment.</p>
+        <p className="text-gray-500 mt-2">{translations[language].logincomment}</p>
       )}
     </div>
   );

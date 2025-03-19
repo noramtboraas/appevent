@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useState } from "react";
 import { X, Check } from "lucide-react";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 const TagPopUpList: React.FC<{
   tags: string[];
@@ -9,6 +11,7 @@ const TagPopUpList: React.FC<{
   onClose: () => void;
 }> = ({ tags, selectedTags, toggleTag, onClose }) => {
   const [searchQuery, setSearchQuery] = useState("");
+  const {language} = useLanguage();
 
   // Filter tags based on search query
   const filteredTags = tags.filter((tag) =>
@@ -26,13 +29,13 @@ const TagPopUpList: React.FC<{
       </button>
 
       <h2 className="text-2xl font-semibold text-gray-700 mb-4 text-center">
-        Select Tags
+        {translations[language].selecttags}
       </h2>
 
       {/* Searchbar */}
       <input
         type="text"
-        placeholder="Search for a tag..."
+        placeholder={translations[language].searchtag}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
         className="w-full p-2 border rounded-lg text-gray-700 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -54,12 +57,12 @@ const TagPopUpList: React.FC<{
                   }`}
                   onClick={() => toggleTag(tag)}
                 >
-                  {tag} {isSelected && <Check className="inline ml-1" size={16} />}
+                   {translations[language].interestsList.find((i) => i.id === tag)?.label || "Not found"} {isSelected && <Check className="inline ml-1" size={16} />}
                 </li>
               );
             })
           ) : (
-            <p className="text-gray-600 text-lg text-center">No tags found.</p>
+            <p className="text-gray-600 text-lg text-center">{translations[language].notags}</p>
           )}
         </ul>
       </div>
