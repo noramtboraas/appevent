@@ -1,6 +1,8 @@
 "use-client";
 import React from "react";
 import { MdDelete, MdPerson } from "react-icons/md";
+import { useLanguage } from "../context/LanguageContext";
+import translations from "../context/translations";
 
 interface BasicListProps<T> {
   items: T[];
@@ -22,6 +24,7 @@ const BasicList = <T,>({
   onClickFunction,
   renderItem,
 }: BasicListProps<T>) => {
+  const { language } = useLanguage();
   return (
     <div className="w-full">
       {items.length > 0 ? (
@@ -49,7 +52,7 @@ const BasicList = <T,>({
           ))}
         </ul>
       ) : (
-        <p className="text-gray-500">No admins yet.</p>
+        <p className="text-gray-500">{translations[language].noAdmins}</p>
       )}
     </div>
   );

@@ -12,6 +12,14 @@ import { useRouter } from "next/navigation";
 import useAuth from "../hooks/useAuth";
 import "@testing-library/jest-dom";
 
+// Mock the 'useLanguage' hook to avoid needing the LanguageProvider
+jest.mock("../context/LanguageContext", () => ({
+  useLanguage: jest.fn().mockReturnValue({
+    language: "english", 
+    toggleLanguage: jest.fn(), 
+  }),
+}));
+
 // Mocking the useAuth hook
 jest.mock("../hooks/useAuth", () => ({
   __esModule: true,

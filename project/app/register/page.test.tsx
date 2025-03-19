@@ -4,6 +4,14 @@ import "@testing-library/jest-dom";
 import Register from "./page";
 import useAuth from "../hooks/useAuth";
 
+// Mock the 'useLanguage' hook to avoid needing the LanguageProvider
+jest.mock("../context/LanguageContext", () => ({
+  useLanguage: jest.fn().mockReturnValue({
+    language: "english", 
+    toggleLanguage: jest.fn(), 
+  }),
+}));
+
 // Mock 'lucide-react' to avoid import errors
 jest.mock("lucide-react", () => ({
   EyeIcon: () => null,

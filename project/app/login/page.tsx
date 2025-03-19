@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import useAuth from "../hooks/useAuth";
 import { EyeIcon, EyeOffIcon, AlertTriangle } from "lucide-react";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 /**
  * Login view component
@@ -11,6 +13,7 @@ import { EyeIcon, EyeOffIcon, AlertTriangle } from "lucide-react";
 const Login = () => {
   const { login } = useAuth();
   const router = useRouter();
+  const {language} = useLanguage();
 
   // State variables
   const [email, setEmail] = useState("");
@@ -25,8 +28,8 @@ const Login = () => {
   const handleLogin = async () => {
     let newErrors = { email: "", password: "" };
 
-    if (!email) newErrors.email = "Email is required";
-    if (!password) newErrors.password = "Password is required";
+    if (!email) newErrors.email = translations[language].emailreq;
+    if (!password) newErrors.password = translations[language].passwordreq;
 
     setErrors(newErrors);
 
@@ -37,13 +40,13 @@ const Login = () => {
       router.push("/events");
     } else {
       if (response.message === "Invalid email") {
-        newErrors.email = "Invalid email";
+        newErrors.email = translations[language].invalidemail;
       } else if (response.message === "User not found") {
-        newErrors.email = "User not found"; 
+        newErrors.email = translations[language].usernotfound; 
       } else if (response.message === "Wrong password") {
-        newErrors.password = "Wrong password"; 
+        newErrors.password = translations[language].wrongpassword; 
       } else {
-        alert(`Login failed`);
+        alert(translations[language].loginfailed);
       }
     }
 
@@ -54,11 +57,11 @@ const Login = () => {
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
       <div className="bg-white p-8 rounded-lg shadow-lg w-80">
         <h1 className="text-2xl font-semibold mb-6 text-center text-blue-600">
-          Login
+          {translations[language].login}
         </h1>
         {/* Email input */}
         <div className="mb-4 relative">
-          <label className="block text-gray-700">Email</label>
+          <label className="block text-gray-700">{translations[language].email}</label>
           <div className="relative">
             <input
               type="email"
@@ -68,7 +71,7 @@ const Login = () => {
                 if (!email)
                   setErrors((prev) => ({
                     ...prev,
-                    email: "Email is required",
+                    email: translations[language].emailreq,
                   }));
               }}
               onFocus={() => setErrors((prev) => ({ ...prev, email: "" }))}
@@ -77,7 +80,7 @@ const Login = () => {
                   ? "border-red-300 focus:ring-red-500"
                   : "border-gray-300 focus:ring-blue-500"
               }`}
-              placeholder="Enter your email"
+              placeholder={translations[language].enteremail}
             />
             {errors.email && (
               <AlertTriangle
@@ -93,7 +96,7 @@ const Login = () => {
 
         {/* Password input */}
         <div className="mb-4 relative">
-          <label className="block text-gray-700">Password</label>
+          <label className="block text-gray-700">{translations[language].password}</label>
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
@@ -103,7 +106,7 @@ const Login = () => {
                 if (!password)
                   setErrors((prev) => ({
                     ...prev,
-                    password: "Password is required",
+                    password: translations[language].passwordreq,
                   }));
               }}
               onFocus={() => setErrors((prev) => ({ ...prev, password: "" }))}
@@ -112,7 +115,7 @@ const Login = () => {
                   ? "border-red-300 focus:ring-red-500"
                   : "border-gray-300 focus:ring-blue-500"
               }`}
-              placeholder="Enter your password"
+              placeholder={translations[language].enterpassword}
             />
             <button
               type="button"
@@ -137,15 +140,16 @@ const Login = () => {
         <button
           className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full"
           onClick={handleLogin}
+          data-testid="login-button"
         >
-          Login
+          {translations[language].login}
         </button>
 
         {/* Register link */}
         <p className="text-center mt-4 text-gray-700">
-          Don't have an account?{" "}
+          {translations[language].noaccount}{" "}
           <a href="/register" className="text-blue-500 hover:underline">
-            Register here
+            {translations[language].registerhere}
           </a>
         </p>
       </div>

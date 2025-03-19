@@ -1,18 +1,22 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
+import { useLanguage } from "../context/LanguageContext";
 
-const FlagComponent: React.FC = () => {  // <-- Ingen <> her
-  const [language, setLanguage] = useState<"english" | "portuguese">("english");
+/**
+ * FlagComponent is a React functional component that displays a flag based on the current language.
+ * It uses the `useLanguage` hook to get the current language and a function to toggle the language.
+ * The component displays a flag image corresponding to the current language and allows the user to
+ * switch languages by clicking on the flag.
+ */
 
+const FlagComponent: React.FC = () => {
+  const {language, toggleLanguage} = useLanguage();
+
+  // Maps language keys to corresponding image paths for flags
   const flagSrc: Record<string, string> = {
     english: "/flags/britain.png",
     portuguese: "/flags/portugal.png",
-  };
-
-  const toggleLanguage = () => {
-    setLanguage((prev) => (prev === "english" ? "portuguese" : "english"));
   };
 
   return (

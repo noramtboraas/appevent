@@ -7,6 +7,8 @@ import AdminUserList from "../components/adminPopupUserList";
 import { CustomUser } from "../types/customUser";
 import useAuth from "../hooks/useAuth";
 import { MdAdd } from "react-icons/md";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 /**
  * Profile view component
@@ -15,6 +17,7 @@ import { MdAdd } from "react-icons/md";
 const Administrate = () => {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const { setAdmin, allUsers } = useAuth();
+  const {language} = useLanguage();
 
   /**
    * Function that makes a user an admin.
@@ -57,13 +60,13 @@ const Administrate = () => {
               max-h-[80vh] min-h-[500px] absolute top-24"
       >
         <h1 className="text-4xl font-semibold text-blue-600 mb-6 text-center w-full max-h-screen">
-          Administrate
+          {translations[language].administrate}
         </h1>
 
         {/* Section for the "Current admins" title and add button */}
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold text-gray-700">
-            Current admins
+            {translations[language].currentAdmins}
           </h2>
 
           {/* Button to add new admin */}
@@ -94,7 +97,7 @@ const Administrate = () => {
               <AdminUserList
                 users={allUsers.filter((user) => !user.isAdmin)}
                 onClose={() => setIsPopupOpen(false)}
-                buttonText="Manage Admins"
+                buttonText={translations[language].manageAdmins}
                 toggleAdmin={handleMakeAdmin}
                 adminUsers={[]}
               />

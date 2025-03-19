@@ -2,7 +2,14 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import InvitedEvents from "./page";
 import "@testing-library/jest-dom";
 import useEvents from "../hooks/useEvents";
-import { mock } from "node:test";
+
+// Mock the 'useLanguage' hook to avoid needing the LanguageProvider
+jest.mock("../context/LanguageContext", () => ({
+  useLanguage: jest.fn().mockReturnValue({
+    language: "english", 
+    toggleLanguage: jest.fn(), 
+  }),
+}));
 
 // Mock Next.js useRouter
 jest.mock("next/navigation", () => ({
@@ -54,8 +61,8 @@ describe("Invited Events Page", () => {
 
   /**
    * Tests if the InvitedEvents component renders correctly with the correct data, icons and buttons for accepting and declining events.
-   * Act: Render the InvitedEvents component
-   * Assert: Check if the event data is displayed correctly and if the accept and decline buttons are present.
+   * - Act: Render the InvitedEvents component
+   * - Assert: Check if the event data is displayed correctly and if the accept and decline buttons are present.
    */
   test("Renders a list of events with correct data", async () => {
     // Act
@@ -85,10 +92,9 @@ describe("Invited Events Page", () => {
 
   /**
    * Tests if the accept event function is called when the join button is clicked.
-   *
-   * Arrange: Mock the accept event function and render the InvitedEvents component.
-   * Act: Render the InvitedEvents component and click the join button.
-   * Assert: Check if the accept event function was called.
+   * - Arrange: Mock the accept event function and render the InvitedEvents component.
+   * - Act: Render the InvitedEvents component and click the join button.
+   * - Assert: Check if the accept event function was called.
    */
   test("Accepts an event invitation and checks icon colors", async () => {
     // Arrange
@@ -106,10 +112,9 @@ describe("Invited Events Page", () => {
 
   /**
    * Tests if the decline event function is called when the decline button is clicked.
-   *
-   * Arrange: Mock the decline event function and render the InvitedEvents component.
-   * Act: Render the InvitedEvents component and click the decline button.
-   * Assert: Check if the decline event function was called.
+   * - Arrange: Mock the decline event function and render the InvitedEvents component.
+   * - Act: Render the InvitedEvents component and click the decline button.
+   * - Assert: Check if the decline event function was called.
    */
   test("Declines an event invitation and checks icon colors", async () => {
     // Arrange

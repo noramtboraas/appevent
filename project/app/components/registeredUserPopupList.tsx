@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import { MdPerson } from "react-icons/md";
 import { X } from "lucide-react";
 import { CustomUser } from "../types/customUser";
+import translations from "../context/translations";
+import { useLanguage } from "../context/LanguageContext";
 
 interface AttendeeListProps {
   users: CustomUser[];
@@ -16,6 +18,7 @@ const AttendeeList: React.FC<AttendeeListProps> = ({
   buttonText,
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
+  const {language} = useLanguage();
 
   // Filter attendees based on search query
   const filteredAttendees = users.filter((user) =>
@@ -39,7 +42,7 @@ const AttendeeList: React.FC<AttendeeListProps> = ({
       {/* Search bar */}
       <input
         type="text"
-        placeholder="Search for an attendee..."
+        placeholder={translations[language].noattendees}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
         className="w-full p-2 border rounded-lg text-gray-700 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -62,7 +65,7 @@ const AttendeeList: React.FC<AttendeeListProps> = ({
             ))
           ) : (
             <p className="text-gray-600 text-lg text-center">
-              No attendees found.
+              {translations[language].noattendees}
             </p>
           )}
         </ul>

@@ -4,10 +4,26 @@ import "@testing-library/jest-dom";
 import useAuth from "../hooks/useAuth";
 import Superadmin from "./page";
 
+// Mock the 'useLanguage' hook to avoid needing the LanguageProvider
+jest.mock("../context/LanguageContext", () => ({
+  useLanguage: jest.fn().mockReturnValue({
+    language: "english", 
+    toggleLanguage: jest.fn(), 
+  }),
+}));
+
 // Mock 'lucide-react' to avoid import errors
 jest.mock("lucide-react", () => ({
   MdAdd: () => null,
   MdDelete: () => null,
+}));
+
+// Mock the 'useLanguage' hook to avoid needing the LanguageProvider
+jest.mock("../context/LanguageContext", () => ({
+  useLanguage: jest.fn().mockReturnValue({
+    language: "english", 
+    toggleLanguage: jest.fn(), 
+  }),
 }));
 
 const mockUsers = [

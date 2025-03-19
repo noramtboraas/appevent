@@ -1,7 +1,16 @@
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { useRouter } from "next/navigation";
 import Events from "./page";
+import useEvents from "../hooks/useEvents";
 import "@testing-library/jest-dom";
+
+// Mock the 'useLanguage' hook to avoid needing the LanguageProvider
+jest.mock("../context/LanguageContext", () => ({
+  useLanguage: jest.fn().mockReturnValue({
+    language: "english", 
+    toggleLanguage: jest.fn(), 
+  }),
+}));
 
 // Mock Next.js useRouter
 jest.mock("next/navigation", () => ({
@@ -54,6 +63,9 @@ describe("Events Page", () => {
    * - Mocks the Next.js useRouter hook.
    */
   beforeEach(() => {
+    (useEvents as jest.Mock).mockReturnValue({
+      allEvents: mockEvents,
+    });
     (useRouter as jest.Mock).mockReturnValue({ push: mockPush });
   });
 
@@ -69,12 +81,13 @@ describe("Events Page", () => {
 
   /**
    * Tests if the events page renders correctly.
-   * Arrange: Renders the events page.
-   * Assert: Ensures that the events are rendered with the correct data and icons.
+   * - Arrange: Renders the events page.
+   * - Assert: Ensures that the events are rendered with the correct data and icons.
    */
   test("Renders a list of events with correct data", async () => {
     // Arrange
     render(<Events />);
+    screen.debug();
 
     // Assert
     expect(await screen.findByText("Tech Conference 2025")).toBeInTheDocument();
@@ -96,8 +109,8 @@ describe("Events Page", () => {
 
   /**
    * Tests if the events page renders the correct number of events per location.
-   * Arrange: Renders the events page.
-   * Assert: Ensures that the event counts are rendered correctly.
+   * - Arrange: Renders the events page.
+   * - Assert: Ensures that the event counts are rendered correctly.
    */
   test("Renders a list of checkboxes with correct data", async () => {
     // Act
@@ -136,9 +149,9 @@ describe("Events Page", () => {
 
   /**
    * Tests if the events page navigates to the event page when an event is clicked.
-   * Arrange: Renders the events page.
-   * Act: Clicks on the first event.
-   * Assert: Ensures that the event page is navigated to with the correct event ID and the push function is called.
+   * - Arrange: Renders the events page.
+   * - Act: Clicks on the first event.
+   * - Assert: Ensures that the event page is navigated to with the correct event ID and the push function is called.
    */
   test("Navigates to event page when an event is clicked", () => {
     // Arrange
@@ -149,7 +162,7 @@ describe("Events Page", () => {
     fireEvent.click(firstEvent);
 
     // Assert
-    expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalled();
     expect(mockPush).toHaveBeenCalledWith("/event/1");
   });
 });

@@ -11,6 +11,8 @@ import InviteUserList from "../../components/invitePopupUserList";
 import useAuth from "../../hooks/useAuth";
 import { useRouter } from "next/navigation";
 import TagPopUpList from "../../components/tagPopUpList";
+import translations from "@/app/context/translations";
+import { useLanguage } from "@/app/context/LanguageContext";
 import { eventTypeOptions, locationOptions, eventTags } from "../../preDefinedLists/page";
 
 
@@ -25,6 +27,7 @@ const EditEventPage: React.FC = () => {
     fetchDeclinedUsers,
   } = useEvents();
   const { allUsers, user, userLoading } = useAuth();
+  const {language} = useLanguage();
 
   useEffect(() => {
     if (!userLoading && !user) {
@@ -144,36 +147,36 @@ const EditEventPage: React.FC = () => {
 
     if (isExclusive && invitedUsers.length === 0) {
       newErrors.invitedUsers =
-        "At least one user must be invited for exclusive events";
+        translations[language].atleastoneuser;
       setErrors(newErrors);
     }
 
     if (!title.trim()) {
-      newErrors.title = "Title is required";
+      newErrors.title = translations[language].titlereq;
     }
 
     if (!description.trim()) {
-      newErrors.description = "Description is required";
+      newErrors.description = translations[language].descriptionreq;
     }
 
     if (!type) {
-      newErrors.type = "Event type is required";
+      newErrors.type = translations[language].typereq;
     } else if (type === "Other" && !customType.trim()) {
-      newErrors.customType = "Custom event type is required";
+      newErrors.customType = translations[language].customreq;
     }
 
     if (!date) {
-      newErrors.date = "Date is required";
+      newErrors.date = translations[language].datereq;
     }
 
     if (!time) {
-      newErrors.time = "Time is required";
+      newErrors.time = translations[language].timereq;
     }
 
     if (!location) {
-      newErrors.location = "Location is required";
+      newErrors.location = translations[language].locreq;
     } else if (location === "Other" && !customLocation.trim()) {
-      newErrors.customLocation = "Custom location is required";
+      newErrors.customLocation = translations[language].customlocreq;
     }
 
     if (Object.values(newErrors).some((errMsg) => errMsg)) return;
@@ -182,8 +185,8 @@ const EditEventPage: React.FC = () => {
     if (timestamp < new Date()) {
       setErrors((prev) => ({
         ...prev,
-        date: "Date and time must be in the future",
-        time: "Date and time must be in the future",
+        date: translations[language].datetimefuture,
+        time: translations[language].datetimefuture,
       }));
       return;
     }
@@ -222,7 +225,7 @@ const EditEventPage: React.FC = () => {
     );
 
     if (response.success) {
-      setSuccess("Event updated successfully");
+      setSuccess(translations[language].eventsuccess);
       setErrors({
         title: "",
         description: "",
@@ -235,7 +238,7 @@ const EditEventPage: React.FC = () => {
         invitedUsers: "",
       });
     } else {
-      alert("Failed to update event");
+      alert(translations[language].eventfail);
     }
   };
 
@@ -244,12 +247,12 @@ const EditEventPage: React.FC = () => {
       <Header />
       <div className="w-full max-w-3xl p-8 bg-white shadow-2xl rounded-3xl mt-11">
         <h1 className="text-4xl font-semibold text-blue-600 mb-6 text-center">
-          Edit Event
+          {translations[language].editevent}
         </h1>
 
         {/* Title input */}
         <div className="mb-4 relative">
-          <label className="block text-gray-700">Title</label>
+          <label className="block text-gray-700">{translations[language].title}</label>
           <div className="relative">
             <input
               type="text"
@@ -260,12 +263,12 @@ const EditEventPage: React.FC = () => {
                 if (!title.trim()) {
                   setErrors((prev) => ({
                     ...prev,
-                    title: "Title is required",
+                    title: translations[language].titlereq,
                   }));
                 }
               }}
               onFocus={() => setErrors((prev) => ({ ...prev, title: "" }))}
-              placeholder="Enter event title"
+              placeholder={translations[language].entertitle}
               className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
                 errors.title
                   ? "border-red-300 focus:ring-red-500"
@@ -286,7 +289,7 @@ const EditEventPage: React.FC = () => {
 
         {/* Description input */}
         <div className="mb-4 relative">
-          <label className="block text-gray-700">Description</label>
+          <label className="block text-gray-700">{translations[language].description}</label>
           <div className="relative">
             <textarea
               name="description"
@@ -296,14 +299,14 @@ const EditEventPage: React.FC = () => {
                 if (!description.trim()) {
                   setErrors((prev) => ({
                     ...prev,
-                    description: "Description is required",
+                    description: translations[language].descriptionreq,
                   }));
                 }
               }}
               onFocus={() =>
                 setErrors((prev) => ({ ...prev, description: "" }))
               }
-              placeholder="Enter event description"
+              placeholder={translations[language].enterdescription}
               rows={4}
               className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
                 errors.description
@@ -325,7 +328,7 @@ const EditEventPage: React.FC = () => {
 
         {/* Type input */}
         <div className="mb-4 relative">
-          <label className="block text-gray-700">Event Type</label>
+          <label className="block text-gray-700">{translations[language].eventtype}</label>
           <div className="block text-gray-700">
             <select
               value={type}
@@ -339,22 +342,22 @@ const EditEventPage: React.FC = () => {
                 if (!type) {
                   setErrors((prev) => ({
                     ...prev,
-                    type: "Event type is required",
+                    type: translations[language].typereq,
                   }));
                 } else if (type === "Other" && !customType.trim()) {
                   setErrors((prev) => ({
                     ...prev,
-                    customType: "Custom event type is required",
+                    customType: translations[language].customreq,
                   }));
                 }
               }}
             >
               <option value="" disabled>
-                Select Event Type
+                {translations[language].selecttype}
               </option>
               {eventTypeOptions.map((opt) => (
                 <option key={opt} value={opt}>
-                  {opt}
+                  {translations[language].typeList.find((i) => i.id === opt)?.label || "Not found"}
                 </option>
               ))}
             </select>
@@ -364,7 +367,7 @@ const EditEventPage: React.FC = () => {
         {/* Custom type */}
         {type === "Other" && (
           <div className="mb-4 relative">
-            <label className="block text-gray-700">Custom Event Type</label>
+            <label className="block text-gray-700">{translations[language].customtype}</label>
             <div className="relative">
               <input
                 type="text"
@@ -374,7 +377,7 @@ const EditEventPage: React.FC = () => {
                   if (!customType.trim()) {
                     setErrors((prev) => ({
                       ...prev,
-                      customType: "Custom event type is required",
+                      customType: translations[language].customreq,
                     }));
                   }
                 }}
@@ -411,7 +414,7 @@ const EditEventPage: React.FC = () => {
               onChange={(e) => setIsExclusive(e.target.checked)}
               className="mr-2"
             />
-            Private Event
+            {translations[language].privateevent}
           </label>
         </div>
 
@@ -426,7 +429,7 @@ const EditEventPage: React.FC = () => {
                 setIsPopupOpen(true);
               }}
             >
-              Invite friends
+              {translations[language].invitefriends}
             </button>
             {errors.invitedUsers && (
               <p className="text-red-500 text-sm mt-1">{errors.invitedUsers}</p>
@@ -436,7 +439,7 @@ const EditEventPage: React.FC = () => {
 
         {/* Date input */}
         <div className="mb-4 relative">
-          <label className="block text-gray-700">Date</label>
+          <label className="block text-gray-700">{translations[language].date}</label>
           <div className="relative">
             <input
               type="date"
@@ -444,7 +447,7 @@ const EditEventPage: React.FC = () => {
               onChange={(e) => setDate(e.target.value)}
               onBlur={() => {
                 if (!date) {
-                  setErrors((prev) => ({ ...prev, date: "Date is required" }));
+                  setErrors((prev) => ({ ...prev, date: translations[language].datereq }));
                 }
               }}
               onFocus={() => setErrors((prev) => ({ ...prev, date: "" }))}
@@ -465,7 +468,7 @@ const EditEventPage: React.FC = () => {
 
         {/* Time input */}
         <div className="mb-4 relative">
-          <label className="block text-gray-700">Time</label>
+          <label className="block text-gray-700">{translations[language].time}</label>
           <div>
             <input
               type="time"
@@ -474,7 +477,7 @@ const EditEventPage: React.FC = () => {
               onChange={(e) => setTime(e.target.value)}
               onBlur={() => {
                 if (!time) {
-                  setErrors((prev) => ({ ...prev, time: "Time is required" }));
+                  setErrors((prev) => ({ ...prev, time: translations[language].timereq }));
                 }
               }}
               onFocus={() => setErrors((prev) => ({ ...prev, time: "" }))}
@@ -498,7 +501,7 @@ const EditEventPage: React.FC = () => {
 
         {/* Location input */}
         <div className="mb-4 relative">
-          <label className="block text-gray-700">Location</label>
+          <label className="block text-gray-700">{translations[language].location}</label>
           <div className="block text-gray-700">
             <select
               className={`w-full p-2 border-2 rounded-lg text-gray-700 focus:outline-none focus:ring-2 ${
@@ -512,18 +515,18 @@ const EditEventPage: React.FC = () => {
                 if (!location) {
                   setErrors((prev) => ({
                     ...prev,
-                    location: "Location is required",
+                    location: translations[language].locreq,
                   }));
                 } else if (location === "Other" && !customLocation.trim()) {
                   setErrors((prev) => ({
                     ...prev,
-                    customLocation: "Custom location is required",
+                    customLocation: translations[language].customlocreq,
                   }));
                 }
               }}
             >
               <option value="" disabled>
-                Select Event Location
+                {translations[language].selectlocation}
               </option>
               {locationOptions.map((loc) => (
                 <option key={loc} value={loc}>
@@ -546,7 +549,7 @@ const EditEventPage: React.FC = () => {
          {/* Custom location */}
          {location === "Other" && (
           <div className="mb-4 relative">
-            <label className="block text-gray-700">Custom Location</label>
+            <label className="block text-gray-700">{translations[language].customlocation}</label>
             <div className="relative">
               <input
                 type="text"
@@ -556,7 +559,7 @@ const EditEventPage: React.FC = () => {
                   if (!customLocation.trim()) {
                     setErrors((prev) => ({
                       ...prev,
-                      customLocation: "Custom location is required",
+                      customLocation: translations[language].customlocreq,
                     }));
                   }
                 }}
@@ -595,7 +598,7 @@ const EditEventPage: React.FC = () => {
               setIsTagsPopUpOpen(true);
             }}
           >
-            Select tags
+            {translations[language].selecttags}
           </button>
         </div>
 
@@ -608,7 +611,7 @@ const EditEventPage: React.FC = () => {
           onClick={handleUpdateEvent}
           className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-700 w-full"
         >
-          Save Changes
+          {translations[language].savechanges}
         </button>
       </div>
 
@@ -620,7 +623,7 @@ const EditEventPage: React.FC = () => {
             invitedUsers={invitedUsers}
             toggleInvite={toggleInvite}
             onClose={() => setIsPopupOpen(false)}
-            buttonText={"Attendees"}
+            buttonText={translations[language].attendees}
           />
         </div>
       )}
