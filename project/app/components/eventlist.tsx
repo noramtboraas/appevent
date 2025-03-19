@@ -5,8 +5,6 @@ import {
   filterEventsByLocation,
   countEventsByLocation,
   countEventsByType,
-  locations,
-  types,
 } from "../utilities/filterUtilities";
 import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 import { IoMdGlobe, IoMdLock } from "react-icons/io";
@@ -14,6 +12,7 @@ import useAuth from "../hooks/useAuth";
 import useEvents from "../hooks/useEvents";
 import translations from "../context/translations";
 import { useLanguage } from "../context/LanguageContext";
+import { eventTypeOptions, locationOptions } from "../preDefinedLists/page";
 
 type EventListProps = {
   events: Event[];
@@ -214,7 +213,7 @@ const EventList: React.FC<EventListProps> = ({
 
         <h3 className="text-xl font-semibold text-blue-600 mb-4">{translations[language].location}</h3>
         <div className="space-y-2">
-          {locations.map((location, index) => (
+          {locationOptions.map((location, index) => (
             <label
              key={index}
               className="flex items-center text-gray-700 text-lg"
@@ -234,7 +233,7 @@ const EventList: React.FC<EventListProps> = ({
         {/* Type filtering */}
         <h3 className="text-xl font-semibold text-blue-600 mb-4 pt-4">{translations[language].type}</h3>
         <div className="space-y-2">
-          {types.map((type, index) => (
+          {eventTypeOptions.map((type, index) => (
             <label
             key={index}
              className="flex items-center text-gray-700 text-lg"

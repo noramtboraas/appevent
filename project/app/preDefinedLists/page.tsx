@@ -4,13 +4,13 @@ export const eventTypeOptions = [ // Rember to update typeList in translations
     "Concert",
     "Party",
     "Comedy",
-    "Other",
     "Festival",
     "Hike", 
     "Sports",
     "Social", 
     "Meeting",
-    "Competion"
+    "Competition",
+    "Other",
 ];
 
 
